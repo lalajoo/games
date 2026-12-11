@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>방 탈출 추리 게임 — 자정의 서재</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{
+  --ink:#0c0f16; --panel:#151a26; --panel2:#1b2233; --line:#2b3449;
+  --paper:#efe7d6; --muted:#a8b0c2; --brass:#c9a45c; --brass2:#e6c987;
+  --teal:#4fd1c5; --red:#e0655a; --green:#7bc47f;
+  --bottom: max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+}
+html{background:var(--ink)}
+body{margin:0;font-family:"Noto Sans KR",system-ui,sans-serif;color:var(--paper);
+  background:radial-gradient(1100px 600px at 50% -10%,#232c44 0%,var(--ink) 60%);
+  min-height:100vh;padding-bottom:var(--bottom)}
+button{font-family:inherit;cursor:pointer;min-height:36px}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+h1,h2,h3,.serif{font-family:"Noto Serif KR",serif}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 14px 28px}
+
+/* ---------- intro ---------- */
+.intro{max-width:860px;margin:4vh auto 0;text-align:center;padding:0 6px}
+.intro .moon{font-size:44px;line-height:1;color:var(--brass2)}
+.intro h1{font-size:clamp(38px,8vw,68px);margin:10px 0 4px;font-weight:900;letter-spacing:.02em}
+.intro h1 .gold{color:var(--brass2)}
+.intro .sub{color:var(--muted);font-size:15px;margin:0 0 22px}
+.story-card{background:linear-gradient(180deg,#1a2132,#121724);
+  border:1px solid var(--line);border-radius:18px;padding:22px 24px;text-align:left;
+  font-family:"Noto Serif KR",serif;font-size:16.5px;line-height:1.85;color:#e8dfca}
+.story-card b{color:var(--brass2)}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.mode{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px 14px;
+  color:var(--paper);text-align:left;transition:border-color .15s,transform .15s}
+.mode:hover{transform:translateY(-2px)}
+.mode.sel{border-color:var(--brass);background:#1e2436}
+.mode .t{font-weight:900;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.mode .t span{font-size:12px;color:var(--brass2);border:1px solid var(--brass);border-radius:99px;padding:2px 8px}
+.mode p{margin:8px 0 0;color:var(--muted);font-size:13.5px;line-height:1.6}
+.big-btn{background:linear-gradient(180deg,var(--brass2),var(--brass));color:#241a05;border:0;
+  border-radius:14px;padding:16px 42px;font-size:18px;font-weight:900;letter-spacing:.04em;
+  box-shadow:0 10px 30px rgba(201,164,92,.25)}
+.big-btn:hover{filter:brightness(1.06)}
+.howto{color:var(--muted);font-size:13.5px;line-height:1.9;margin-top:18px}
+.howto b{color:var(--paper)}
+
+/* ---------- HUD ---------- */
+.hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:99px;
+  padding:7px 14px;font-size:13.5px;font-weight:700;display:inline-flex;gap:7px;align-items:center}
+.chip .lab{color:var(--muted);font-weight:500}
+.chip.warn{color:#ffb3ab;border-color:var(--red)}
+.hud .spacer{flex:1}
+.icon-btn{background:var(--panel);border:1px solid var(--line);color:var(--paper);
+  border-radius:99px;padding:7px 14px;font-size:13.5px;font-weight:700;min-height:36px}
+.icon-btn:hover{border-color:var(--brass)}
+.progress{height:8px;background:#0a0d14;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-bottom:12px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--brass2));transition:width .6s}
+
+/* ---------- layout ---------- */
+.game-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+.scene-box{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  background:#0a0e18;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.scene-box svg.scene{display:block;width:100%;height:auto;aspect-ratio:16/10}
+.chapter-tag{position:absolute;left:12px;top:12px;background:rgba(8,10,16,.78);border:1px solid var(--line);
+  border-radius:12px;padding:8px 14px;pointer-events:none;backdrop-filter:blur(4px)}
+.chapter-tag .ch{font-size:11px;color:var(--brass2);font-weight:900;letter-spacing:.18em}
+.chapter-tag .nm{font-family:"Noto Serif KR",serif;font-size:19px;font-weight:700}
+.hotspot{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:0;
+  width:44px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3}
+.hotspot .dot{width:16px;height:16px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 35% 35%,#fff3d6,var(--brass) 60%,#8a6c2f);
+  border:2px solid rgba(255,243,214,.85);box-shadow:0 0 0 0 rgba(230,201,135,.55);
+  animation:pulse 2.2s infinite}
+.hotspot .hlab{margin-top:3px;background:rgba(8,10,16,.82);color:#f2e9d4;border:1px solid rgba(201,164,92,.5);
+  font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;white-space:nowrap;pointer-events:none}
+.hotspot:hover .dot,.hotspot:focus-visible .dot{background:radial-gradient(circle at 35% 35%,#fff,var(--teal) 60%,#1f7a72)}
+.hotspot.done .dot{animation:none;background:radial-gradient(circle at 35% 35%,#eaffea,var(--green) 60%,#3d7a42)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(230,201,135,.5)}70%{box-shadow:0 0 0 13px rgba(230,201,135,0)}100%{box-shadow:0 0 0 0 rgba(230,201,135,0)}}
+@media (prefers-reduced-motion:reduce){.hotspot .dot{animation:none}*{transition:none!important}}
+
+/* ---------- side panel ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.panel h3{margin:0 0 8px;font-size:15px;color:var(--brass2);letter-spacing:.06em}
+.objective{font-size:15px;line-height:1.65;font-weight:700}
+.narration{margin-top:12px;background:#0d1119;border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;font-family:"Noto Serif KR",serif;font-size:14.5px;line-height:1.75;color:#ddd3ba;min-height:76px}
+.inv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}
+.inv-slot{background:#0d1119;border:1.5px solid var(--line);border-radius:12px;color:var(--paper);
+  padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:700;line-height:1.25}
+.inv-slot svg{width:26px;height:26px}
+.inv-slot.sel{border-color:var(--teal);background:#12242a;box-shadow:0 0 0 2px rgba(79,209,197,.35)}
+.inv-empty{grid-column:1/-1;color:var(--muted);font-size:13px;text-align:center;padding:14px 0}
+.inv-hint{color:var(--muted);font-size:12px;line-height:1.6;margin-top:10px}
+.panel + .panel{margin-top:14px}
+.clue-count{color:var(--muted);font-size:13px}
+
+/* ---------- modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(4,6,10,.72);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.overlay.open{display:flex}
+.sheet{background:linear-gradient(180deg,#1c2334,#131826);border:1px solid var(--line);border-bottom:0;
+  border-radius:22px 22px 0 0;width:min(620px,100%);max-height:92dvh;overflow:auto;
+  padding:20px 22px calc(20px + var(--bottom));animation:rise .25s ease}
+@media(min-width:700px){.overlay{align-items:center}.sheet{border-radius:22px;border-bottom:1px solid var(--line);max-height:88dvh}}
+@keyframes rise{from{transform:translateY(26px);opacity:.4}to{transform:none;opacity:1}}
+.sheet h2{margin:0 34px 6px 0;font-size:23px}
+.sheet .desc{font-family:"Noto Serif KR",serif;font-size:15.5px;line-height:1.85;color:#e2d8c0;white-space:pre-line}
+.sheet .close-x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;
+  background:#0d1119;border:1px solid var(--line);color:var(--paper);font-size:16px}
+.sheet-wrap{position:relative;width:min(620px,100%)}
+.sheet-wrap .sheet{width:100%}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.act{background:var(--panel2);border:1.5px solid var(--line);color:var(--paper);border-radius:12px;
+  padding:12px 18px;font-size:15px;font-weight:800}
+.act:hover{border-color:var(--brass)}
+.act.primary{background:linear-gradient(180deg,var(--brass2),var(--brass));color:#241a05;border-color:transparent}
+.act:disabled{opacity:.45;cursor:not-allowed}
+.use-row{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
+.use-row .lab{font-size:12.5px;color:var(--muted);font-weight:700;margin-bottom:8px}
+.use-chips{display:flex;flex-wrap:wrap;gap:8px}
+.use-chip{background:#0d1119;border:1.5px solid var(--line);color:var(--paper);border-radius:99px;
+  padding:8px 14px;font-size:13.5px;font-weight:700;display:inline-flex;gap:7px;align-items:center}
+.use-chip svg{width:18px;height:18px}
+.use-chip:hover{border-color:var(--teal)}
+.feedback{margin-top:14px;border-radius:12px;padding:11px 14px;font-size:14px;line-height:1.65;display:none}
+.feedback.bad{display:block;background:#2a1618;border:1px solid #6e2b2b;color:#ffc9c2}
+.feedback.good{display:block;background:#14251a;border:1px solid #2f5c3a;color:#c6efcd}
+.feedback.info{display:block;background:#14202e;border:1px solid #2b4a6e;color:#c9e4ff}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+/* keypad */
+.kp-display{display:flex;gap:10px;justify-content:center;margin:18px 0}
+.kp-display i{width:52px;height:64px;border:2px solid var(--line);border-radius:12px;background:#0a0e16;
+  display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;font-style:normal;color:var(--brass2)}
+.kp-display i.filled{border-color:var(--brass)}
+.kp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto}
+.kp-grid button{background:var(--panel2);border:1.5px solid var(--line);color:var(--paper);
+  border-radius:14px;padding:16px 0;font-size:21px;font-weight:900}
+.kp-grid button:active{border-color:var(--brass);background:#242d45}
+
+/* books */
+.books{display:flex;gap:10px;justify-content:center;margin:20px 0 6px;flex-wrap:wrap}
+.book{width:76px;height:150px;border:0;border-radius:6px 10px 10px 6px;color:#fff;position:relative;
+  display:flex;align-items:flex-start;justify-content:center;padding-top:16px;
+  font-family:"Noto Serif KR",serif;font-weight:700;font-size:14px;writing-mode:vertical-rl;letter-spacing:.14em;
+  box-shadow:inset 5px 0 8px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.4);transition:transform .15s}
+.book:hover{transform:translateY(-8px)}
+.book.picked{transform:translateY(-14px);outline:3px solid var(--brass2)}
+.seq-dots{display:flex;gap:8px;justify-content:center;margin:14px 0 2px}
+.seq-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:#0a0e16}
+.seq-dots i.on{background:var(--brass2);border-color:var(--brass2)}
+
+/* mix */
+.reagents{display:flex;gap:12px;justify-content:center;margin:18px 0;flex-wrap:wrap}
+.reagent{background:#0d1119;border:2px solid var(--line);border-radius:16px;color:var(--paper);
+  padding:14px 18px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;font-size:14px}
+.reagent svg{width:40px;height:40px}
+.reagent.sel{border-color:var(--teal);background:#12242a}
+.beaker{width:110px;height:110px;margin:6px auto 0;border:3px solid #5a6a8a;border-top:0;
+  border-radius:0 0 26px 26px;position:relative;overflow:hidden;background:rgba(255,255,255,.03)}
+.beaker i{position:absolute;left:0;right:0;bottom:0;height:0;transition:height .7s,background .7s}
+
+/* telescope */
+.dial{margin:16px 0}
+.dial .row{display:flex;justify-content:space-between;font-weight:800;font-size:15px;margin-bottom:6px}
+.dial .val{color:var(--brass2);font-size:19px}
+input[type=range]{width:100%;height:40px;accent-color:var(--brass)}
+.star-view{background:#05070f;border:1px solid var(--line);border-radius:16px;padding:22px 10px;text-align:center;margin-top:16px;display:none}
+.star-view.show{display:block}
+.star-view .nums{font-size:52px;font-weight:900;letter-spacing:.35em;color:var(--brass2);text-shadow:0 0 24px rgba(230,201,135,.7)}
+
+/* wires */
+.wire-box{display:grid;grid-template-columns:1fr 90px 1fr;gap:0;align-items:center;margin:18px 0}
+.wire-col{display:flex;flex-direction:column;gap:14px}
+.wire-btn{display:flex;align-items:center;gap:10px;background:#0d1119;border:2px solid var(--line);
+  color:var(--paper);border-radius:12px;padding:11px 14px;font-weight:800;font-size:14px}
+.wire-btn .term{width:18px;height:18px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.6)}
+.wire-btn.sel{border-color:#fff}
+.wire-btn.done{opacity:.55;border-color:var(--green)}
+.wire-mid{position:relative;height:220px}
+.wire-mid svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* notebook */
+.clue-item{border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-top:10px;background:#10151f}
+.clue-item h4{margin:0 0 5px;font-size:15px;color:var(--brass2)}
+.clue-item p{margin:0;font-family:"Noto Serif KR",serif;font-size:14px;line-height:1.75;color:#ddd3ba;white-space:pre-line}
+
+/* transition / ending */
+.full-overlay{position:fixed;inset:0;background:rgba(5,7,12,.94);z-index:60;display:none;
+  align-items:center;justify-content:center;padding:20px;padding-bottom:calc(20px + var(--bottom))}
+.full-overlay.open{display:flex}
+.full-card{max-width:640px;text-align:center}
+.full-card .ch{color:var(--brass2);letter-spacing:.3em;font-weight:900;font-size:13px}
+.full-card h2{font-size:clamp(30px,7vw,46px);margin:10px 0 14px}
+.full-card p{font-family:"Noto Serif KR",serif;font-size:16px;line-height:1.9;color:#e2d8c0;text-align:left;white-space:pre-line}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 6px}
+.stat .v{font-size:23px;font-weight:900;color:var(--brass2)}
+.stat .k{font-size:12px;color:var(--muted);margin-top:2px}
+.grade{font-size:84px;font-weight:900;color:var(--brass2);line-height:1;text-shadow:0 0 40px rgba(230,201,135,.45)}
+.toast{position:fixed;left:50%;bottom:calc(22px + var(--bottom));transform:translate(-50%,80px);z-index:70;
+  background:#1e2a1e;border:1px solid var(--green);color:#dff3e0;border-radius:99px;padding:12px 22px;
+  font-weight:800;font-size:14.5px;transition:transform .35s;max-width:92vw;text-align:center;pointer-events:none}
+.toast.show{transform:translate(-50%,0)}
+
+@media(max-width:900px){
+  .game-grid{grid-template-columns:1fr}
+  .modes{grid-template-columns:1fr}
+  .hotspot .hlab{font-size:10px;padding:1px 6px}
+  .chapter-tag{left:8px;top:8px;padding:5px 10px}.chapter-tag .ch{font-size:9px}.chapter-tag .nm{font-size:13px}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .book{width:58px;height:128px;font-size:12.5px}
+  .wire-box{grid-template-columns:1fr 56px 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== INTRO ===== -->
+  <section id="intro" class="intro">
+    <div class="moon">☾</div>
+    <h1>자정의 <span class="gold">서재</span></h1>
+    <p class="sub">방 탈출 추리 게임 · 3개의 방 · 7개의 퍼즐</p>
+    <div class="story-card">
+      천문학자 <b>윤서연 박사</b>가 사라진 지 사흘째. 탐정인 당신은 그녀의 저택 서재에 들어섰고,
+      등 뒤에서 문이 잠기는 소리가 났다. 전자 도어락은 먹통, 휴대폰은 신호 없음.<br><br>
+      박사가 남긴 단서는 방 곳곳에 흩어져 있다. <b>서재 → 비밀 실험실 → 천문대 금고실</b>을 지나
+      진실을 밝히고 탈출하라. 단, 모든 단서는 서로 맞물려 있다. 하나라도 놓치면 문은 열리지 않는다.
+    </div>
+    <div class="modes" id="modes">
+      <button class="mode" data-mode="story">
+        <div class="t">스토리 <span>입문</span></div>
+        <p>힌트 무제한, 시간 제한 없음. 이야기에 집중하며 천천히 풀어보세요.</p>
+      </button>
+      <button class="mode sel" data-mode="detective">
+        <div class="t">추리 <span>추천</span></div>
+        <p>힌트 6회까지. 점수와 등급이 매겨집니다. 진짜 탐정의 방식.</p>
+      </button>
+      <button class="mode" data-mode="hardcore">
+        <div class="t">하드코어 <span>25분</span></div>
+        <p>힌트 3회, 제한 시간 25분. 시간이 다 되면 방에 갇힙니다.</p>
+      </button>
+    </div>
+    <button class="big-btn" id="startBtn">서재로 들어가기</button>
+    <p class="howto">
+      <b>조작법</b> · 빛나는 지점을 눌러 조사하세요. 아이템을 얻으면 아래 가방에 들어갑니다.<br>
+      아이템을 선택한 뒤 지점을 누르거나, 조사 화면에서 아이템을 골라 사용할 수 있어요.<br>
+      막히면 <b>힌트</b>를, 단서가 기억나지 않으면 <b>수첩</b>을 확인하세요.
+    </p>
+  </section>
+
+  <!-- ===== GAME ===== -->
+  <section id="game" style="display:none">
+    <div class="hud">
+      <span class="chip"><span class="lab">시간</span><span id="hudTime">00:00</span></span>
+      <span class="chip"><span class="lab">점수</span><span id="hudScore">0</span></span>
+      <span class="chip"><span class="lab">힌트</span><span id="hudHint">6</span></span>
+      <span class="spacer"></span>
+      <button class="icon-btn" id="hintBtn">💡 힌트</button>
+      <button class="icon-btn" id="noteBtn">📓 수첩</button>
+      <button class="icon-btn" id="soundBtn" aria-label="소리 켜기/끄기">🔊</button>
+      <button class="icon-btn" id="pauseBtn" aria-label="일시정지">⏸</button>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
+
+    <div class="game-grid">
+      <div class="scene-box" id="sceneBox">
+        <div id="sceneMount"></div>
+        <div class="chapter-tag"><div class="ch" id="chLabel">CHAPTER 1</div><div class="nm" id="chName">윤서연의 서재</div></div>
+        <div id="hotspots"></div>
+      </div>
+
+      <aside>
+        <div class="panel">
+          <h3>🎯 현재 목표</h3>
+          <div class="objective" id="objective">서재를 탐색하자.</div>
+          <div class="narration" id="narration" aria-live="polite">문이 잠겼다. 방 안을 차분히 살펴보자.</div>
+        </div>
+        <div class="panel">
+          <h3>🎒 가방 <span class="clue-count" id="invCount"></span></h3>
+          <div class="inv-grid" id="invGrid"></div>
+          <p class="inv-hint">아이템을 눌러 선택한 뒤, 방의 지점을 눌러 사용하세요. 선택한 아이템을 다시 누르면 설명을 볼 수 있어요.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<!-- modal -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="sheet-wrap">
+    <div class="sheet" id="sheet"></div>
+    <button class="close-x" id="sheetClose" aria-label="조사 창 닫기" style="position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;background:#0d1119;border:1px solid var(--line);color:var(--paper);font-size:16px">✕</button>
+  </div>
+</div>
+
+<!-- chapter / ending overlay -->
+<div class="full-overlay" id="fullOverlay"><div class="full-card" id="fullCard"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ================= SVG SCENES ================= */
+function stars(n,seed){let s="",x=seed;const rnd=()=>{x=(x*9301+49297)%233280;return x/233280};
+  for(let i=0;i<n;i++){s+='<circle cx="'+(rnd()*800).toFixed(0)+'" cy="'+(rnd()*230).toFixed(0)+'" r="'+(0.8+rnd()*1.8).toFixed(1)+'" fill="#dfe8ff" opacity="'+(0.35+rnd()*0.65).toFixed(2)+'"/>'}return s}
+
+const SCENES=[
+/* ---- CH1 study ---- */
+`<svg class="scene" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" aria-label="서재">
+<defs>
+<linearGradient id="w1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3049"/><stop offset="1" stop-color="#1a1f30"/></linearGradient>
+<linearGradient id="f1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3421"/><stop offset="1" stop-color="#2c1e12"/></linearGradient>
+<radialGradient id="lamp1"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".85"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient>
+<linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1430"/><stop offset="1" stop-color="#1d2c55"/></linearGradient>
+</defs>
+<rect width="800" height="360" fill="url(#w1)"/><rect y="360" width="800" height="140" fill="url(#f1)"/>
+${[0,1,2,3,4,5,6].map(i=>'<line x1="0" y1="'+(378+i*19)+'" x2="800" y2="'+(378+i*19)+'" stroke="#1d130a" stroke-width="2" opacity=".55"/>').join("")}
+<rect y="348" width="800" height="14" fill="#141927"/>
+<!-- window -->
+<g><rect x="38" y="52" width="128" height="210" rx="60" fill="url(#sky1)" stroke="#5a4326" stroke-width="9"/>
+${stars(26,7).replace(/cx="(\d+)"/g,(m,v)=>'cx="'+(48+ (+v)%108)+'"').replace(/cy="(\d+)"/g,(m,v)=>'cy="'+(66+ (+v)%160)+'"')}
+<circle cx="128" cy="102" r="21" fill="#f4ead0"/><circle cx="119" cy="96" r="18" fill="#16224a" opacity=".88"/>
+<line x1="102" y1="56" x2="102" y2="258" stroke="#5a4326" stroke-width="6"/><line x1="42" y1="160" x2="162" y2="160" stroke="#5a4326" stroke-width="6"/>
+<path d="M30 44 q22 120 6 236 l26 0 q-14-120 -6-236z" fill="#5e2430"/><path d="M174 44 q-22 120 -6 236 l-26 0 q14-120 6-236z" fill="#5e2430"/></g>
+<!-- painting -->
+<g><rect x="205" y="66" width="128" height="96" fill="#0e1730" stroke="#c9a45c" stroke-width="7"/>
+${stars(20,31).replace(/cx="(\d+)"/g,(m,v)=>'cx="'+(214+ (+v)%110)+'"').replace(/cy="(\d+)"/g,(m,v)=>'cy="'+(74+ (+v)%78)+'"')}
+<polyline points="228,138 252,104 276,124 300,88 320,110" fill="none" stroke="#e6c987" stroke-width="2"/>
+${[[228,138],[252,104],[276,124],[300,88],[320,110]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#ffe9b0"/>').join("")}</g>
+<!-- clock -->
+<g><rect x="372" y="52" width="76" height="150" rx="10" fill="#4a3018" stroke="#2c1c0d" stroke-width="4"/>
+<circle cx="410" cy="98" r="33" fill="#efe3c2" stroke="#c9a45c" stroke-width="5"/>
+${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>{const a=i*Math.PI/6;return '<circle cx="'+(410+26*Math.sin(a)).toFixed(1)+'" cy="'+(98-26*Math.cos(a)).toFixed(1)+'" r="2.2" fill="#4a3018"/>'}).join("")}
+<line x1="410" y1="98" x2="410" y2="76" stroke="#2c1c0d" stroke-width="5" stroke-linecap="round" transform="rotate(353 410 98)"/>
+<line x1="410" y1="98" x2="410" y2="70" stroke="#2c1c0d" stroke-width="3.5" stroke-linecap="round" transform="rotate(282 410 98)"/>
+<circle cx="410" cy="98" r="4" fill="#8a6c2f"/>
+<rect x="388" y="142" width="44" height="48" rx="4" fill="#38240f" stroke="#c9a45c" stroke-width="2"/>
+<line x1="410" y1="136" x2="410" y2="168" stroke="#c9a45c" stroke-width="3"/><circle cx="410" cy="174" r="9" fill="#c9a45c"/></g>
+<!-- bookshelf -->
+<g><rect x="512" y="58" width="168" height="300" fill="#3a2712" stroke="#241708" stroke-width="5"/>
+${[0,1,2].map(r=>'<rect x="522" y="'+(140+r*78)+'" width="148" height="9" fill="#241708"/>').join("")}
+${(()=>{const cols=["#7a3b4f","#33506e","#3d6e4a","#8a6c2f","#5b4370","#6e3333","#2f5e63","#77603a"];let s="";
+for(let r=0;r<3;r++){let x=528;for(let i=0;i<9;i++){const w=12+((i*7+r*3)%7),h=52+((i*11+r*5)%16);
+s+='<rect x="'+x+'" y="'+(140+r*78-h)+'" width="'+w+'" height="'+h+'" rx="2" fill="'+cols[(i+r*3)%8]+'"/><rect x="'+x+'" y="'+(146+r*78-h)+'" width="'+w+'" height="4" fill="#e6c987" opacity=".7"/>';x+=w+3}}return s})()}
+<rect x="522" y="316" width="148" height="34" fill="#2c1c0d"/><circle cx="596" cy="333" r="5" fill="#c9a45c"/></g>
+<!-- door -->
+<g><rect x="706" y="78" width="80" height="284" fill="#33220f" stroke="#1d1206" stroke-width="5"/>
+<rect x="718" y="96" width="56" height="104" fill="none" stroke="#57401d" stroke-width="4"/>
+<rect x="718" y="222" width="56" height="104" fill="none" stroke="#57401d" stroke-width="4"/>
+<circle cx="722" cy="224" r="7" fill="#c9a45c"/>
+<rect x="742" y="196" width="34" height="52" rx="5" fill="#141a28" stroke="#3d4a68" stroke-width="2"/>
+<circle id="doorLight" cx="759" cy="208" r="5" fill="#e0655a"/>
+${[0,1,2].map(r=>[0,1,2].map(c=>'<circle cx="'+(751+c*8)+'" cy="'+(222+r*9)+'" r="2.4" fill="#5a6a8a"/>').join("")).join("")}</g>
+<!-- desk -->
+<g><ellipse cx="372" cy="300" rx="150" ry="120" fill="url(#lamp1)" opacity=".55"/>
+<rect x="196" y="330" width="270" height="18" rx="4" fill="#5a3d1e"/>
+<rect x="208" y="348" width="96" height="104" fill="#452d14"/><rect x="356" y="348" width="96" height="104" fill="#452d14"/>
+<rect x="218" y="358" width="76" height="38" rx="3" fill="#54381a" stroke="#2c1c0d" stroke-width="2"/>
+<rect x="218" y="404" width="76" height="38" rx="3" fill="#54381a" stroke="#2c1c0d" stroke-width="2"/>
+<circle cx="256" cy="377" r="5" fill="#c9a45c"/><circle cx="256" cy="423" r="5" fill="#c9a45c"/>
+<rect x="252" y="306" width="86" height="24" rx="2" fill="#efe7d6" transform="rotate(-4 295 318)"/>
+<line x1="264" y1="314" x2="326" y2="310" stroke="#8a8272" stroke-width="2.5"/><line x1="265" y1="321" x2="318" y2="317" stroke="#8a8272" stroke-width="2.5"/>
+<path d="M408 330 l10-52 26 8 -12 44z" fill="#2f5e63"/><path d="M414 282 a24 24 0 0 1 40 4 l-34 8z" fill="#c9a45c"/>
+<circle cx="432" cy="296" r="9" fill="#ffe9b0"/></g>
+<!-- globe -->
+<g><line x1="512" y1="392" x2="512" y2="452" stroke="#5a4326" stroke-width="7"/>
+<path d="M482 452 h60 l-8 14 h-44z" fill="#3a2712"/>
+<circle cx="512" cy="348" r="46" fill="#2c5e7a" stroke="#c9a45c" stroke-width="3"/>
+<path d="M478 322 q26-20 44 2 q-8 22-30 18 q-20-4-14-20zM500 368 q30-8 40 12 q-16 18-38 8zM472 356 q14 4 12 18 q-16 2-12-18z" fill="#4a8a5a"/>
+<ellipse cx="512" cy="348" rx="46" ry="15" fill="none" stroke="#c9a45c" stroke-width="1.6" opacity=".7"/></g>
+<!-- plant -->
+<g><path d="M58 404 h72 l-10 62 h-52z" fill="#8a4a2e"/><rect x="52" y="392" width="84" height="16" rx="4" fill="#a85c38"/>
+<ellipse cx="94" cy="392" rx="36" ry="7" fill="#2c1c0d"/>
+${[[-30,-58],[-12,-78],[8,-86],[28,-64],[0,-58],[-40,-34],[40,-36]].map(p=>'<path d="M94 392 Q '+(94+p[0]*0.5)+' '+(392+p[1]*0.6)+' '+(94+p[0])+' '+(392+p[1])+'" stroke="#3d7a42" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="'+(94+p[0])+'" cy="'+(392+p[1])+'" rx="13" ry="7" fill="#4a9a52" transform="rotate('+(p[0])+' '+(94+p[0])+' '+(392+p[1])+')"/>').join("")}</g>
+<!-- rug -->
+<g><ellipse cx="400" cy="470" rx="215" ry="27" fill="#5e2430"/><ellipse cx="400" cy="470" rx="178" ry="20" fill="none" stroke="#c9a45c" stroke-width="3"/><ellipse cx="400" cy="470" rx="120" ry="12" fill="none" stroke="#c9a45c" stroke-width="2" opacity=".6"/></g>
+</svg>`,
+
+/* ---- CH2 lab ---- */
+`<svg class="scene" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" aria-label="비밀 실험실">
+<defs>
+<linearGradient id="w2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2e33"/><stop offset="1" stop-color="#142025"/></linearGradient>
+<linearGradient id="f2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e3a40"/><stop offset="1" stop-color="#1a2429"/></linearGradient>
+<radialGradient id="grow"><stop offset="0" stop-color="#b7ffd0" stop-opacity=".7"/><stop offset="1" stop-color="#b7ffd0" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="800" height="360" fill="url(#w2)"/><rect y="360" width="800" height="140" fill="url(#f2)"/>
+${[0,1,2,3,4,5,6,7].map(i=>'<line x1="'+(i*114)+'" y1="360" x2="'+(i*114-40)+'" y2="500" stroke="#10181c" stroke-width="2"/>').join("")}
+<rect y="348" width="800" height="14" fill="#0e161a"/>
+<!-- door left -->
+<g><rect x="16" y="96" width="82" height="266" fill="#24343c" stroke="#0e161a" stroke-width="5"/>
+<rect x="30" y="116" width="54" height="84" rx="26" fill="#0d2b33" stroke="#4fd1c5" stroke-width="3" opacity=".9"/>
+<circle cx="86" cy="238" r="7" fill="#9fb4c0"/>
+<rect x="64" y="262" width="26" height="40" rx="4" fill="#10151f" stroke="#3d4a68" stroke-width="2"/>
+<circle id="labLight" cx="77" cy="274" r="4.5" fill="#e0655a"/><rect x="70" y="284" width="14" height="10" fill="#2b3449"/></g>
+<!-- whiteboard -->
+<g><rect x="126" y="66" width="196" height="138" rx="6" fill="#e9edf2" stroke="#7a8a99" stroke-width="6"/>
+<text x="142" y="98" font-size="17" font-weight="700" fill="#24344d" font-family="sans-serif">H₂O + CO₂ = ?</text>
+<path d="M142 118 h120 M142 140 h158 M142 162 h92" stroke="#7a8a99" stroke-width="4" stroke-linecap="round"/>
+<text x="252" y="196" font-size="12" fill="#93a3b5" font-family="sans-serif">* 작은 글씨…</text>
+<circle cx="292" cy="96" r="17" fill="none" stroke="#e0655a" stroke-width="3"/></g>
+<!-- periodic poster -->
+<g><rect x="344" y="62" width="96" height="128" fill="#efe7d6" stroke="#5a4326" stroke-width="5"/>
+${[0,1,2,3].map(r=>[0,1,2,3].map(c=>'<rect x="'+(354+c*21)+'" y="'+(74+r*27)+'" width="17" height="22" fill="'+["#e8b4b8","#a8d8ea","#b7e4c7","#ffe5a0"][(r+c)%4]+'" stroke="#b0a58e"/>').join("")).join("")}
+<text x="392" y="186" font-size="11" text-anchor="middle" fill="#5a4a2a" font-family="sans-serif" font-weight="700">주기율표</text></g>
+<!-- reagent shelf -->
+<g><rect x="466" y="128" width="196" height="10" fill="#3a4a52"/><rect x="466" y="206" width="196" height="10" fill="#3a4a52"/>
+${[["#e0655a",492],["#f2c94c",540],["#7bc47f",588],["#b388ff",636]].map(b=>
+'<path d="M'+(b[1]-7)+' 84 h14 v14 l10 30 h-34 l10-30z" fill="'+b[0]+'" opacity=".88" stroke="#dfe8ff" stroke-width="2"/><rect x="'+(b[1]-8)+'" y="76" width="16" height="9" fill="#5a6a7a"/>').join("")}
+${[["#4f9fd1",516],["#f2994a",564],["#4fd1c5",612]].map(b=>
+'<rect x="'+(b[1]-13)+'" y="160" width="26" height="46" rx="6" fill="'+b[0]+'" opacity=".85" stroke="#dfe8ff" stroke-width="2"/><rect x="'+(b[1]-6)+'" y="150" width="12" height="11" fill="#5a6a7a"/>').join("")}</g>
+<!-- vent -->
+<g><rect x="692" y="52" width="86" height="64" rx="6" fill="#33424c" stroke="#10181c" stroke-width="4"/>
+${[0,1,2,3].map(i=>'<rect x="702" y="'+(64+i*13)+'" width="66" height="6" rx="3" fill="#10181c"/>').join("")}
+${[[698,58],[772,58],[698,110],[772,110]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#9fb4c0"/>').join("")}</g>
+<!-- fuse panel -->
+<g><rect x="640" y="176" width="62" height="86" rx="6" fill="#24343c" stroke="#10181c" stroke-width="4"/>
+<rect x="652" y="190" width="38" height="30" rx="4" fill="#10151f" stroke="#3d4a68" stroke-width="2"/>
+<circle id="fuseLight" cx="671" cy="238" r="6" fill="#e0655a"/>
+<path d="M660 205 h22" stroke="#5a6a8a" stroke-width="4"/></g>
+<!-- fridge -->
+<g><rect x="716" y="196" width="74" height="182" rx="8" fill="#b9c6cf" stroke="#6e7f8c" stroke-width="4"/>
+<line x1="716" y1="258" x2="790" y2="258" stroke="#6e7f8c" stroke-width="4"/>
+<rect x="724" y="222" width="7" height="28" rx="3" fill="#5a6a7a"/><rect x="724" y="272" width="7" height="40" rx="3" fill="#5a6a7a"/>
+<circle id="fridgeLight" cx="776" cy="212" r="5" fill="#8a97a3"/></g>
+<!-- toolbox -->
+<g><rect x="118" y="392" width="128" height="62" rx="9" fill="#a63a32" stroke="#5e1d18" stroke-width="4"/>
+<rect x="118" y="414" width="128" height="8" fill="#5e1d18"/>
+<path d="M156 392 a26 20 0 0 1 52 0" fill="none" stroke="#5e1d18" stroke-width="8"/>
+<rect x="168" y="408" width="28" height="24" rx="4" fill="#2b2f38" stroke="#c9a45c" stroke-width="2.5"/>
+<circle cx="182" cy="420" r="4" fill="#c9a45c"/></g>
+<!-- bench -->
+<g><rect x="288" y="348" width="252" height="16" rx="4" fill="#54626e"/>
+<rect x="302" y="364" width="14" height="96" fill="#33424c"/><rect x="512" y="364" width="14" height="96" fill="#33424c"/>
+<ellipse cx="414" cy="348" rx="58" ry="10" fill="#2b3a44" stroke="#7a8a99" stroke-width="3"/>
+<path d="M414 300 v26 q0 14 20 14" fill="none" stroke="#9fb4c0" stroke-width="8" stroke-linecap="round"/>
+<path d="M336 348 l8-40 h22 l8 40z" fill="#4fd1c5" opacity=".45" stroke="#dfe8ff" stroke-width="2.5"/>
+<path d="M468 348 l6-30 h18 l6 30z" fill="#b388ff" opacity=".45" stroke="#dfe8ff" stroke-width="2.5"/>
+<circle cx="352" cy="330" r="4" fill="#dfe8ff" opacity=".8"/><circle cx="482" cy="334" r="3" fill="#dfe8ff" opacity=".8"/></g>
+<!-- special plant -->
+<g><ellipse cx="612" cy="330" rx="95" ry="105" fill="url(#grow)" opacity=".5"/>
+<path d="M576 404 h74 l-10 58 h-54z" fill="#3d5a66"/><rect x="570" y="392" width="86" height="15" rx="4" fill="#4d7282"/>
+<path d="M613 392 C 606 348 600 330 584 306 M613 392 C 620 344 634 322 652 302 M613 392 V300" stroke="#3d7a42" stroke-width="7" fill="none" stroke-linecap="round"/>
+<ellipse cx="578" cy="300" rx="20" ry="10" fill="#4a9a52" transform="rotate(-32 578 300)"/>
+<ellipse cx="658" cy="296" rx="20" ry="10" fill="#4a9a52" transform="rotate(32 658 296)"/>
+<g id="bud"><path d="M613 268 q20 22 0 40 q-20-18 0-40z" fill="#8e5bb5"/><path d="M613 276 q11 14 0 28 q-11-14 0-28z" fill="#b388ff"/></g>
+<g id="bloom" style="display:none">${[0,60,120,180,240,300].map(a=>'<ellipse cx="613" cy="262" rx="13" ry="26" fill="#7bc47f" transform="rotate('+a+' 613 288)"/>').join("")}<circle cx="613" cy="288" r="13" fill="#ffe9b0"/></g></g>
+<!-- hanging lamp -->
+<g><line x1="400" y1="0" x2="400" y2="34" stroke="#33424c" stroke-width="5"/>
+<path d="M366 62 a36 30 0 0 1 68 0z" fill="#2f5e63"/><circle cx="400" cy="64" r="10" fill="#d8fff4"/></g>
+</svg>`,
+
+/* ---- CH3 observatory ---- */
+`<svg class="scene" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" aria-label="천문대 금고실">
+<defs>
+<linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050914"/><stop offset="1" stop-color="#16224a"/></linearGradient>
+<linearGradient id="f3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33304a"/><stop offset="1" stop-color="#1c1a2c"/></linearGradient>
+</defs>
+<rect width="800" height="360" fill="url(#sky3)"/>
+${stars(90,97)}
+<circle cx="668" cy="74" r="30" fill="#f4ead0"/><circle cx="654" cy="64" r="26" fill="#0a1230" opacity=".9"/>
+<polyline points="120,150 210,96 300,132 398,66 486,108" fill="none" stroke="#e6c987" stroke-width="2" opacity=".8"/>
+${[[120,150],[210,96],[300,132],[398,66],[486,108]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#ffe9b0"/>').join("")}
+<path d="M0 360 A 460 460 0 0 1 800 360" fill="none" stroke="#3d4a68" stroke-width="10"/>
+<path d="M330 42 L470 42 L520 360 M330 42 L280 360" stroke="#2b3449" stroke-width="7" fill="none"/>
+<rect y="360" width="800" height="140" fill="url(#f3)"/><rect y="348" width="800" height="14" fill="#14121f"/>
+<!-- wire panel -->
+<g><rect x="44" y="176" width="104" height="128" rx="8" fill="#22263a" stroke="#3d4a68" stroke-width="4"/>
+${[["#e0655a",204],["#4f9fd1",236],["#f2c94c",268]].map(w=>'<circle cx="72" cy="'+w[1]+'" r="9" fill="'+w[0]+'"/><path d="M81 '+w[1]+' q26 '+(w[1]%2?14:-10)+' 44 2" stroke="'+w[0]+'" stroke-width="5" fill="none"/>').join("")}
+<path d="M126 250 l10 16 M136 250 l-10 16" stroke="#ffe9b0" stroke-width="3"/></g>
+<!-- star model -->
+<g><line x1="252" y1="300" x2="252" y2="392" stroke="#5a4326" stroke-width="7"/>
+<path d="M224 392 h56 l-8 14 h-40z" fill="#2c1c0d"/>
+<circle cx="252" cy="252" r="50" fill="none" stroke="#c9a45c" stroke-width="3"/>
+<ellipse cx="252" cy="252" rx="50" ry="18" fill="none" stroke="#c9a45c" stroke-width="2"/>
+<ellipse cx="252" cy="252" rx="18" ry="50" fill="none" stroke="#8a6c2f" stroke-width="2"/>
+<circle cx="252" cy="252" r="15" fill="#2c5e7a" stroke="#e6c987" stroke-width="2"/>
+<circle cx="296" cy="222" r="7" fill="#e6c987"/></g>
+<!-- telescope -->
+<g><path d="M400 452 L352 356 M400 452 L448 356 M400 452 V372" stroke="#3d4a68" stroke-width="11" stroke-linecap="round"/>
+<circle cx="400" cy="352" r="17" fill="#2b3449" stroke="#c9a45c" stroke-width="4"/>
+<g transform="rotate(-38 400 340)">
+<rect x="316" y="316" width="190" height="46" rx="20" fill="#8a97ad" stroke="#3d4a68" stroke-width="4"/>
+<rect x="478" y="308" width="44" height="62" rx="12" fill="#2b3449" stroke="#c9a45c" stroke-width="4"/>
+<ellipse cx="522" cy="339" rx="9" ry="27" fill="#a8d8ea"/>
+<rect x="286" y="330" width="34" height="18" rx="7" fill="#2b3449"/>
+<rect x="380" y="316" width="16" height="46" fill="#c9a45c"/></g></g>
+<!-- chart desk -->
+<g><rect x="96" y="398" width="190" height="15" rx="4" fill="#4a3a5e"/>
+<rect x="110" y="413" width="13" height="56" fill="#33284a"/><rect x="258" y="413" width="13" height="56" fill="#33284a"/>
+<rect x="126" y="362" width="118" height="38" rx="3" fill="#efe7d6" transform="rotate(-3 185 381)"/>
+<path d="M140 388 l24-16 22 10 26-18" stroke="#5b4370" stroke-width="2.5" fill="none"/>
+${[[140,388],[164,372],[186,382],[212,364]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.4" fill="#c9a45c"/>').join("")}</g>
+<!-- safe -->
+<g><rect x="596" y="330" width="128" height="128" rx="12" fill="#2e3448" stroke="#10131f" stroke-width="5"/>
+<rect x="612" y="346" width="96" height="96" rx="9" fill="#232839" stroke="#4a5878" stroke-width="3"/>
+<circle cx="660" cy="394" r="27" fill="#171c2c" stroke="#c9a45c" stroke-width="4"/>
+${[0,1,2,3,4,5,6,7,8,9].map(i=>{const a=i*Math.PI/5;return '<circle cx="'+(660+20*Math.sin(a)).toFixed(1)+'" cy="'+(394-20*Math.cos(a)).toFixed(1)+'" r="2.4" fill="#e6c987"/>'}).join("")}
+<line x1="660" y1="394" x2="660" y2="374" stroke="#e6c987" stroke-width="4" stroke-linecap="round"/>
+<circle cx="660" cy="394" r="5" fill="#c9a45c"/>
+<rect x="700" y="380" width="10" height="30" rx="4" fill="#8a97ad"/></g>
+<!-- final door + lasers -->
+<g><rect x="730" y="92" width="66" height="270" fill="#2c2742" stroke="#14121f" stroke-width="5"/>
+<rect x="742" y="112" width="42" height="96" fill="none" stroke="#574a7a" stroke-width="4"/>
+<rect x="742" y="228" width="42" height="104" fill="none" stroke="#574a7a" stroke-width="4"/>
+<circle cx="748" cy="226" r="6" fill="#c9a45c"/><circle cx="748" cy="246" r="4" fill="#0c0f16" stroke="#c9a45c" stroke-width="2"/></g>
+<g id="lasers">
+${[140,196,252,308].map(y=>'<line x1="716" y1="'+y+'" x2="800" y2="'+(y-26)+'" stroke="#ff4d4d" stroke-width="3.5" opacity=".9"/><circle cx="716" cy="'+y+'" r="5" fill="#ff4d4d"/>').join("")}
+</g>
+</svg>`
+];
+</script>
+<script>
+/* ================= DATA ================= */
+const $=id=>document.getElementById(id);
+const ITEMS={
+ smallKey:{name:"작은 열쇠",desc:"화분 흙 속에 숨겨져 있던 작은 열쇠. 서랍 같은 곳에 맞을 것 같다.",icon:'<svg viewBox="0 0 48 48"><circle cx="16" cy="16" r="9" fill="none" stroke="#e6c987" stroke-width="4"/><path d="M22 22 L40 40 M33 33 l7-3 M37 37 l6-3" stroke="#e6c987" stroke-width="4" stroke-linecap="round"/></svg>'},
+ magnifier:{name:"돋보기",desc:"작은 글씨를 읽을 때 쓰는 돋보기. 조사 화면에서 사용하면 숨은 글씨가 보인다.",icon:'<svg viewBox="0 0 48 48"><circle cx="20" cy="20" r="13" fill="rgba(168,216,234,.35)" stroke="#c9a45c" stroke-width="4"/><path d="M30 30 L42 42" stroke="#8a5a2e" stroke-width="6" stroke-linecap="round"/></svg>'},
+ brassKey:{name:"황동 열쇠",desc:"책장 뒤 숨겨진 칸에서 나온 황동 열쇠. 오래된 자물쇠에 맞을 듯하다.",icon:'<svg viewBox="0 0 48 48"><circle cx="15" cy="15" r="10" fill="none" stroke="#c9a45c" stroke-width="5"/><path d="M22 22 L42 42 M34 34 l8-2 M38 38 l6-2" stroke="#c9a45c" stroke-width="5" stroke-linecap="round"/></svg>'},
+ battery:{name:"건전지",desc:"시계 아래 칸에 들어 있던 새 건전지. 전자 도어락에 넣을 수 있겠다.",icon:'<svg viewBox="0 0 48 48"><rect x="10" y="14" width="26" height="22" rx="4" fill="#3d6e4a" stroke="#dfe8ff" stroke-width="2.5"/><rect x="36" y="20" width="6" height="10" fill="#dfe8ff"/><path d="M24 18 l-6 9 h6 l-4 8 10-11 h-6z" fill="#ffe9b0"/></svg>'},
+ screwdriver:{name:"드라이버",desc:"도구함에 있던 드라이버. 나사로 고정된 곳을 열 수 있다.",icon:'<svg viewBox="0 0 48 48"><path d="M30 6 l12 12 -6 6 -12-12z" fill="#e0655a"/><path d="M24 24 L8 40 M8 40 l-3 5 5-3" stroke="#c8d2e0" stroke-width="5" stroke-linecap="round"/></svg>'},
+ glove:{name:"작업 장갑",desc:"뜨겁거나 차가운 것을 만질 때 쓰는 두꺼운 장갑.",icon:'<svg viewBox="0 0 48 48"><path d="M16 42 V20 a5 5 0 0 1 10 0 V14 a5 5 0 0 1 10 0 v14 q6-4 8 1 q2 6-6 13z" fill="#f2c94c" stroke="#8a6c2f" stroke-width="2.5"/></svg>'},
+ fuse:{name:"퓨즈",desc:"환풍구 뒤에 숨겨져 있던 퓨즈. 배전반에 끼우면 전원이 돌아올 것이다.",icon:'<svg viewBox="0 0 48 48"><rect x="8" y="18" width="32" height="13" rx="6" fill="rgba(168,216,234,.4)" stroke="#c8d2e0" stroke-width="2.5"/><path d="M14 24 h6 l4-5 4 10 4-5 h4" stroke="#ffe9b0" stroke-width="3" fill="none"/></svg>'},
+ blue:{name:"파란 시약",desc:"냉장고에서 꺼낸 차가운 파란 시약.",icon:'<svg viewBox="0 0 48 48"><path d="M20 6 h8 v10 l9 22 a4 4 0 0 1-4 6 H15 a4 4 0 0 1-4-6 l9-22z" fill="#4f9fd1" stroke="#dfe8ff" stroke-width="2.5"/></svg>'},
+ yellow:{name:"노란 시약",desc:"선반에서 가져온 노란 시약. 은은한 레몬 향이 난다.",icon:'<svg viewBox="0 0 48 48"><path d="M20 6 h8 v10 l9 22 a4 4 0 0 1-4 6 H15 a4 4 0 0 1-4-6 l9-22z" fill="#f2c94c" stroke="#dfe8ff" stroke-width="2.5"/></svg>'},
+ red:{name:"빨간 시약",desc:"뜨겁게 달아오른 빨간 시약. 섞으면 위험할 것 같다.",icon:'<svg viewBox="0 0 48 48"><path d="M20 6 h8 v10 l9 22 a4 4 0 0 1-4 6 H15 a4 4 0 0 1-4-6 l9-22z" fill="#e0655a" stroke="#dfe8ff" stroke-width="2.5"/></svg>'},
+ solution:{name:"초록 용액",desc:"파란 시약과 노란 시약을 섞어 만든 초록 용액. 식물에 부으면 무언가 일어날 것 같다.",icon:'<svg viewBox="0 0 48 48"><path d="M14 8 h20 l-3 30 a5 5 0 0 1-5 4 h-4 a5 5 0 0 1-5-4z" fill="#57b368" stroke="#dfe8ff" stroke-width="2.5"/><circle cx="22" cy="28" r="3" fill="#c6efcd"/><circle cx="28" cy="20" r="2.2" fill="#c6efcd"/></svg>'},
+ cardKey:{name:"카드키",desc:"꽃이 피며 드러난 카드키. 실험실 문 패널에 댈 수 있다.",icon:'<svg viewBox="0 0 48 48"><rect x="6" y="12" width="36" height="25" rx="4" fill="#2b4a6e" stroke="#4fd1c5" stroke-width="2.5"/><rect x="6" y="19" width="36" height="6" fill="#4fd1c5"/><circle cx="36" cy="31" r="3" fill="#ffe9b0"/></svg>'},
+ masterKey:{name:"마스터 열쇠",desc:"금고 안에 있던 묵직한 마스터 열쇠. 최종 출구 문에 맞을 것이다.",icon:'<svg viewBox="0 0 48 48"><circle cx="14" cy="14" r="10" fill="none" stroke="#ffe9b0" stroke-width="5"/><path d="M21 21 L43 43 M33 33 l9-2 M38 38 l7-2" stroke="#ffe9b0" stroke-width="5" stroke-linecap="round"/><circle cx="14" cy="14" r="3.5" fill="#ffe9b0"/></svg>'},
+ letter:{name:"박사의 편지",desc:"금고에서 발견한 윤서연 박사의 편지. 수첩에서 다시 읽을 수 있다.",icon:'<svg viewBox="0 0 48 48"><rect x="6" y="12" width="36" height="25" rx="3" fill="#efe7d6" stroke="#c9a45c" stroke-width="2.5"/><path d="M7 14 l17 13 17-13" fill="none" stroke="#c9a45c" stroke-width="2.5"/></svg>'}
+};
+const CHAPTERS=[
+ {label:"CHAPTER 1",name:"윤서연의 서재"},
+ {label:"CHAPTER 2",name:"비밀 실험실"},
+ {label:"CHAPTER 3",name:"천문대 금고실"}
+];
+const HOTSPOTS=[
+ [{id:"plant",x:12,y:76,label:"화분"},{id:"desk",x:38,y:62,label:"책상 위"},{id:"drawer",x:32,y:80,label:"서랍"},
+  {id:"painting",x:33,y:23,label:"별자리 액자"},{id:"clock",x:51,y:25,label:"벽시계"},{id:"bookshelf",x:74,y:40,label:"책장"},
+  {id:"globe",x:64,y:74,label:"지구본"},{id:"rug",x:50,y:93,label:"카펫"},{id:"door",x:94,y:46,label:"잠긴 문"}],
+ [{id:"labdoor",x:10,y:46,label:"금고실 문"},{id:"whiteboard",x:28,y:27,label:"화이트보드"},{id:"poster",x:49,y:27,label:"주기율표"},
+  {id:"shelf",x:70,y:30,label:"시약 선반"},{id:"vent",x:92,y:17,label:"환풍구"},{id:"panel",x:84,y:44,label:"배전반"},
+  {id:"fridge",x:94,y:64,label:"냉장고"},{id:"toolbox",x:23,y:84,label:"도구함"},{id:"bench",x:52,y:72,label:"실험대"},
+  {id:"plant2",x:77,y:72,label:"특수 식물"}],
+ [{id:"wirepanel",x:12,y:40,label:"전선 패널"},{id:"starmodel",x:32,y:52,label:"천구 모형"},
+  {id:"telescope",x:53,y:58,label:"망원경"},{id:"chart",x:23,y:79,label:"관측 차트"},
+  {id:"safe",x:82,y:79,label:"금고"},{id:"finaldoor",x:94,y:44,label:"최종 출구"}]
+];
+/* steps: sequential objective + hints */
+const STEPS=[
+ {key:"smallKey",obj:"서재를 탐색해 나갈 방법을 찾자.",hints:["책상 위 메모를 먼저 읽어보세요. 박사는 식물을 유난히 아꼈던 것 같아요.","메모에 '흙이 마르면 비밀이 드러난다'고 적혀 있어요. 화분을 조사해보세요.","화분을 눌러 흙을 파면 작은 열쇠가 나옵니다."]},
+ {key:"drawer",obj:"작은 열쇠로 열 수 있는 곳을 찾자.",hints:["작은 열쇠는 작은 자물쇠에 맞겠죠. 책상 주변을 보세요.","책상 서랍에 작은 열쇠를 사용해보세요.","가방에서 작은 열쇠를 선택한 뒤 서랍을 누르세요."]},
+ {key:"books",obj:"시 한 편의 단서로 책장의 비밀을 풀자.",hints:["서랍에서 찾은 시를 수첩에서 다시 읽어보세요. 각 행의 첫 단어가 중요해요.","시의 순서: 카시오페이아 → 오리온 → 북두칠성 → 페르세우스 → 리라.","책장에서 책을 카시오페이아, 오리온, 북두칠성, 페르세우스, 리라 순으로 누르세요."]},
+ {key:"clockComp",obj:"황동 열쇠로 열 수 있는 오래된 자물쇠를 찾자.",hints:["황동 열쇠는 오래된 물건에 맞을 것 같아요. 벽 쪽을 보세요.","벽시계 아래 칸에 황동 열쇠를 사용해보세요.","벽시계를 조사해 황동 열쇠로 아래 칸을 여세요. 건전지와 일기가 나옵니다."]},
+ {key:"doorCode",obj:"도어락에 전원을 넣고 비밀번호를 알아내자.",hints:["건전지를 도어락에 넣어야 패널이 켜져요. 비밀번호는 일기에 단서가 있어요.","일기: '비밀번호는 내가 떠난 시각. 시계는 그 순간 멈췄다.' 벽시계를 확인하세요.","벽시계는 11시 47분에 멈춰 있어요. 도어락에 건전지를 넣고 1147을 입력하세요."]},
+ {key:"toolbox",obj:"실험실에서 쓸 만한 도구를 찾자.",hints:["도구함이 잠겨 있어요. 화이트보드에 비밀번호 단서가 적혀 있습니다.","화이트보드: 물(H₂O)과 이산화탄소(CO₂)의 분자량을 나란히. 주기율표에서 H=1, C=12, O=16을 확인하세요.","H₂O=18, CO₂=44. 도구함 비밀번호는 1844입니다."]},
+ {key:"vent",obj:"드라이버로 열 수 있는 곳을 찾자.",hints:["나사로 고정된 곳이 있어요. 방 위쪽을 살펴보세요.","환풍구에 드라이버를 사용해보세요.","환풍구를 드라이버로 열면 퓨즈가 나옵니다."]},
+ {key:"fusePanel",obj:"퓨즈를 끼워 전원을 되살리자.",hints:["전원이 나가 있는 장치가 있어요. 퓨즈가 들어갈 자리는 배전반입니다.","배전반에 퓨즈를 사용하세요.","배전반을 조사해 퓨즈를 끼우면 냉장고에 전원이 들어옵니다."]},
+ {key:"reagents",obj:"시약을 모아 실험 준비를 하자.",hints:["전원이 돌아온 냉장고와 시약 선반을 확인하세요.","냉장고에서 파란 시약과 배합 메모를, 선반에서 노란 시약을 가져오세요.","냉장고를 열어 파란 시약을, 시약 선반에서 노란 시약을 챙기세요. 빨간 시약은 장갑이 있어야 만질 수 있어요."]},
+ {key:"mix",obj:"메모대로 용액을 배합하자.",hints:["배합 메모를 수첩에서 확인하세요. 초록 꽃이 열쇠예요.","초록을 만들려면 파랑과 노랑이 필요해요. 빨강이 섞이면 꽃이 닫힙니다.","실험대에서 파란 시약과 노란 시약을 섞어 초록 용액을 만드세요."]},
+ {key:"bloom",obj:"초록 용액을 쓸 곳을 찾자.",hints:["초록 용액은 식물에 반응한다고 했어요.","특수 식물에 초록 용액을 부어보세요.","특수 식물을 조사해 초록 용액을 부으면 꽃이 피며 카드키가 드러납니다."]},
+ {key:"labdoor",obj:"카드키로 금고실 문을 열자.",hints:["카드키를 댈 패널이 문 옆에 있어요.","왼쪽 금고실 문에 카드키를 사용하세요.","금고실 문을 조사해 카드키를 대면 다음 방으로 갈 수 있습니다."]},
+ {key:"chart",obj:"천문대에서 단서를 찾자.",hints:["망원경을 쓰기 전에, 어디를 봐야 할지 알아야 해요.","책상 위 관측 차트를 읽어보세요.","관측 차트에 방위 128°, 고도 42°라고 적혀 있습니다."]},
+ {key:"telescope",obj:"망원경을 차트의 좌표에 맞추자.",hints:["차트의 숫자를 망원경 다이얼에 그대로 맞추세요.","방위 128°, 고도 42°로 슬라이더를 맞추고 관측하세요.","방위 128, 고도 42에서 관측하면 세 개의 별이 숫자 7·2·9를 이룹니다."]},
+ {key:"safe",obj:"별이 알려준 숫자로 금고를 열자.",hints:["망원경으로 본 세 자리 숫자가 금고 비밀번호예요.","금고 다이얼에 729를 입력하세요.","금고를 조사해 729를 입력하면 마스터 열쇠와 편지가 나옵니다."]},
+ {key:"wires",obj:"최종 출구의 레이저를 해제하자.",hints:["문 앞 레이저는 전선 패널에서 끌 수 있어요. 끊긴 전선을 색깔대로 이어보세요.","왼쪽 단자를 누른 뒤, 같은 색 오른쪽 단자를 누르면 연결됩니다.","빨강-빨강, 파랑-파랑, 노랑-노랑, 초록-초록으로 네 가닥을 모두 이으세요."]},
+ {key:"final",obj:"마스터 열쇠로 최종 출구를 열자!",hints:["레이저가 꺼졌으니 문에 다가갈 수 있어요.","최종 출구에 마스터 열쇠를 사용하세요.","최종 출구를 조사해 마스터 열쇠로 문을 여세요. 탈출입니다!"]}
+];
+</script>
+<script>
+/* ================= STATE ================= */
+const MODES={story:{hints:Infinity,time:0,label:"스토리"},detective:{hints:6,time:0,label:"추리"},hardcore:{hints:3,time:25*60,label:"하드코어"}};
+let S=null;
+function newState(mode){return{mode,chapter:0,inv:[],selected:null,flags:{},clues:[],score:0,
+ hintsLeft:MODES[mode].hints,hintsUsed:0,hintTier:{},elapsed:0,playing:false,paused:false,sound:true,done:false}}
+const has=id=>S.inv.includes(id);
+const flag=k=>!!S.flags[k];
+
+/* ================= SOUND ================= */
+let AC=null;
+function beep(freq,dur,type,vol,delay){if(!S||!S.sound)return;try{
+ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ if(AC.state==="suspended")AC.resume();
+ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(delay||0);
+ o.type=type||"sine";o.frequency.value=freq;
+ g.gain.setValueAtTime(vol||.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.02);}catch(e){}}
+const sClick=()=>beep(660,.07,"triangle",.05);
+const sPick=()=>{beep(880,.1,"triangle",.07);beep(1320,.14,"triangle",.06,.07)};
+const sGood=()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.22,"triangle",.08,i*.09))};
+const sBad=()=>beep(160,.25,"sawtooth",.05);
+const sUnlock=()=>{beep(440,.1,"square",.04);beep(880,.2,"triangle",.08,.1)};
+
+/* ================= UI HELPERS ================= */
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");
+ clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
+function narrate(msg){$("narration").textContent=msg}
+function addScore(n){S.score=Math.max(0,S.score+n);$("hudScore").textContent=S.score}
+function give(id,silent){if(has(id))return;S.inv.push(id);renderInv();
+ if(!silent){toast("🎒 "+ITEMS[id].name+" 획득!");sPick()} }
+function take(id){S.inv=S.inv.filter(i=>i!==id);if(S.selected===id)S.selected=null;renderInv()}
+function addClue(id,title,text){if(S.clues.some(c=>c.id===id))return;S.clues.push({id,title,text})}
+function fmt(sec){const m=Math.floor(sec/60),s=sec%60;return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")}
+
+function currentStep(){
+ const done={
+  smallKey:has("smallKey")||flag("drawer"), drawer:flag("drawer"), books:flag("books"),
+  clockComp:flag("clockComp"), doorCode:S.chapter>=1, toolbox:flag("toolbox"),
+  vent:flag("vent"), fusePanel:flag("power"), reagents:has("blue")&&has("yellow")||flag("mix")||flag("bloom")||S.chapter>=2,
+  mix:flag("mix")||flag("bloom")||S.chapter>=2, bloom:has("cardKey")||S.chapter>=2, labdoor:S.chapter>=2,
+  chart:flag("chart"), telescope:flag("telescope"), safe:flag("safe"), wires:flag("wires"), final:S.done};
+ return STEPS.find(st=>!done[st.key])||STEPS[STEPS.length-1];
+}
+function refreshObjective(){
+ const st=currentStep();$("objective").textContent=st.obj;
+ const idx=STEPS.indexOf(st);
+ $("progBar").style.width=Math.round(idx/STEPS.length*100)+"%";
+ $("hudHint").textContent=S.hintsLeft===Infinity?"∞":S.hintsLeft;
+}
+function renderInv(){
+ const g=$("invGrid");$("invCount").textContent=S.inv.length?"· "+S.inv.length+"개":"";
+ if(!S.inv.length){g.innerHTML='<div class="inv-empty">아직 비어 있어요.<br>방을 탐색해 아이템을 찾아보세요.</div>';return}
+ g.innerHTML=S.inv.map(id=>'<button class="inv-slot'+(S.selected===id?" sel":"")+'" data-item="'+id+'" aria-label="'+ITEMS[id].name+'">'+ITEMS[id].icon+"<span>"+ITEMS[id].name+"</span></button>").join("");
+ g.querySelectorAll("[data-item]").forEach(b=>b.onclick=()=>{
+   const id=b.dataset.item;sClick();
+   if(S.selected===id){openItemModal(id)}
+   else{S.selected=id;renderInv();narrate(ITEMS[id].name+"을(를) 선택했다. 사용할 지점을 눌러보자.")}
+ });
+}
+function renderScene(){
+ $("sceneMount").innerHTML=SCENES[S.chapter];
+ $("chLabel").textContent=CHAPTERS[S.chapter].label;
+ $("chName").textContent=CHAPTERS[S.chapter].name;
+ const hs=$("hotspots");
+ hs.innerHTML=HOTSPOTS[S.chapter].map(h=>
+  '<button class="hotspot" data-hs="'+h.id+'" style="left:'+h.x+'%;top:'+h.y+'%" aria-label="'+h.label+' 조사하기"><span class="dot"></span><span class="hlab">'+h.label+"</span></button>").join("");
+ hs.querySelectorAll("[data-hs]").forEach(b=>b.onclick=()=>onHotspot(b.dataset.hs));
+ refreshObjective();
+}
+
+/* ================= MODAL ================= */
+let modalHotspot=null;
+function openModal(title,desc,actions,opts){
+ opts=opts||{};modalHotspot=opts.hotspot||null;
+ const sh=$("sheet");
+ let html="<h2>"+title+"</h2>";
+ if(desc)html+='<div class="desc">'+desc+"</div>";
+ if(opts.extra)html+=opts.extra;
+ html+='<div class="feedback" id="fb"></div>';
+ if(actions&&actions.length){
+   html+='<div class="actions">'+actions.map((a,i)=>'<button class="act'+(a.primary?" primary":"")+'" data-act="'+i+'"'+(a.disabled?" disabled":"")+">"+a.label+"</button>").join("")+"</div>";
+ }
+ if(modalHotspot&&S.inv.length&&!opts.noUse){
+   html+='<div class="use-row"><div class="lab">아이템 사용해보기</div><div class="use-chips">'+
+     S.inv.map(id=>'<button class="use-chip" data-use="'+id+'">'+ITEMS[id].icon+ITEMS[id].name+"</button>").join("")+"</div></div>";
+ }
+ sh.innerHTML=html;
+ $("overlay").classList.add("open");
+ sh.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{sClick();actions[+b.dataset.act].fn()});
+ sh.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>attemptUse(b.dataset.use,modalHotspot));
+ const first=sh.querySelector(".act.primary")||sh.querySelector(".act");
+ if(first&&window.innerWidth>700)first.focus();
+}
+function closeModal(){$("overlay").classList.remove("open");modalHotspot=null}
+function feedback(msg,kind){const f=$("fb");if(!f){narrate(msg);return}
+ f.className="feedback "+(kind||"info");f.textContent=msg;
+ if(kind==="bad"){sBad();const sh=$("sheet");sh.classList.remove("shake");void sh.offsetWidth;sh.classList.add("shake")}}
+$("sheetClose").onclick=()=>{sClick();closeModal()};
+$("overlay").addEventListener("click",e=>{if(e.target.id==="overlay")closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+
+function openItemModal(id){
+ openModal(ITEMS[id].name,ITEMS[id].desc,[{label:"닫기",primary:true,fn:closeModal}],{noUse:true,
+  extra:'<div style="text-align:center;margin:10px 0"><span style="display:inline-block;width:72px;height:72px">'+ITEMS[id].icon+"</span></div>"});
+}
+</script>
+<script>
+/* ================= ITEM USE ================= */
+function attemptUse(item,hs){
+ const key=item+"@"+hs;
+ const routes={
+  "smallKey@drawer":()=>openDrawer(),
+  "brassKey@clock":()=>openClockComp(),
+  "battery@door":()=>installBattery(),
+  "magnifier@painting":()=>magnifyPainting(),
+  "magnifier@whiteboard":()=>magnifyBoard(),
+  "magnifier@desk":()=>openModal("책상 위 메모","돋보기로 메모 뒷면을 보니 작은 글씨가 있다.\n\n「책장은 시를 읽는 순서대로. 시는 서랍 속에.」",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:"desk"}),
+  "magnifier@chart":()=>openChart(),
+  "screwdriver@vent":()=>openVent(),
+  "fuse@panel":()=>installFuse(),
+  "glove@shelf":()=>takeRed(),
+  "solution@plant2":()=>pourSolution(),
+  "cardKey@labdoor":()=>openLabDoor(),
+  "masterKey@finaldoor":()=>openFinalDoor()
+ };
+ if(routes[key]){S.selected=null;renderInv();routes[key]();return true}
+ feedback("여기에는 "+ITEMS[item].name+"이(가) 맞지 않는 것 같다.","bad");
+ narrate(ITEMS[item].name+"을(를) 써봤지만 아무 일도 일어나지 않았다.");
+ return false;
+}
+function onHotspot(id){
+ sClick();
+ if(S.selected){
+   const item=S.selected;
+   if(attemptUse(item,id))return;
+   /* fall through to normal inspection, keep selection */
+ }
+ inspect(id);
+}
+
+/* ================= CH1 ================= */
+function inspect(id){
+ const H=inspect;
+ if(S.chapter===0){
+  if(id==="plant"){
+    if(flag("plantDug"))return openModal("화분","흙을 파헤친 자리. 이제 아무것도 없다. 식물이 조금 시무룩해 보인다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+    return openModal("화분","싱싱한 관엽식물. 흙 표면이 유난히 고르게 다져져 있다. 누군가 최근에 흙을 만진 것 같다.",
+      [{label:"흙을 파헤쳐보기",primary:true,fn:()=>{S.flags.plantDug=true;give("smallKey");addScore(50);refreshObjective();
+        openModal("화분","흙 속에서 차가운 금속이 손끝에 닿았다.\n\n작은 열쇠다! 누군가 일부러 숨겨둔 것 같다.",[{label:"열쇠 챙기기",primary:true,fn:closeModal}],{hotspot:id});
+        narrate("화분 흙 속에서 작은 열쇠를 찾았다.");}}],{hotspot:id});
+  }
+  if(id==="desk"){
+    addClue("memo","책상 위 메모","「화분은 매일 물을 줘야 한다. 흙이 마르면 비밀이 드러난다. — S」");
+    return openModal("책상 위","박사의 메모가 놓여 있다.\n\n「화분은 매일 물을 줘야 한다. 흙이 마르면 비밀이 드러난다. — S」\n\n램프 불빛 아래, 메모 뒷면에 무언가 비치는 것 같기도 하다.",
+      [{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+  }
+  if(id==="drawer"){
+    if(flag("drawer"))return openModal("책상 서랍","서랍은 비어 있다. 시가 적힌 쪽지와 돋보기가 들어 있었다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+    const acts=[];
+    if(has("smallKey"))acts.push({label:"작은 열쇠로 열기",primary:true,fn:openDrawer});
+    acts.push({label:"닫기",fn:closeModal});
+    return openModal("책상 서랍","잠겨 있다. 작은 열쇠구멍이 보인다."+(has("smallKey")?"":" 열쇠가 필요하겠다."),acts,{hotspot:id});
+  }
+  if(id==="painting"){
+    return openModal("별자리 액자","카시오페이아 별자리를 그린 그림. 액자 아래쪽에 작은 글씨가 있지만 너무 작아서 읽을 수 없다.",
+      [{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+  }
+  if(id==="clock"){
+    const acts=[];
+    if(!flag("clockComp")&&has("brassKey"))acts.push({label:"황동 열쇠로 아래 칸 열기",primary:true,fn:openClockComp});
+    acts.push({label:"닫기",fn:closeModal});
+    return openModal("벽시계","오래된 괘종시계. 바늘은 11시 47분에 멈춰 있다. 추도 움직이지 않는다.\n아래쪽에 열쇠로 잠긴 작은 칸이 있다."+(flag("clockComp")?"\n\n칸은 이미 열려 있다.":""),acts,{hotspot:id});
+  }
+  if(id==="bookshelf"){
+    if(flag("books"))return openModal("책장","책장 뒤 숨겨진 칸은 비어 있다. 황동 열쇠가 들어 있었다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+    if(!flag("drawer"))return openModal("책장","별자리 이름이 붙은 책 다섯 권이 눈에 띈다.\n카시오페이아, 오리온, 북두칠성, 페르세우스, 리라.\n\n함부로 건드리기 전에, 순서를 알려줄 단서가 필요할 것 같다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+    return openBookPuzzle();
+  }
+  if(id==="globe")return openModal("지구본","지구본을 돌리자 서울에 작은 별 표시가 붙어 있다. 박사의 고향인 모양이다. 그 외에는 특별할 게 없다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+  if(id==="rug")return openModal("카펫","카펫 아래를 들춰봤지만 먼지뿐이다. …재채기가 나올 것 같다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+  if(id==="door"){
+    if(!flag("batteryIn")){
+      const acts=[];
+      if(has("battery"))acts.push({label:"도어락에 건전지 넣기",primary:true,fn:installBattery});
+      acts.push({label:"닫기",fn:closeModal});
+      return openModal("잠긴 문","전자 도어락 패널이 깜깜하다. 건전지가 빠져 있다. 전원이 없으면 비밀번호를 눌러도 소용없겠다.",acts,{hotspot:id});
+    }
+    return openModal("잠긴 문","도어락에 불이 들어왔다. 네 자리 비밀번호를 입력할 수 있다.",
+      [{label:"비밀번호 입력하기",primary:true,fn:()=>openKeypad({title:"전자 도어락",desc:"네 자리 숫자를 입력하세요.",code:"1147",hotspot:"door",onSuccess:()=>{
+        addScore(150);sGood();closeModal();chapterTransition(1,
+        "도어락이 풀리는 소리와 함께 문이 열렸다.\n\n하지만 복도가 아니다. 문 너머는 식물 냄새와 약품 냄새가 섞인 비밀 실험실.\n박사는 집 안에 이런 공간을 숨겨두고 있었다.\n\n실험실 반대편에는 '금고실'로 이어지는 문이 보인다.");
+      }})},{label:"닫기",fn:closeModal}],{hotspot:id});
+  }
+ }
+ if(S.chapter===1){
+  if(id==="labdoor"){
+    const acts=[];
+    if(has("cardKey"))acts.push({label:"카드키 대기",primary:true,fn:openLabDoor});
+    acts.push({label:"닫기",fn:closeModal});
+    return openModal("금고실 문","카드키 패널이 달린 두꺼운 문. 카드키 없이는 열리지 않겠다.",acts,{hotspot:id});
+  }
+  if(id==="whiteboard"){
+    addClue("board","화이트보드","「도구함 비밀번호 = 물(H₂O)과 이산화탄소(CO₂)의 분자량을 나란히 적어라」");
+    return openModal("화이트보드","박사의 글씨가 적혀 있다.\n\n「도구함 비밀번호 = 물(H₂O)과 이산화탄소(CO₂)의 분자량을 나란히 적어라」\n\n구석에 아주 작은 글씨도 있지만 읽을 수 없다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+  }
+  if(id==="poster"){
+    addClue("periodic","주기율표 포스터","수소 H = 1\n탄소 C = 12\n산소 O = 16\n\n(원자량 기준)");
+    return openModal("주기율표 포스터","원소들의 원자량이 적혀 있다.\n\n수소 H = 1 · 탄소 C = 12 · 산소 O = 16\n\n분자량은 원자량의 합으로 구할 수 있겠다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+  }
+  if(id==="shelf"){
+    const acts=[];
+    if(!has("yellow")&&!flag("mix")&&!flag("bloom"))acts.push({label:"노란 시약 가져가기",primary:true,fn:()=>{give("yellow");addScore(30);refreshObjective();inspect("shelf")}});
+    if(!has("red")&&!flag("redTaken"))acts.push({label:has("glove")?"장갑 끼고 빨간 시약 가져가기":"빨간 시약 만져보기",fn:()=>{
+      if(has("glove"))takeRed();
+      else feedback("앗, 뜨겁다! 맨손으로는 만질 수 없다. 장갑 같은 게 필요하다.","bad");}});
+    acts.push({label:"닫기",fn:closeModal});
+    return openModal("시약 선반","색색의 시약병이 줄지어 있다. 노란 시약은 레몬 향이 나고, 빨간 시약병은 뜨겁게 달아올라 있다.",acts,{hotspot:id});
+  }
+  if(id==="vent"){
+    if(flag("vent"))return openModal("환풍구","환풍구는 열려 있다. 퓨즈가 숨겨져 있었다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+    const acts=[];
+    if(has("screwdriver"))acts.push({label:"드라이버로 열기",primary:true,fn:openVent});
+    acts.push({label:"닫기",fn:closeModal});
+    return openModal("환풍구","나사 네 개로 고정되어 있다. 드라이버가 있으면 열 수 있겠다. 안쪽에서 희미하게 무언가 반짝인다.",acts,{hotspot:id});
+  }
+  if(id==="panel"){
+    if(flag("power"))return openModal("배전반","퓨즈가 끼워져 전원이 돌아오고 있다. 냉장고 모터 소리가 들린다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+    const acts=[];
+    if(has("fuse"))acts.push({label:"퓨즈 끼우기",primary:true,fn:installFuse});
+    acts.push({label:"닫기",fn:closeModal});
+    return openModal("배전반","퓨즈 자리가 비어 있다. 그래서 냉장고 전원이 나가 있는 모양이다.",acts,{hotspot:id});
+  }
+  if(id==="fridge"){
+    if(!flag("power"))return openModal("냉장고","전원이 나가 있어 문이 전자 잠금으로 굳게 닫혀 있다. 배전반부터 손봐야겠다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+    if(flag("fridgeOpen"))return openModal("냉장고","냉장고 안은 비어 있다. 파란 시약과 배합 메모가 들어 있었다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+    return openModal("냉장고","전원이 돌아와 문이 열린다. 차가운 공기 속에 파란 시약병과 메모가 들어 있다.",
+      [{label:"파란 시약과 메모 챙기기",primary:true,fn:()=>{
+        S.flags.fridgeOpen=true;give("blue");addScore(50);
+        addClue("recipe","배합 메모","「초록 꽃을 피우려면 파랑과 노랑을 섞어라.\n빨강이 섞이면 꽃이 닫히니 조심할 것. — S」");
+        refreshObjective();
+        openModal("배합 메모","「초록 꽃을 피우려면 파랑과 노랑을 섞어라.\n빨강이 섞이면 꽃이 닫히니 조심할 것. — S」\n\n파란 시약을 챙겼다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+        narrate("파란 시약과 배합 메모를 얻었다.");}}],{hotspot:id});
+  }
+  if(id==="toolbox"){
+    if(flag("toolbox"))return openModal("도구함","도구함은 비어 있다. 드라이버와 장갑이 들어 있었다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+    return openModal("도구함","네 자리 숫자 자물쇠가 걸려 있다. 화이트보드에 단서가 있었던 것 같다.",
+      [{label:"비밀번호 입력하기",primary:true,fn:()=>openKeypad({title:"도구함 자물쇠",desc:"네 자리 숫자를 입력하세요.",code:"1844",hotspot:"toolbox",onSuccess:()=>{
+        S.flags.toolbox=true;addScore(150);sUnlock();give("screwdriver",true);give("glove",true);refreshObjective();
+        openModal("도구함","찰칵! 자물쇠가 풀렸다.\n\n안에 드라이버와 작업 장갑이 들어 있다. 둘 다 챙겼다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+        toast("🎒 드라이버 · 작업 장갑 획득!");narrate("도구함에서 드라이버와 장갑을 얻었다.");
+      }})},{label:"닫기",fn:closeModal}],{hotspot:id});
+  }
+  if(id==="bench"){
+    if(flag("mix"))return openModal("실험대","초록 용액을 만들었던 실험대. 비커에 초록빛 잔여물이 남아 있다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+    const owned=["blue","yellow","red"].filter(has);
+    if(owned.length<2)return openModal("실험대","비커와 싱크대가 있는 실험대. 시약을 섞을 수 있을 것 같다.\n\n지금 가진 시약: "+(owned.length?owned.map(i=>ITEMS[i].name).join(", "):"없음")+"\n두 종류 이상 모아야 배합할 수 있겠다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+    return openMixPuzzle();
+  }
+  if(id==="plant2"){
+    if(flag("bloom")&&!has("cardKey")&&!flag("cardTaken"))
+      return openModal("특수 식물","활짝 핀 초록 꽃 한가운데, 카드키가 놓여 있다!",
+        [{label:"카드키 챙기기",primary:true,fn:()=>{S.flags.cardTaken=true;give("cardKey");addScore(50);refreshObjective();closeModal();narrate("카드키를 얻었다. 금고실 문으로 가자.");}}],{hotspot:id});
+    if(flag("bloom"))return openModal("특수 식물","초록 꽃이 활짝 피어 있다. 은은한 향이 난다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+    const acts=[];
+    if(has("solution"))acts.push({label:"초록 용액 붓기",primary:true,fn:pourSolution});
+    acts.push({label:"닫기",fn:closeModal});
+    return openModal("특수 식물","보라색 꽃봉오리가 굳게 닫혀 있다. 메모에 따르면 '초록 꽃'이 피면 무언가 드러난다고 했다.\n흙은 메말라 있다. 특별한 용액이 필요할 것 같다.",acts,{hotspot:id});
+  }
+ }
+ if(S.chapter===2){
+  if(id==="chart")return openChart();
+  if(id==="telescope")return openTelescope();
+  if(id==="safe"){
+    if(flag("safe"))return openModal("금고","금고는 열려 있다. 마스터 열쇠와 박사의 편지가 들어 있었다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+    return openModal("금고","세 자리 다이얼 금고. "+(flag("telescope")?"망원경으로 본 숫자가 비밀번호일 것이다.":"비밀번호 단서는 아직 찾지 못했다."),
+      [{label:"다이얼 돌리기",primary:true,fn:()=>openKeypad({title:"금고 다이얼",desc:"세 자리 숫자를 입력하세요.",code:"729",hotspot:"safe",onSuccess:()=>{
+        S.flags.safe=true;addScore(200);sUnlock();give("masterKey",true);give("letter",true);
+        addClue("letter","박사의 편지","「탐정님, 여기까지 오셨군요.\n저는 납치된 게 아닙니다. 연구를 노리는 사람들로부터 숨기 위해 스스로 떠났어요.\n이 방의 퍼즐은, 제 연구를 맡길 자격이 있는 사람을 찾기 위한 시험이었습니다.\n마스터 열쇠로 나가세요. 그리고… 제 연구를 지켜주세요. — 윤서연」");
+        refreshObjective();
+        openModal("금고","금고가 열렸다! 안에 마스터 열쇠와 편지가 있다.\n\n「탐정님, 여기까지 오셨군요. 저는 납치된 게 아닙니다. 연구를 노리는 사람들로부터 숨기 위해 스스로 떠났어요.\n이 방의 퍼즐은, 제 연구를 맡길 자격이 있는 사람을 찾기 위한 시험이었습니다.\n마스터 열쇠로 나가세요. 그리고… 제 연구를 지켜주세요. — 윤서연」",
+          [{label:"열쇠와 편지 챙기기",primary:true,fn:closeModal}],{hotspot:id});
+        toast("🎒 마스터 열쇠 · 박사의 편지 획득!");narrate("진실을 알았다. 이제 레이저를 끄고 탈출하자.");
+      }})},{label:"닫기",fn:closeModal}],{hotspot:id});
+  }
+  if(id==="wirepanel"){
+    if(flag("wires"))return openModal("전선 패널","전선이 모두 연결되어 레이저가 꺼졌다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+    return openWirePuzzle();
+  }
+  if(id==="starmodel")return openModal("천구 모형","별의 움직임을 재현한 천구 모형. 작은 지구 주위를 황동 고리가 돌고 있다. 박사가 얼마나 별을 사랑했는지 느껴진다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+  if(id==="finaldoor"){
+    if(!flag("wires"))return openModal("최종 출구","문 앞에 붉은 레이저가 가로막고 있다. 닿으면 경보가 울릴 것 같다.\n레이저 전원은 전선 패널에서 끌 수 있을 것 같다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:id});
+    const acts=[];
+    if(has("masterKey"))acts.push({label:"마스터 열쇠로 열기",primary:true,fn:openFinalDoor});
+    acts.push({label:"닫기",fn:closeModal});
+    return openModal("최종 출구","레이저가 꺼졌다. 묵직한 열쇠구멍이 보인다."+(has("masterKey")?"":" 열쇠가 필요하다."),acts,{hotspot:id});
+  }
+ }
+}
+function openDrawer(){
+ if(flag("drawer"))return inspect("drawer");
+ S.flags.drawer=true;take("smallKey");give("magnifier",true);addScore(100);
+ addClue("poem","서랍 속의 시","카시오페이아의 의자에서\n오리온의 허리띠를 매고\n북두칠성의 국자로\n페르세우스의 검을 들고\n리라의 현을 튕긴다");
+ refreshObjective();sUnlock();
+ openModal("책상 서랍","서랍이 열렸다. 안에 돋보기와 시가 적힌 쪽지가 있다.\n\n카시오페이아의 의자에서\n오리온의 허리띠를 매고\n북두칠성의 국자로\n페르세우스의 검을 들고\n리라의 현을 튕긴다\n\n돋보기도 챙겼다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:"drawer"});
+ toast("🎒 돋보기 획득!");narrate("돋보기와 시 한 편을 찾았다. 책장과 관련이 있을 것 같다.");
+}
+function openClockComp(){
+ if(flag("clockComp"))return inspect("clock");
+ S.flags.clockComp=true;give("battery",true);addScore(100);
+ addClue("diary","시계 속 일기","「도어락 비밀번호는 내가 떠난 시각.\n시계는 그 순간 멈췄다. — S」");
+ refreshObjective();sUnlock();
+ openModal("벽시계 아래 칸","칸이 열렸다. 새 건전지와 일기 한 페이지가 들어 있다.\n\n「도어락 비밀번호는 내가 떠난 시각.\n시계는 그 순간 멈췄다. — S」\n\n건전지를 챙겼다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:"clock"});
+ toast("🎒 건전지 획득!");narrate("건전지와 일기를 찾았다. 시계가 멈춘 시각이 비밀번호인 것 같다.");
+}
+function installBattery(){
+ if(flag("batteryIn"))return inspect("door");
+ S.flags.batteryIn=true;take("battery");addScore(50);refreshObjective();sUnlock();
+ const l=document.getElementById("doorLight");if(l)l.setAttribute("fill","#7bc47f");
+ narrate("도어락에 전원이 들어왔다. 이제 비밀번호를 입력할 수 있다.");
+ inspect("door");
+}
+function magnifyPainting(){
+ addClue("painting","액자 뒷면 글씨","「서연과 함께 본 첫 별자리, 카시오페이아.\n별은 언제나 순서를 지킨다.」");
+ openModal("별자리 액자","돋보기로 보니 액자 아래 작은 글씨가 읽힌다.\n\n「서연과 함께 본 첫 별자리, 카시오페이아.\n별은 언제나 순서를 지킨다.」",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:"painting"});
+}
+function magnifyBoard(){
+ addClue("boardSmall","화이트보드 작은 글씨","「H=1, C=12, O=16. 분자량은 원자량의 합.」");
+ openModal("화이트보드","돋보기로 구석의 작은 글씨를 읽었다.\n\n「H=1, C=12, O=16. 분자량은 원자량의 합.」",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:"whiteboard"});
+}
+function openVent(){
+ if(flag("vent"))return inspect("vent");
+ S.flags.vent=true;give("fuse",true);addScore(100);refreshObjective();sUnlock();
+ openModal("환풍구","나사를 풀어 환풍구를 열었다. 안쪽에 퓨즈가 테이프로 붙어 있다!\n\n누군가 일부러 숨겨둔 것이다. 퓨즈를 챙겼다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:"vent"});
+ toast("🎒 퓨즈 획득!");narrate("환풍구에서 퓨즈를 찾았다. 배전반에 끼우자.");
+}
+function installFuse(){
+ if(flag("power"))return inspect("panel");
+ S.flags.power=true;take("fuse");addScore(100);refreshObjective();sUnlock();
+ const f=document.getElementById("fuseLight");if(f)f.setAttribute("fill","#7bc47f");
+ const r=document.getElementById("fridgeLight");if(r)r.setAttribute("fill","#7bc47f");
+ openModal("배전반","퓨즈를 끼우자 '웅—' 하는 소리와 함께 냉장고에 전원이 들어왔다.",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:"panel"});
+ narrate("전원이 돌아왔다. 냉장고를 열어보자.");
+}
+function takeRed(){
+ if(has("red")||flag("redTaken"))return inspect("shelf");
+ S.flags.redTaken=true;give("red");addScore(20);inspect("shelf");
+}
+function pourSolution(){
+ if(flag("bloom"))return inspect("plant2");
+ S.flags.bloom=true;take("solution");addScore(150);refreshObjective();sGood();
+ const bud=document.getElementById("bud"),bloom=document.getElementById("bloom");
+ if(bud)bud.style.display="none";if(bloom)bloom.style.display="block";
+ openModal("특수 식물","초록 용액을 붓자 꽃봉오리가 천천히 열리기 시작했다…\n\n활짝 핀 초록 꽃 한가운데, 카드키가 놓여 있다!",[{label:"카드키 챙기기",primary:true,fn:()=>{
+   S.flags.cardTaken=true;give("cardKey");addScore(50);refreshObjective();closeModal();narrate("카드키를 얻었다. 금고실 문으로 가자.");}}],{hotspot:"plant2"});
+ narrate("꽃이 피며 카드키가 드러났다!");
+}
+function openLabDoor(){
+ if(!has("cardKey"))return inspect("labdoor");
+ addScore(150);sGood();closeModal();
+ chapterTransition(2,"카드키를 대자 문이 열렸다.\n\n돔형 천장 아래, 거대한 망원경이 별을 향해 서 있다.\n천문대 금고실. 그리고 방 한쪽에는 금고와, 레이저로 막힌 최종 출구가 보인다.\n\n탈출까지 얼마 남지 않았다.");
+}
+function openChart(){
+ S.flags.chart=true;refreshObjective();
+ addClue("chart","관측 차트","「오늘의 별 — 방위 128°, 고도 42°에서\n세 개의 별이 숫자를 이룬다. — S」");
+ openModal("관측 차트","박사의 관측 차트가 펼쳐져 있다.\n\n「오늘의 별 — 방위 128°, 고도 42°에서\n세 개의 별이 숫자를 이룬다. — S」",[{label:"닫기",primary:true,fn:closeModal}],{hotspot:"chart"});
+}
+function openFinalDoor(){
+ if(!flag("wires"))return inspect("finaldoor");
+ if(!has("masterKey"))return inspect("finaldoor");
+ closeModal();ending();
+}
+</script>
+<script>
+/* ================= PUZZLES ================= */
+function openKeypad(cfg){
+ let entered="";
+ const render=()=>{
+  openModal(cfg.title,cfg.desc,null,{hotspot:cfg.hotspot,noUse:true,extra:
+   '<div class="kp-display">'+cfg.code.split("").map((_,i)=>'<i class="'+(entered[i]?"filled":"")+'">'+(entered[i]||"·")+"</i>").join("")+"</div>"+
+   '<div class="kp-grid">'+[1,2,3,4,5,6,7,8,9,"C",0,"⌫"].map(k=>'<button data-k="'+k+'">'+k+"</button>").join("")+"</div>"});
+  $("sheet").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k;sClick();
+    if(k==="C")entered="";
+    else if(k==="⌫")entered=entered.slice(0,-1);
+    else if(entered.length<cfg.code.length)entered+=k;
+    if(entered.length===cfg.code.length){
+      if(entered===cfg.code){cfg.onSuccess();return}
+      render();feedback("비밀번호가 틀렸다. '삐빅' 하는 소리와 함께 패널이 붉게 깜빡인다.","bad");
+      entered="";setTimeout(()=>{if($("overlay").classList.contains("open"))render()},900);return;
+    }
+    render();
+  });
+ };
+ render();
+}
+function openBookPuzzle(){
+ const order=["카시오페이아","오리온","북두칠성","페르세우스","리라"];
+ const display=[["리라","#8a6c2f"],["북두칠성","#3d6e4a"],["카시오페이아","#5b4370"],["페르세우스","#7a3b4f"],["오리온","#33506e"]];
+ let seq=[];
+ const render=()=>{
+  openModal("책장","별자리 책 다섯 권. 시의 순서대로 눌러보자.\n(수첩에서 시를 다시 볼 수 있다)",null,{hotspot:"bookshelf",noUse:true,extra:
+   '<div class="books">'+display.map(b=>'<button class="book'+(seq.includes(b[0])?" picked":"")+'" data-book="'+b[0]+'" style="background:linear-gradient(180deg,'+b[1]+",#14100c 160%)\">"+b[0]+"</button>").join("")+"</div>"+
+   '<div class="seq-dots">'+order.map((_,i)=>'<i class="'+(i<seq.length?"on":"")+'"></i>').join("")+"</div>"+
+   '<div class="actions" style="justify-content:center"><button class="act" id="bookReset">처음부터</button><button class="act" id="bookClose">닫기</button></div>'});
+  $("sheet").querySelectorAll("[data-book]").forEach(b=>b.onclick=()=>{
+    const name=b.dataset.book;
+    if(seq.includes(name))return;
+    seq.push(name);beep(520+seq.length*90,.15,"triangle",.07);
+    if(name!==order[seq.length-1]){
+      render();feedback("책을 당겼지만 아무 일도 일어나지 않는다. 순서가 틀린 것 같다.","bad");
+      seq=[];setTimeout(()=>{if($("overlay").classList.contains("open"))render()},1000);return;
+    }
+    if(seq.length===order.length){
+      S.flags.books=true;addScore(200);sGood();give("brassKey",true);refreshObjective();
+      openModal("책장","마지막 책을 당기자 '딸깍' 소리와 함께 책장 뒤 숨겨진 칸이 열렸다!\n\n안에 황동 열쇠가 들어 있다.",[{label:"황동 열쇠 챙기기",primary:true,fn:closeModal}],{hotspot:"bookshelf"});
+      toast("🎒 황동 열쇠 획득!");narrate("책장 뒤에서 황동 열쇠를 찾았다.");return;
+    }
+    render();
+  });
+  $("bookReset").onclick=()=>{seq=[];render()};
+  $("bookClose").onclick=closeModal;
+ };
+ render();
+}
+function openMixPuzzle(){
+ const owned=["blue","yellow","red"].filter(has);
+ let sel=[];
+ const render=(result)=>{
+  openModal("실험대 배합","비커에 섞을 시약 두 종류를 고르세요.\n배합 메모를 떠올려보자.",null,{hotspot:"bench",noUse:true,extra:
+   '<div class="reagents">'+owned.map(id=>'<button class="reagent'+(sel.includes(id)?" sel":"")+'" data-r="'+id+'">'+ITEMS[id].icon+ITEMS[id].name+"</button>").join("")+"</div>"+
+   '<div class="beaker"><i id="beakerFill" style="height:'+(result?68:0)+'%;background:'+(result||"transparent")+'"></i></div>'+
+   '<div class="actions" style="justify-content:center"><button class="act primary" id="mixBtn"'+(sel.length!==2?" disabled":"")+'>섞기</button><button class="act" id="mixClose">닫기</button></div>'});
+  $("sheet").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.r;sClick();
+    sel=sel.includes(id)?sel.filter(x=>x!==id):(sel.length<2?sel.concat(id):[sel[1],id]);
+    render();
+  });
+  $("mixClose").onclick=closeModal;
+  const mb=$("mixBtn");
+  if(mb)mb.onclick=()=>{
+    const key=sel.slice().sort().join("+");
+    if(key==="blue+yellow"){
+      S.flags.mix=true;take("blue");take("yellow");give("solution",true);addScore(200);refreshObjective();sGood();
+      render("#57b368");feedback("파랑과 노랑이 섞이며 맑은 초록 용액이 완성됐다!","good");
+      toast("🎒 초록 용액 완성!");
+      setTimeout(()=>{if($("overlay").classList.contains("open"))closeModal()},1400);
+      narrate("초록 용액을 만들었다. 특수 식물에 부어보자.");return;
+    }
+    const color=key.includes("red")&&key.includes("blue")?"#8e5bb5":"#e07b39";
+    render(color);
+    feedback(key.includes("red")?"탁한 색으로 변했다. 메모대로라면 빨강이 섞이면 꽃이 닫힌다고 했다. 시약은 아직 남아 있으니 다시 시도해보자."
+      :"이 조합으로는 아무 반응이 없다. 다시 시도해보자.","bad");
+    sel=[];
+  };
+ };
+ render();
+}
+function openTelescope(){
+ if(flag("telescope")){
+   return openModal("망원경","망원경 너머로 세 개의 별이 또렷이 보인다.",null,{hotspot:"telescope",noUse:true,extra:
+    '<div class="star-view show"><div style="color:#a8b0c2;font-size:13px;margin-bottom:8px">✦ &nbsp;✦&nbsp; ✦</div><div class="nums">729</div></div>'+
+    '<div class="actions" style="justify-content:center"><button class="act primary" id="telClose">닫기</button></div>'});
+ }
+ let az=118,alt=34;
+ const render=(msg,kind)=>{
+  openModal("망원경","다이얼을 돌려 망원경의 방위와 고도를 맞추자.\n관측 차트의 좌표가 단서다.",null,{hotspot:"telescope",noUse:true,extra:
+   '<div class="dial"><div class="row"><span>방위 (Azimuth)</span><span class="val" id="azVal">'+az+'°</span></div>'+
+   '<input type="range" id="azRange" min="0" max="359" step="1" value="'+az+'" aria-label="방위"></div>'+
+   '<div class="dial"><div class="row"><span>고도 (Altitude)</span><span class="val" id="altVal">'+alt+'°</span></div>'+
+   '<input type="range" id="altRange" min="0" max="90" step="1" value="'+alt+'" aria-label="고도"></div>'+
+   '<div class="star-view" id="starView"><div style="color:#a8b0c2;font-size:13px;margin-bottom:8px">✦ &nbsp;✦&nbsp; ✦</div><div class="nums">729</div>'+
+   '<p style="color:#e2d8c0;font-family:\'Noto Serif KR\',serif">세 개의 별이 숫자 <b>7 · 2 · 9</b>를 이루고 있다!</p></div>'+
+   '<div class="actions" style="justify-content:center"><button class="act primary" id="observeBtn">관측하기</button><button class="act" id="telClose2">닫기</button></div>'});
+  if(msg)feedback(msg,kind||"info");
+  $("azRange").oninput=e=>{az=+e.target.value;$("azVal").textContent=az+"°"};
+  $("altRange").oninput=e=>{alt=+e.target.value;$("altVal").textContent=alt+"°"};
+  $("telClose2").onclick=closeModal;
+  $("observeBtn").onclick=()=>{
+    if(az===128&&alt===42){
+      S.flags.telescope=true;addScore(200);sGood();refreshObjective();
+      addClue("stars","별이 알려준 숫자","망원경으로 본 세 개의 별이 숫자 7 · 2 · 9를 이루고 있었다.");
+      $("starView").classList.add("show");
+      feedback("별이 또렷하게 보인다! 세 개의 별이 숫자를 이루고 있다.","good");
+      narrate("별자리에서 숫자 729를 확인했다. 금고 비밀번호일 것이다.");
+      $("observeBtn").textContent="확인";$("observeBtn").onclick=closeModal;return;
+    }
+    const dAz=128-az,dAlt=42-alt;
+    let hint="별이 흐릿하다. ";
+    if(Math.abs(dAz)<=5&&Math.abs(dAlt)<=5)hint+="거의 다 왔다! 조금만 더 조정해보자.";
+    else hint+=(dAz>0?"방위를 더 크게, ":"방위를 더 작게, ")+(dAlt>0?"고도를 더 높여야 할 것 같다.":"고도를 더 낮춰야 할 것 같다.");
+    feedback(hint,"bad");
+  };
+ };
+ render();
+ const c=$("telClose");if(c)c.onclick=closeModal;
+}
+function openWirePuzzle(){
+ const wires=[{c:"#e0655a",n:"빨강"},{c:"#4f9fd1",n:"파랑"},{c:"#f2c94c",n:"노랑"},{c:"#57b368",n:"초록"}];
+ const rightOrder=[2,0,3,1];
+ let selLeft=null;const done=new Set();
+ const render=()=>{
+  const lines=[...done].map(i=>{
+    const y1=28+i*56,y2=28+rightOrder.indexOf(i)*56;
+    return '<line x1="0" y1="'+y1+'" x2="100" y2="'+y2+'" stroke="'+wires[i].c+'" stroke-width="5" stroke-linecap="round"/>';
+  }).join("");
+  openModal("전선 패널","끊긴 전선을 같은 색끼리 이어 레이저를 끄자.\n왼쪽 단자를 누른 뒤, 같은 색 오른쪽 단자를 누르면 된다.",null,{hotspot:"wirepanel",noUse:true,extra:
+   '<div class="wire-box"><div class="wire-col">'+
+   wires.map((w,i)=>'<button class="wire-btn'+(selLeft===i?" sel":"")+(done.has(i)?" done":"")+'" data-l="'+i+'"><span class="term" style="background:'+w.c+'"></span>'+w.n+"</button>").join("")+
+   '</div><div class="wire-mid"><svg viewBox="0 0 100 224" preserveAspectRatio="none">'+lines+'</svg></div><div class="wire-col">'+
+   rightOrder.map(i=>'<button class="wire-btn'+(done.has(i)?" done":"")+'" data-r="'+i+'"><span class="term" style="background:'+wires[i].c+'"></span>'+wires[i].n+"</button>").join("")+
+   '</div></div><div class="actions" style="justify-content:center"><button class="act" id="wireClose">닫기</button></div>'});
+  $("wireClose").onclick=closeModal;
+  $("sheet").querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.l;if(done.has(i))return;sClick();selLeft=i;render();});
+  $("sheet").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.r;if(done.has(i))return;
+    if(selLeft===null){feedback("먼저 왼쪽 단자를 선택하세요.","info");return}
+    if(selLeft===i){
+      done.add(i);selLeft=null;beep(700+done.size*120,.16,"triangle",.08);
+      if(done.size===4){
+        S.flags.wires=true;addScore(200);sGood();refreshObjective();
+        const lz=document.getElementById("lasers");if(lz)lz.style.display="none";
+        render();feedback("전선이 모두 연결됐다. '위잉—' 소리와 함께 레이저가 꺼졌다!","good");
+        narrate("레이저가 꺼졌다. 이제 마스터 열쇠로 문을 열자.");
+        setTimeout(()=>{if($("overlay").classList.contains("open"))closeModal()},1600);return;
+      }
+      render();feedback("연결됐다! ("+done.size+"/4)","good");return;
+    }
+    feedback("색이 맞지 않아 스파크가 튄다! 같은 색끼리 이어야 한다.","bad");selLeft=null;
+  });
+ };
+ render();
+}
+
+/* ================= FLOW ================= */
+function chapterTransition(next,text){
+ S.chapter=next;S.selected=null;renderScene();renderInv();
+ const ov=$("fullOverlay"),card=$("fullCard");
+ card.innerHTML='<div class="ch">'+CHAPTERS[next].label+'</div><h2>'+CHAPTERS[next].name+"</h2><p>"+text+"</p>"+
+  '<div style="margin-top:26px"><button class="big-btn" id="contBtn">계속 탐색하기</button></div>';
+ ov.classList.add("open");
+ $("contBtn").onclick=()=>{sClick();ov.classList.remove("open");narrate(CHAPTERS[next].name+"에 들어섰다. 주변을 살펴보자.")};
+}
+function ending(){
+ S.done=true;S.playing=false;refreshObjective();sGood();
+ const timeBonus=S.mode==="hardcore"?Math.max(0,MODES.hardcore.time-S.elapsed)/5:Math.max(0,900-S.elapsed)/3;
+ addScore(Math.round(timeBonus));
+ const grade=S.score>=2450?"S":S.score>=2150?"A":S.score>=1750?"B":"C";
+ const gradeText={S:"완벽한 탐정! 박사의 시험을 훌륭히 통과했다.",A:"뛰어난 추리력이다. 박사도 감탄했을 것이다.",B:"무사히 탈출했다. 단서는 조금 놓쳤지만 충분하다.",C:"간신히 탈출했다. 다음엔 힌트를 아껴보자."}[grade];
+ const ov=$("fullOverlay"),card=$("fullCard");
+ card.innerHTML='<div class="ch">ESCAPE SUCCESS</div><h2>탈출 성공!</h2>'+
+  '<div class="grade">'+grade+"</div><p style=\"text-align:center\">"+gradeText+"</p>"+
+  "<p>문이 열리고, 새벽 공기가 밀려 들어왔다.\n윤서연 박사는 납치된 게 아니었다. 그녀는 연구를 노리는 사람들로부터 숨었고, 이 저택은 자격 있는 사람에게 연구를 맡기기 위한 시험장이었다.\n\n당신은 그 시험을 통과했다. 이제 박사의 연구를 지킬 차례다.</p>"+
+  '<div class="stat-grid">'+
+  '<div class="stat"><div class="v">'+fmt(S.elapsed)+'</div><div class="k">탈출 시간</div></div>'+
+  '<div class="stat"><div class="v">'+S.score+'</div><div class="k">최종 점수</div></div>'+
+  '<div class="stat"><div class="v">'+S.hintsUsed+'회</div><div class="k">힌트 사용</div></div>'+
+  '<div class="stat"><div class="v">'+S.clues.length+'개</div><div class="k">수집한 단서</div></div></div>'+
+  '<button class="big-btn" id="replayBtn">다시 플레이하기</button>';
+ ov.classList.add("open");
+ $("replayBtn").onclick=()=>location.reload();
+}
+function gameOver(){
+ S.playing=false;sBad();
+ const ov=$("fullOverlay"),card=$("fullCard");
+ card.innerHTML='<div class="ch">TIME OVER</div><h2>시간이 다 됐다…</h2>'+
+  "<p>저택의 보안 시스템이 완전히 잠겼다.\n하지만 탐정은 포기하지 않는다. 단서는 이미 머릿속에 있으니, 다음엔 더 빠르게 움직여보자.</p>"+
+  '<div style="margin-top:24px"><button class="big-btn" id="retryBtn">다시 도전하기</button></div>';
+ ov.classList.add("open");
+ $("retryBtn").onclick=()=>location.reload();
+}
+
+/* ================= HUD ACTIONS ================= */
+$("hintBtn").onclick=()=>{
+ if(!S||!S.playing)return;
+ const st=currentStep();
+ const tier=S.hintTier[st.key]||0;
+ if(tier>=3){openModal("힌트","이 단계의 힌트는 모두 확인했어요.\n\n💡 "+st.hints[2],[{label:"닫기",primary:true,fn:closeModal}],{noUse:true});return}
+ if(S.hintsLeft<=0){openModal("힌트","힌트를 모두 사용했어요. 수첩의 단서를 다시 살펴보세요.",[{label:"수첩 보기",primary:true,fn:openNotebook},{label:"닫기",fn:closeModal}],{noUse:true});return}
+ S.hintTier[st.key]=tier+1;S.hintsUsed++;
+ if(S.hintsLeft!==Infinity)S.hintsLeft--;
+ addScore(-30);refreshObjective();sClick();
+ openModal("힌트 ("+(tier+1)+"/3단계)","💡 "+st.hints[tier]+(tier<2?"\n\n힌트를 한 번 더 누르면 더 자세한 힌트가 나와요.":""),
+  [{label:"알겠어요",primary:true,fn:closeModal}],{noUse:true});
+};
+function openNotebook(){
+ const body=S.clues.length?S.clues.map(c=>'<div class="clue-item"><h4>'+c.title+"</h4><p>"+c.text+"</p></div>").join("")
+  :'<p class="desc">아직 기록한 단서가 없어요. 방을 탐색해보세요.</p>';
+ openModal("탐정 수첩","지금까지 모은 단서 "+S.clues.length+"개",[{label:"닫기",primary:true,fn:closeModal}],{noUse:true,extra:body});
+}
+$("noteBtn").onclick=()=>{sClick();openNotebook()};
+$("soundBtn").onclick=e=>{S.sound=!S.sound;e.currentTarget.textContent=S.sound?"🔊":"🔇";if(S.sound)sClick()};
+$("pauseBtn").onclick=()=>{
+ if(!S.playing)return;S.paused=true;
+ const ov=$("fullOverlay"),card=$("fullCard");
+ card.innerHTML='<div class="ch">PAUSED</div><h2>일시정지</h2><p style="text-align:center">잠시 쉬어가세요. 시간은 멈춰 있어요.</p>'+
+  '<div style="margin-top:22px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">'+
+  '<button class="big-btn" id="resumeBtn">계속하기</button>'+
+  '<button class="act" id="restartBtn" style="padding:14px 26px;border-radius:14px">처음부터 다시</button></div>';
+ ov.classList.add("open");
+ $("resumeBtn").onclick=()=>{S.paused=false;ov.classList.remove("open")};
+ $("restartBtn").onclick=()=>location.reload();
+};
+
+/* ================= TIMER & START ================= */
+setInterval(()=>{
+ if(!S||!S.playing||S.paused)return;
+ S.elapsed++;
+ const limit=MODES[S.mode].time;
+ if(limit){
+   const remain=limit-S.elapsed;
+   $("hudTime").textContent=fmt(Math.max(0,remain));
+   $("hudTime").parentElement.classList.toggle("warn",remain<=300);
+   if(remain<=0){closeModal();gameOver()}
+ }else $("hudTime").textContent=fmt(S.elapsed);
+},1000);
+
+let chosenMode="detective";
+$("modes").querySelectorAll(".mode").forEach(b=>b.onclick=()=>{
+ $("modes").querySelectorAll(".mode").forEach(x=>x.classList.remove("sel"));
+ b.classList.add("sel");chosenMode=b.dataset.mode;
+});
+$("startBtn").onclick=()=>{
+ S=newState(chosenMode);S.playing=true;
+ $("intro").style.display="none";$("game").style.display="block";
+ $("hudTime").textContent=MODES[chosenMode].time?fmt(MODES[chosenMode].time):"00:00";
+ renderScene();renderInv();refreshObjective();sUnlock();
+ narrate("문이 잠겼다. 윤서연 박사의 서재다. 빛나는 지점을 눌러 차분히 살펴보자.");
+ window.scrollTo({top:0,behavior:"smooth"});
+};
+</script>
+</body>
+</html>

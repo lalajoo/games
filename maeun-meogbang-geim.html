@@ -1,0 +1,1072 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>매운 먹방 게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#fff6ec; --panel:#ffffff; --panel2:#fff1de; --ink:#2b1710; --sub:#7a5a4c;
+    --line:#f0d9c4; --red:#e63b2e; --red-dark:#b91f14; --orange:#ff7a1a; --yellow:#ffc21c;
+    --green:#22b573; --chat-bg:#fffaf3; --shadow:0 10px 30px rgba(120,45,10,.14);
+    --wall:#ffe3c2; --wall2:#ffd3a3;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#180f0c; --panel:#261713; --panel2:#33201a; --ink:#fff1e4; --sub:#c9a48f;
+      --line:#4a2c20; --chat-bg:#201310; --shadow:0 10px 30px rgba(0,0,0,.45);
+      --wall:#3a2118; --wall2:#2c1811;
+    }
+  }
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans KR",system-ui,sans-serif; background:var(--bg); color:var(--ink);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    min-height:100dvh;
+  }
+  button{font-family:inherit;cursor:pointer;border:none}
+  button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  .wrap{max-width:1120px;margin:0 auto;padding:14px 14px 28px}
+
+  /* ---------- top HUD ---------- */
+  .hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .live-badge{background:var(--red);color:#fff;font-weight:900;font-size:13px;letter-spacing:.06em;
+    padding:6px 12px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+  .live-badge i{width:8px;height:8px;border-radius:50%;background:#fff;display:block;animation:blink 1.2s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .hud-chip{background:var(--panel);border:1.5px solid var(--line);border-radius:999px;
+    padding:6px 14px;font-size:14px;font-weight:700;display:inline-flex;gap:6px;align-items:center;min-height:36px}
+  .hud-chip b{font-variant-numeric:tabular-nums}
+  .hud-spacer{flex:1}
+  .icon-btn{background:var(--panel);border:1.5px solid var(--line);color:var(--ink);border-radius:999px;
+    min-width:44px;min-height:40px;padding:6px 14px;font-size:14px;font-weight:700}
+  .icon-btn:active{transform:scale(.96)}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+  @media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+  .panel{background:var(--panel);border:1.5px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+
+  /* ---------- stage info ---------- */
+  .stage-head{display:flex;align-items:center;gap:12px;padding:14px 18px 10px;flex-wrap:wrap}
+  .stage-num{font-family:"Jua",sans-serif;background:var(--red);color:#fff;border-radius:14px;
+    padding:6px 14px;font-size:19px;line-height:1.15;white-space:nowrap}
+  .stage-title{font-family:"Jua",sans-serif;font-size:clamp(24px,4.5vw,34px);line-height:1.1}
+  .stage-sub{color:var(--sub);font-size:13.5px;font-weight:500;margin-top:2px}
+  .chilies{margin-left:auto;display:flex;gap:1px;align-items:center}
+  .chilies svg{width:19px;height:19px}
+  .chilies .off{opacity:.18;filter:grayscale(1)}
+
+  .timer-row{display:flex;align-items:center;gap:10px;padding:0 18px}
+  .timer-label{font-size:13px;font-weight:900;color:var(--sub);white-space:nowrap}
+  .timer-track{flex:1;height:14px;background:var(--panel2);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .timer-fill{height:100%;width:100%;background:var(--green);border-radius:999px;transition:background .3s}
+  .timer-fill.warn{background:var(--orange)} .timer-fill.danger{background:var(--red)}
+  .timer-num{font-family:"Jua",sans-serif;font-size:21px;min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+  .timer-num.danger{color:var(--red);animation:blink .5s infinite}
+
+  /* ---------- scene ---------- */
+  .scene{position:relative;margin:12px 14px 0;border-radius:18px;overflow:hidden;
+    background:
+      repeating-linear-gradient(90deg,var(--wall) 0 46px,var(--wall2) 46px 92px);
+    border:1.5px solid var(--line);cursor:pointer;user-select:none}
+  .scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;
+    background:repeating-conic-gradient(#e63b2e 0% 25%,#fff6ec 0% 50%) 0 0/36px 36px;opacity:.92}
+  .scene svg{display:block;width:100%;height:auto;position:relative;z-index:1}
+  .scene.shake{animation:shake .35s}
+  @keyframes shake{20%{transform:translateX(-6px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}90%{transform:translateX(3px)}}
+  .heat-vignette{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s;
+    box-shadow:inset 0 0 90px 30px rgba(230,59,46,.75)}
+  .combo-tag{position:absolute;top:12px;left:12px;z-index:3;font-family:"Jua",sans-serif;
+    background:var(--yellow);color:#5a3400;border-radius:999px;padding:5px 14px;font-size:17px;
+    transform:rotate(-4deg) scale(0);transition:transform .18s}
+  .combo-tag.show{transform:rotate(-4deg) scale(1)}
+  .float-text{position:absolute;z-index:4;font-family:"Jua",sans-serif;pointer-events:none;
+    transform:translate(-50%,0);animation:floatUp 1s ease-out forwards;text-shadow:0 2px 0 rgba(255,255,255,.7)}
+  @keyframes floatUp{to{transform:translate(-50%,-72px);opacity:0}}
+  .scene-hint{position:absolute;bottom:10px;right:12px;z-index:3;font-size:12px;font-weight:700;
+    background:rgba(43,23,16,.72);color:#ffe9d6;padding:4px 10px;border-radius:999px}
+
+  /* ---------- gauges ---------- */
+  .gauges{padding:14px 18px 4px;display:grid;gap:10px}
+  .gauge-row{display:flex;align-items:center;gap:10px}
+  .gauge-label{width:86px;font-size:13.5px;font-weight:900;white-space:nowrap}
+  .gauge-label small{display:block;font-size:11px;color:var(--sub);font-weight:700}
+  .gauge-track{flex:1;height:20px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden;position:relative}
+  .gauge-fill{height:100%;border-radius:999px;transition:width .18s ease-out}
+  #foodFill{background:var(--orange);width:100%}
+  #heatFill{background:hsl(120 70% 42%);width:0%}
+  .gauge-val{width:74px;text-align:right;font-weight:900;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* ---------- timing bar ---------- */
+  .timing{padding:12px 18px 2px}
+  .timing-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .timing-head b{font-size:14px}
+  .timing-head span{font-size:12.5px;color:var(--sub);font-weight:500}
+  .timing-track{position:relative;height:34px;border-radius:12px;overflow:hidden;border:1.5px solid var(--line);
+    background:#f3b8ae}
+  .zone-yellow{position:absolute;top:0;bottom:0;background:#ffd75e}
+  .zone-green{position:absolute;top:0;bottom:0;background:var(--green);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-family:"Jua",sans-serif;font-size:14px;letter-spacing:.04em}
+  .marker{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#2b1710;border-radius:3px;
+    box-shadow:0 0 0 2px #fff;z-index:2}
+  .timing-legend{display:flex;gap:14px;font-size:12px;color:var(--sub);font-weight:700;margin-top:6px;flex-wrap:wrap}
+  .timing-legend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:4px;vertical-align:-1px}
+
+  /* ---------- controls ---------- */
+  .controls{display:flex;gap:10px;padding:14px 18px 18px}
+  .eat-btn{flex:1;min-height:68px;border-radius:18px;background:var(--red);color:#fff;
+    font-family:"Jua",sans-serif;font-size:27px;letter-spacing:.02em;
+    box-shadow:0 6px 0 var(--red-dark);transition:transform .06s,box-shadow .06s}
+  .eat-btn:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 var(--red-dark)}
+  .eat-btn:disabled{opacity:.45;cursor:default}
+  .milk-btn{width:118px;min-height:68px;border-radius:18px;background:var(--panel2);color:var(--ink);
+    border:2px solid var(--line);font-family:"Jua",sans-serif;font-size:19px;line-height:1.15;
+    box-shadow:0 6px 0 var(--line);transition:transform .06s,box-shadow .06s}
+  .milk-btn small{display:block;font-family:"Noto Sans KR",sans-serif;font-size:11.5px;font-weight:700;color:var(--sub)}
+  .milk-btn:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 var(--line)}
+  .milk-btn:disabled{opacity:.45;cursor:default}
+  @media (max-width:480px){.milk-btn{width:102px}.eat-btn{font-size:24px}}
+
+  /* ---------- chat ---------- */
+  .chat-panel{display:flex;flex-direction:column;overflow:hidden}
+  .chat-head{padding:13px 16px 10px;border-bottom:1.5px solid var(--line);display:flex;align-items:baseline;gap:8px}
+  .chat-head b{font-family:"Jua",sans-serif;font-size:19px}
+  .chat-head span{font-size:12px;color:var(--sub);font-weight:700}
+  .chat-list{padding:10px 14px;display:flex;flex-direction:column;gap:7px;height:520px;overflow:hidden;justify-content:flex-end;background:var(--chat-bg)}
+  @media (max-width:860px){.chat-list{height:118px}}
+  .chat-msg{font-size:13.5px;line-height:1.4;animation:chatIn .25s ease-out;word-break:keep-all}
+  @keyframes chatIn{from{opacity:0;transform:translateY(6px)}}
+  .chat-msg .nick{font-weight:900;margin-right:5px}
+  .chat-msg.sys{color:var(--red);font-weight:900}
+  .chat-msg.heart{color:#e64980}
+
+  /* ---------- overlay ---------- */
+  .overlay{position:fixed;inset:0;z-index:50;background:rgba(30,12,6,.62);backdrop-filter:blur(3px);
+    display:flex;align-items:center;justify-content:center;padding:16px;
+    padding-bottom:max(16px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .overlay[hidden]{display:none}
+  .sheet{background:var(--panel);color:var(--ink);border-radius:26px;max-width:560px;width:100%;
+    max-height:92dvh;overflow-y:auto;padding:28px 26px 24px;text-align:center;box-shadow:var(--shadow);
+    border:2px solid var(--line);word-break:keep-all}
+  .sheet .kicker{font-weight:900;color:var(--red);font-size:13px;letter-spacing:.14em}
+  .sheet h1{font-family:"Jua",sans-serif;font-size:clamp(34px,8vw,48px);margin:6px 0 4px;line-height:1.12}
+  .sheet h2{font-family:"Jua",sans-serif;font-size:clamp(28px,6.5vw,38px);margin:6px 0 4px;line-height:1.15}
+  .sheet p{color:var(--sub);font-size:15px;line-height:1.6;margin:8px 0}
+  .sheet p b{color:var(--ink)}
+  .howto{text-align:left;background:var(--panel2);border:1.5px solid var(--line);border-radius:16px;
+    padding:14px 18px;margin:16px 0;font-size:14.5px;line-height:1.75}
+  .howto b{color:var(--red)}
+  .stage-list{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:14px 0 4px;text-align:left}
+  @media (max-width:560px){
+    .sheet{padding:20px 18px 16px}
+    .sheet p{font-size:14px;line-height:1.55}
+    .howto{padding:11px 14px;margin:12px 0;font-size:13.5px;line-height:1.65}
+    .stage-list{gap:6px;margin:10px 0 2px}
+    .stage-item{font-size:12px;padding:6px 8px;gap:5px}
+    .stage-item .n{min-width:22px;font-size:12.5px}
+    .stage-item .shu{display:none}
+    .big-btn{min-height:56px;font-size:23px;margin-top:14px}
+    .keys-hint{display:none}
+    .reward-btn{min-height:0;padding:13px 14px}
+  }
+  .stage-item{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:12px;padding:7px 12px;font-size:13.5px;font-weight:700}
+  .stage-item .n{font-family:"Jua",sans-serif;background:var(--red);color:#fff;border-radius:8px;
+    min-width:26px;text-align:center;padding:2px 0;font-size:14px}
+  .stage-item .shu{margin-left:auto;color:var(--sub);font-size:11.5px;font-weight:700;white-space:nowrap}
+  .big-btn{display:block;width:100%;min-height:62px;border-radius:18px;background:var(--red);color:#fff;
+    font-family:"Jua",sans-serif;font-size:25px;box-shadow:0 6px 0 var(--red-dark);margin-top:18px;
+    transition:transform .06s,box-shadow .06s}
+  .big-btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--red-dark)}
+  .ghost-btn{display:block;width:100%;min-height:52px;border-radius:16px;background:transparent;color:var(--sub);
+    font-size:15px;font-weight:900;margin-top:8px;border:2px solid var(--line)}
+  .reward-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+  @media (max-width:520px){.reward-grid{grid-template-columns:1fr}}
+  .reward-btn{background:var(--panel2);border:2px solid var(--line);border-radius:18px;color:var(--ink);
+    padding:18px 12px 14px;min-height:118px;transition:border-color .15s,transform .1s}
+  .reward-btn:hover{border-color:var(--orange)}
+  .reward-btn:active{transform:scale(.97)}
+  .reward-btn .ric{font-size:34px;line-height:1;display:block;margin-bottom:8px}
+  .reward-btn b{font-family:"Jua",sans-serif;font-size:18px;display:block}
+  .reward-btn span{font-size:12.5px;color:var(--sub);font-weight:500;line-height:1.45;display:block;margin-top:4px}
+  .stat-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0 2px}
+  .stat-box{background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;padding:10px 18px;min-width:104px}
+  .stat-box small{display:block;font-size:11.5px;font-weight:900;color:var(--sub)}
+  .stat-box b{font-family:"Jua",sans-serif;font-size:23px}
+  .rank-badge{display:inline-block;background:var(--yellow);color:#5a3400;font-family:"Jua",sans-serif;
+    font-size:21px;border-radius:999px;padding:7px 22px;transform:rotate(-2deg);margin-top:10px}
+  .keys-hint{font-size:12.5px;color:var(--sub);margin-top:14px;font-weight:500}
+  @media (prefers-reduced-motion:reduce){
+    .scene.shake,.live-badge i,.timer-num.danger{animation:none}
+    .float-text{animation-duration:.01s}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hud">
+    <span class="live-badge"><i></i>LIVE</span>
+    <span class="hud-chip">시청자 <b id="viewers">0</b>명</span>
+    <span class="hud-chip">점수 <b id="score">0</b></span>
+    <span class="hud-chip">최고 <b id="best">0</b></span>
+    <span class="hud-spacer"></span>
+    <button class="icon-btn" id="pauseBtn" type="button" aria-label="일시정지">⏸ 멈춤</button>
+    <button class="icon-btn" id="soundBtn" type="button" aria-label="소리 켜기/끄기">🔊 소리</button>
+  </div>
+
+  <div class="layout">
+    <main class="panel" aria-label="게임 화면">
+      <div class="stage-head">
+        <span class="stage-num" id="stageNum">1단계</span>
+        <div>
+          <div class="stage-title" id="stageTitle">순한 떡볶이</div>
+          <div class="stage-sub" id="stageSub">스코빌 1,000 SHU · 워밍업</div>
+        </div>
+        <div class="chilies" id="chilies" aria-hidden="true"></div>
+      </div>
+
+      <div class="timer-row">
+        <span class="timer-label">남은 시간</span>
+        <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+        <span class="timer-num" id="timerNum">35.0</span>
+      </div>
+
+      <div class="scene" id="scene" role="button" tabindex="0" aria-label="음식을 눌러 한 입 먹기">
+        <div class="heat-vignette" id="heatVignette"></div>
+        <div class="combo-tag" id="comboTag">콤보 x2</div>
+        <svg viewBox="0 0 520 360" aria-hidden="true">
+          <!-- neon sign -->
+          <g opacity=".9">
+            <rect x="24" y="22" width="118" height="46" rx="12" fill="#2b1710"/>
+            <text x="83" y="54" text-anchor="middle" font-family="Jua,sans-serif" font-size="26" fill="#ffc21c">맵방</text>
+          </g>
+          <g opacity=".85">
+            <rect x="392" y="22" width="104" height="46" rx="12" fill="#2b1710"/>
+            <text x="444" y="54" text-anchor="middle" font-family="Jua,sans-serif" font-size="21" fill="#ff8a7a">도전 중!</text>
+          </g>
+
+          <g id="character">
+            <!-- body -->
+            <path d="M168 360 L182 268 Q260 238 338 268 L352 360 Z" fill="#2e7d6b"/>
+            <path d="M228 252 Q260 272 292 252 L286 292 Q260 306 234 292 Z" fill="#fff6ec"/>
+            <!-- arms -->
+            <path d="M196 292 Q150 316 168 340" stroke="#2e7d6b" stroke-width="30" fill="none" stroke-linecap="round"/>
+            <path d="M324 292 Q372 314 356 340" stroke="#2e7d6b" stroke-width="30" fill="none" stroke-linecap="round"/>
+            <!-- head -->
+            <circle id="face" cx="260" cy="152" r="82" fill="#ffd9b3"/>
+            <circle cx="178" cy="158" r="15" fill="#ffd9b3" id="earL"/>
+            <circle cx="342" cy="158" r="15" fill="#ffd9b3" id="earR"/>
+            <!-- hair -->
+            <path d="M178 150 Q172 66 260 64 Q348 66 342 150 Q330 104 296 98 Q310 118 306 128 Q282 100 244 102 Q200 104 190 132 Q182 112 178 150 Z" fill="#3a2417"/>
+            <!-- headband -->
+            <path d="M184 108 Q260 76 336 108 L332 126 Q260 96 188 126 Z" fill="#e63b2e"/>
+            <circle cx="260" cy="99" r="11" fill="#ffc21c"/>
+            <!-- cheeks -->
+            <ellipse id="cheekL" cx="204" cy="182" rx="17" ry="11" fill="#ff5a3c" opacity=".25"/>
+            <ellipse id="cheekR" cx="316" cy="182" rx="17" ry="11" fill="#ff5a3c" opacity=".25"/>
+            <!-- brows -->
+            <path d="M208 138 Q224 130 240 138" stroke="#3a2417" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M280 138 Q296 130 312 138" stroke="#3a2417" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <!-- eyes: normal -->
+            <g id="eyesNormal" fill="#2b1710">
+              <circle cx="224" cy="156" r="7"/><circle cx="296" cy="156" r="7"/>
+              <circle cx="226.5" cy="153.5" r="2.4" fill="#fff"/><circle cx="298.5" cy="153.5" r="2.4" fill="#fff"/>
+            </g>
+            <!-- eyes: happy ^^ -->
+            <g id="eyesHappy" stroke="#2b1710" stroke-width="6" fill="none" stroke-linecap="round" style="display:none">
+              <path d="M208 160 Q224 144 240 160"/><path d="M280 160 Q296 144 312 160"/>
+            </g>
+            <!-- eyes: hot >< -->
+            <g id="eyesHot" stroke="#2b1710" stroke-width="6" fill="none" stroke-linecap="round" style="display:none">
+              <path d="M208 146 L238 158 L208 170"/><path d="M312 146 L282 158 L312 170"/>
+            </g>
+            <!-- tears -->
+            <g id="tears" fill="#7cc7ff" opacity="0">
+              <path d="M206 172 q7 14 0 20 q-7 -6 0 -20"/><path d="M314 172 q7 14 0 20 q-7 -6 0 -20"/>
+            </g>
+            <!-- nose + mouth -->
+            <path d="M260 166 q5 8 -2 13" stroke="#d99a68" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path id="mouthSmile" d="M234 196 Q260 216 286 196" stroke="#8a3b1e" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <ellipse id="mouthOpen" cx="260" cy="202" rx="21" ry="15" fill="#7a2410" style="display:none"/>
+            <ellipse id="tongue" cx="260" cy="210" rx="13" ry="7" fill="#ff8a7a" style="display:none"/>
+            <!-- sweat -->
+            <g id="sweat" fill="#7cc7ff" opacity="0">
+              <path d="M172 118 q8 16 0 23 q-8 -7 0 -23"/>
+              <path d="M350 108 q8 16 0 23 q-8 -7 0 -23"/>
+              <path d="M196 82 q7 14 0 20 q-7 -6 0 -20"/>
+              <path d="M328 78 q7 14 0 20 q-7 -6 0 -20"/>
+            </g>
+            <!-- flames from mouth at extreme heat -->
+            <g id="mouthFlame" opacity="0">
+              <path d="M238 214 Q226 246 248 252 Q240 232 258 244 Q256 224 272 240 Q288 226 282 250 Q300 240 288 212 Q264 228 238 214Z" fill="#ff7a1a"/>
+              <path d="M250 222 Q246 240 260 244 Q258 230 270 238 Q276 226 264 218 Q256 226 250 222Z" fill="#ffc21c"/>
+            </g>
+          </g>
+
+          <!-- steam -->
+          <g id="steam" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".55">
+            <path d="M218 268 q-8 -16 0 -30 q8 -14 0 -28"/>
+            <path d="M262 264 q-8 -16 0 -30 q8 -14 0 -28"/>
+            <path d="M304 268 q-8 -16 0 -30 q8 -14 0 -28"/>
+          </g>
+
+          <!-- dish -->
+          <g id="dishWrap">
+            <ellipse cx="260" cy="332" rx="128" ry="20" fill="rgba(43,23,16,.18)"/>
+            <g id="dishArt"></g>
+          </g>
+          <!-- chopsticks -->
+          <g id="chopsticks" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round">
+            <line x1="368" y1="238" x2="312" y2="300"/>
+            <line x1="386" y1="252" x2="322" y2="306"/>
+          </g>
+          <!-- milk carton -->
+          <g id="milkCarton" opacity="0">
+            <path d="M96 300 L96 244 L116 226 L136 244 L136 300 Z" fill="#ffffff" stroke="#d8e6f2" stroke-width="2"/>
+            <path d="M96 244 L136 244 L116 226 Z" fill="#bfe0ff"/>
+            <rect x="96" y="258" width="40" height="18" fill="#4aa3ff"/>
+            <text x="116" y="272" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">우유</text>
+          </g>
+        </svg>
+        <span class="scene-hint">음식을 눌러도 한 입!</span>
+      </div>
+
+      <div class="gauges">
+        <div class="gauge-row">
+          <span class="gauge-label">남은 음식<small id="biteText">0 / 12입</small></span>
+          <div class="gauge-track"><div class="gauge-fill" id="foodFill"></div></div>
+          <span class="gauge-val" id="foodVal">100%</span>
+        </div>
+        <div class="gauge-row">
+          <span class="gauge-label">입속 열기<small>100%면 실패!</small></span>
+          <div class="gauge-track"><div class="gauge-fill" id="heatFill"></div></div>
+          <span class="gauge-val" id="heatVal">0%</span>
+        </div>
+      </div>
+
+      <div class="timing">
+        <div class="timing-head">
+          <b>타이밍 바</b>
+          <span>움직이는 바가 <b style="color:var(--green)">초록 구간</b>일 때 먹으면 퍼펙트!</span>
+        </div>
+        <div class="timing-track" id="timingTrack">
+          <div class="zone-yellow" id="zoneYellow"></div>
+          <div class="zone-green" id="zoneGreen">퍼펙트</div>
+          <div class="marker" id="marker"></div>
+        </div>
+        <div class="timing-legend">
+          <span><i style="background:var(--green)"></i>퍼펙트 · 열기 절반 이하</span>
+          <span><i style="background:#ffd75e"></i>보통</span>
+          <span><i style="background:#f3b8ae"></i>위험 · 열기 1.8배</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="milk-btn" id="milkBtn" type="button">🥛 우유<small id="milkText">2개 · 열기 -40</small></button>
+        <button class="eat-btn" id="eatBtn" type="button">한 입 먹기!</button>
+      </div>
+    </main>
+
+    <aside class="panel chat-panel" aria-label="시청자 채팅">
+      <div class="chat-head"><b>실시간 채팅</b><span>시청자들이 응원 중</span></div>
+      <div class="chat-list" id="chatList" aria-live="polite"></div>
+    </aside>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
+
+<script>
+"use strict";
+/* ================= data ================= */
+var STAGES = [
+  {name:"순한 떡볶이",      sub:"워밍업",            shu:"1,000",     bites:12, time:35, heat:7,    speed:40,  green:24, type:"tteok"},
+  {name:"매운 김치찌개",    sub:"슬슬 올라온다",      shu:"2,500",     bites:14, time:35, heat:8.5,  speed:50,  green:21, type:"stew"},
+  {name:"청양고추 라면",    sub:"얼큰함 주의",        shu:"8,000",     bites:16, time:38, heat:9.5,  speed:60,  green:19, type:"ramen"},
+  {name:"화끈 볶음면",      sub:"입술이 얼얼해요",    shu:"15,000",    bites:18, time:40, heat:11,   speed:70,  green:17, type:"noodle"},
+  {name:"마라탕 3단계",     sub:"혀가 마비되는 맛",   shu:"30,000",    bites:20, time:42, heat:12.5, speed:80,  green:15, type:"mala"},
+  {name:"캡사이신 닭발",    sub:"땀이 비 오듯",       shu:"60,000",    bites:22, time:45, heat:14,   speed:90,  green:13, type:"dakbal"},
+  {name:"하바네로 버거",    sub:"눈물 없이 못 먹어요", shu:"150,000",   bites:24, time:48, heat:15.5, speed:100, green:11, type:"burger"},
+  {name:"캐롤라이나 리퍼",  sub:"최종 보스 · 세계에서 가장 매운 고추", shu:"2,200,000", bites:26, time:55, heat:17, speed:110, green:10, type:"pepper"}
+];
+
+var DISH_ART = {
+  tteok:
+    '<path d="M150 300 Q260 348 370 300 L356 268 Q260 292 164 268 Z" fill="#3d6e8f"/>'+
+    '<ellipse cx="260" cy="270" rx="102" ry="24" fill="#d92c1a"/>'+
+    '<ellipse cx="260" cy="266" rx="92" ry="19" fill="#e8432a"/>'+
+    '<g fill="#ffb25e"><rect x="196" y="252" width="44" height="15" rx="7" transform="rotate(-14 218 260)"/>'+
+    '<rect x="248" y="246" width="46" height="15" rx="7" transform="rotate(8 271 254)"/>'+
+    '<rect x="292" y="258" width="42" height="15" rx="7" transform="rotate(-8 313 266)"/>'+
+    '<rect x="222" y="266" width="44" height="15" rx="7" transform="rotate(5 244 274)"/></g>'+
+    '<g fill="#fff3e0"><rect x="206" y="262" width="34" height="11" rx="5" transform="rotate(16 223 268)"/>'+
+    '<rect x="282" y="248" width="32" height="11" rx="5" transform="rotate(-18 298 254)"/></g>'+
+    '<g fill="#37b24d"><circle cx="240" cy="258" r="4"/><circle cx="300" cy="270" r="4"/><circle cx="268" cy="276" r="4"/></g>',
+  stew:
+    '<path d="M158 306 Q260 350 362 306 L350 266 Q260 290 170 266 Z" fill="#2b2b2b"/>'+
+    '<ellipse cx="260" cy="268" rx="94" ry="22" fill="#b91f14"/>'+
+    '<ellipse cx="260" cy="264" rx="84" ry="17" fill="#d92c1a"/>'+
+    '<g fill="#fff6ec"><rect x="206" y="252" width="26" height="18" rx="3" transform="rotate(-8 219 261)"/>'+
+    '<rect x="262" y="248" width="26" height="18" rx="3" transform="rotate(10 275 257)"/>'+
+    '<rect x="300" y="260" width="24" height="16" rx="3" transform="rotate(-14 312 268)"/></g>'+
+    '<g fill="#ff8a3c"><path d="M232 262 q14 -10 26 0 q-13 9 -26 0"/><path d="M282 272 q14 -9 24 0 q-12 8 -24 0"/></g>'+
+    '<g fill="#37b24d"><rect x="240" y="250" width="16" height="6" rx="3" transform="rotate(24 248 253)"/>'+
+    '<rect x="296" y="250" width="16" height="6" rx="3" transform="rotate(-20 304 253)"/></g>',
+  ramen:
+    '<path d="M152 304 Q260 350 368 304 L354 264 Q260 290 166 264 Z" fill="#274b73"/>'+
+    '<ellipse cx="260" cy="266" rx="98" ry="23" fill="#c9401c"/>'+
+    '<g stroke="#ffd98a" stroke-width="6" fill="none" stroke-linecap="round">'+
+    '<path d="M196 262 q16 -12 32 0 q16 12 32 0 q16 -12 32 0 q14 10 28 2"/>'+
+    '<path d="M204 274 q16 -12 32 0 q16 12 32 0 q16 -12 30 -1"/></g>'+
+    '<ellipse cx="312" cy="256" rx="20" ry="13" fill="#fff6ec"/><circle cx="312" cy="256" r="7" fill="#ffb020"/>'+
+    '<g fill="#37b24d"><circle cx="222" cy="254" r="5"/><circle cx="246" cy="260" r="5"/><circle cx="270" cy="252" r="5"/></g>'+
+    '<g fill="#e63b2e"><circle cx="206" cy="270" r="5"/><circle cx="288" cy="272" r="5"/></g>',
+  noodle:
+    '<path d="M150 302 Q260 348 370 302 L356 268 Q260 292 164 268 Z" fill="#5b2a1e"/>'+
+    '<ellipse cx="260" cy="270" rx="100" ry="23" fill="#8f1d10"/>'+
+    '<g stroke="#e8432a" stroke-width="8" fill="none" stroke-linecap="round">'+
+    '<path d="M188 266 q24 -20 48 -4 q24 16 48 0 q24 -16 48 2"/>'+
+    '<path d="M200 280 q22 -16 44 -2 q22 14 44 0 q20 -12 38 0"/>'+
+    '<path d="M222 252 q20 -14 40 -2 q20 12 38 0"/></g>'+
+    '<g fill="#fff6ec"><circle cx="226" cy="262" r="3"/><circle cx="268" cy="252" r="3"/><circle cx="302" cy="268" r="3"/><circle cx="248" cy="278" r="3"/></g>'+
+    '<path d="M316 244 q16 -6 20 8 q-14 8 -22 -2 q-2 -5 2 -6Z" fill="#e63b2e"/><path d="M334 246 q6 -8 12 -8" stroke="#2f9e44" stroke-width="5" fill="none" stroke-linecap="round"/>',
+  mala:
+    '<path d="M150 304 Q260 350 370 304 L356 264 Q260 290 164 264 Z" fill="#7a1f14"/>'+
+    '<ellipse cx="260" cy="266" rx="100" ry="23" fill="#a3160c"/>'+
+    '<ellipse cx="232" cy="262" rx="34" ry="10" fill="#e8432a" opacity=".8"/><ellipse cx="300" cy="272" rx="30" ry="9" fill="#e8432a" opacity=".7"/>'+
+    '<g stroke="#c98d4b" stroke-width="5" stroke-linecap="round"><line x1="216" y1="278" x2="196" y2="226"/><line x1="292" y1="280" x2="318" y2="224"/></g>'+
+    '<g><circle cx="206" cy="244" r="11" fill="#ffb25e"/><circle cx="200" cy="262" r="10" fill="#37b24d"/>'+
+    '<circle cx="310" cy="242" r="11" fill="#ff8a7a"/><circle cx="302" cy="260" r="10" fill="#fff3e0"/></g>'+
+    '<g fill="#7a0f08"><circle cx="248" cy="258" r="4"/><circle cx="272" cy="268" r="4"/><circle cx="232" cy="274" r="4"/><circle cx="288" cy="254" r="4"/></g>',
+  dakbal:
+    '<ellipse cx="260" cy="316" rx="118" ry="26" fill="#e8eef4"/><ellipse cx="260" cy="310" rx="104" ry="21" fill="#ffffff"/>'+
+    '<g fill="#c92a16">'+
+    '<path d="M196 296 q-14 -26 10 -34 q10 14 22 8 q16 -8 20 8 q2 18 -18 24 q-24 6 -34 -6Z"/>'+
+    '<path d="M258 288 q-8 -28 18 -32 q8 14 22 10 q16 -4 16 12 q0 18 -22 20 q-26 2 -34 -10Z"/>'+
+    '<path d="M222 308 q-4 -22 20 -24 q10 12 24 8 q14 -2 12 12 q-4 16 -28 16 q-24 0 -28 -12Z"/></g>'+
+    '<g fill="#ff7a5c" opacity=".8"><ellipse cx="222" cy="282" rx="12" ry="6"/><ellipse cx="288" cy="276" rx="12" ry="6"/><ellipse cx="252" cy="300" rx="12" ry="6"/></g>'+
+    '<g fill="#fff6ec"><circle cx="232" cy="290" r="3"/><circle cx="296" cy="286" r="3"/><circle cx="262" cy="306" r="3"/><circle cx="210" cy="302" r="3"/></g>'+
+    '<g fill="#37b24d"><circle cx="246" cy="282" r="4"/><circle cx="312" cy="298" r="4"/></g>',
+  burger:
+    '<ellipse cx="260" cy="322" rx="118" ry="24" fill="#e8eef4"/><ellipse cx="260" cy="316" rx="104" ry="19" fill="#ffffff"/>'+
+    '<path d="M186 316 Q260 336 334 316 L330 296 Q260 312 190 296 Z" fill="#e8a34c"/>'+
+    '<rect x="188" y="282" width="144" height="18" rx="9" fill="#6b3a1e"/>'+
+    '<path d="M192 284 Q214 268 238 282 Q262 296 286 282 Q310 268 328 284 L328 292 Q260 278 192 292Z" fill="#ffb020"/>'+
+    '<path d="M190 272 Q214 252 240 268 Q264 284 288 268 Q312 252 330 272 Q260 258 190 272Z" fill="#37b24d"/>'+
+    '<path d="M188 268 Q196 216 260 214 Q324 216 332 268 Q260 250 188 268Z" fill="#f2b25c"/>'+
+    '<g fill="#fff3e0"><ellipse cx="228" cy="238" rx="6" ry="3.4" transform="rotate(-20 228 238)"/>'+
+    '<ellipse cx="262" cy="230" rx="6" ry="3.4" transform="rotate(12 262 230)"/>'+
+    '<ellipse cx="294" cy="240" rx="6" ry="3.4" transform="rotate(-14 294 240)"/></g>'+
+    '<g fill="#e63b2e"><circle cx="216" cy="262" r="6"/><circle cx="304" cy="262" r="6"/></g>',
+  pepper:
+    '<ellipse cx="260" cy="320" rx="118" ry="24" fill="#2b2b2b"/><ellipse cx="260" cy="314" rx="104" ry="19" fill="#3d3d3d"/>'+
+    '<path d="M196 306 Q178 250 224 232 Q238 216 262 226 Q282 210 302 228 Q336 240 328 282 Q320 316 272 320 Q216 324 196 306Z" fill="#d92c1a"/>'+
+    '<path d="M226 244 Q214 278 232 306 M262 238 Q254 276 266 314 M298 246 Q306 278 294 306" stroke="#a3160c" stroke-width="7" fill="none" stroke-linecap="round"/>'+
+    '<path d="M252 226 Q246 200 272 190 Q262 210 278 222 Q264 234 252 226Z" fill="#2f9e44"/>'+
+    '<ellipse cx="232" cy="258" rx="16" ry="9" fill="#ff8a7a" opacity=".75" transform="rotate(-24 232 258)"/>'+
+    '<g fill="#ff7a1a"><path d="M178 300 q-16 -22 2 -40 q4 16 16 20 q-14 8 -8 24 q-8 4 -10 -4Z"/>'+
+    '<path d="M344 300 q16 -22 -2 -40 q-4 16 -16 20 q14 8 8 24 q8 4 10 -4Z"/></g>'+
+    '<g fill="#ffc21c"><path d="M184 292 q-8 -12 2 -22 q6 10 10 12 q-10 6 -6 14 q-5 2 -6 -4Z"/>'+
+    '<path d="M338 292 q8 -12 -2 -22 q-6 10 -10 12 q10 6 6 14 q5 2 6 -4Z"/></g>'
+};
+
+var CHILI_SVG = '<svg viewBox="0 0 24 24" fill="none"><path d="M15.5 4.5c.8-1.6 2.4-2.4 4-2.3-.3 1.5-1.3 2.8-2.9 3.4 2.6 1 4.4 3.4 4.4 6.4 0 4.4-4.4 8.5-10.5 9.5C7 22 4 20.6 3 18c3.2.4 6.6-.4 9.2-2.4C15.4 13 16.6 8.9 15.5 4.5Z" fill="#e63b2e"/><path d="M15.5 4.5c.8-1.6 2.4-2.4 4-2.3-.3 1.5-1.3 2.8-2.9 3.4" stroke="#2f9e44" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+var NICKS = ["맵찔이탈출","떡볶이러버","불닭장인","우유준비완료","청양고추","먹방요정","캡사이신","라면왕","마라중독","땀범벅","고추참치","야식대장"];
+var NICK_COLORS = ["#e63b2e","#2e7d6b","#7b4bb7","#d97706","#2563eb","#e64980","#0e7490"];
+var CHAT_IDLE = ["와 진짜 잘 먹는다","보기만 해도 맵다 ㅋㅋ","우유 옆에 뒀죠?","다음 단계 벌써 무섭다","한 입만 주세요","표정 봐 ㅋㅋㅋ","이거 실화냐","맵부심 인정합니다","물 마시지 마세요!!","응원합니다 화이팅","침 고인다...","스코빌 실화?"];
+var CHAT_PERFECT = ["퍼펙트!! 타이밍 미쳤다","와 방금 그 한 입 예술","콤보 가자아아","장인이다 장인","박수 짝짝짝"];
+var CHAT_HOT = ["얼굴 빨개졌어요!!","우유 마셔요 빨리","땀 봐 ㅋㅋㅋ","입에서 불 나겠다","괜찮아요??"];
+var CHAT_MILK = ["우유는 생명수","살았다 살았어","역시 우유지","현명한 선택"];
+var CHAT_DANGER = ["앗 타이밍 놓쳤다","그건 아팠겠다","조심조심!"];
+
+var REWARDS = [
+  {id:"milk",   icon:"🥛", name:"우유 +1개",     desc:"열기를 40 식혀주는 우유를 하나 더 받아요."},
+  {id:"resist", icon:"🧊", name:"얼음물 버프",   desc:"앞으로 모든 단계에서 열기가 15% 덜 올라요."},
+  {id:"time",   icon:"⏰", name:"시간 +6초",     desc:"앞으로 모든 단계의 제한 시간이 6초 늘어나요."},
+  {id:"zone",   icon:"🎯", name:"퍼펙트 구간 확대", desc:"앞으로 퍼펙트 구간이 더 넓어져요."},
+  {id:"cool",   icon:"🍦", name:"아이스크림",    desc:"다음 단계를 열기 0%에서 시작하고, 우유도 1개 받아요."}
+];
+
+/* ================= state ================= */
+var S = {
+  mode:"title",            // title | intro | playing | paused | clear | over | win
+  stage:0, score:0, best:0, milk:2,
+  bites:0, heat:0, timeLeft:0, combo:0, bestCombo:0, perfects:0,
+  markerPos:0, markerDir:1, greenCenter:50,
+  chewUntil:0, milkUntil:0, happyUntil:0, hotFaceUntil:0,
+  resist:0, timeBonus:0, zoneBonus:0, startCool:false,
+  snapshot:null, viewers:0, chatTimer:0, sound:true, lastTs:0
+};
+
+var $ = function(id){ return document.getElementById(id); };
+var els = {
+  viewers:$("viewers"), score:$("score"), best:$("best"),
+  stageNum:$("stageNum"), stageTitle:$("stageTitle"), stageSub:$("stageSub"), chilies:$("chilies"),
+  timerFill:$("timerFill"), timerNum:$("timerNum"),
+  scene:$("scene"), heatVignette:$("heatVignette"), comboTag:$("comboTag"),
+  face:$("face"), earL:$("earL"), earR:$("earR"), cheekL:$("cheekL"), cheekR:$("cheekR"),
+  eyesNormal:$("eyesNormal"), eyesHappy:$("eyesHappy"), eyesHot:$("eyesHot"),
+  tears:$("tears"), sweat:$("sweat"), mouthSmile:$("mouthSmile"), mouthOpen:$("mouthOpen"),
+  tongue:$("tongue"), mouthFlame:$("mouthFlame"), steam:$("steam"),
+  dishArt:$("dishArt"), dishWrap:$("dishWrap"), chopsticks:$("chopsticks"), milkCarton:$("milkCarton"),
+  character:$("character"),
+  foodFill:$("foodFill"), foodVal:$("foodVal"), biteText:$("biteText"),
+  heatFill:$("heatFill"), heatVal:$("heatVal"),
+  zoneYellow:$("zoneYellow"), zoneGreen:$("zoneGreen"), marker:$("marker"),
+  eatBtn:$("eatBtn"), milkBtn:$("milkBtn"), milkText:$("milkText"),
+  chatList:$("chatList"), overlay:$("overlay"), sheet:$("sheet"),
+  pauseBtn:$("pauseBtn"), soundBtn:$("soundBtn")
+};
+
+function stage(){ return STAGES[S.stage]; }
+function fmt(n){ return Math.round(n).toLocaleString("ko-KR"); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+/* ================= sound ================= */
+var audioCtx = null;
+function ensureAudio(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ audioCtx = null; }
+  }
+  if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function tone(freq, dur, type, vol, delay, slideTo){
+  if(!S.sound || !audioCtx) return;
+  var t = audioCtx.currentTime + (delay || 0);
+  var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(vol || 0.12, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function chomp(){
+  if(!S.sound || !audioCtx) return;
+  var dur = 0.09, buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+  var d = buf.getChannelData(0);
+  for(var i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * (1 - i/d.length);
+  var src = audioCtx.createBufferSource(); src.buffer = buf;
+  var f = audioCtx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 700;
+  var g = audioCtx.createGain(); g.gain.value = 0.25;
+  src.connect(f); f.connect(g); g.connect(audioCtx.destination); src.start();
+  tone(160, 0.1, "sine", 0.1, 0, 80);
+}
+function sndPerfect(){ tone(880,.12,"sine",.12); tone(1174,.14,"sine",.12,.07); tone(1568,.2,"sine",.1,.14); }
+function sndDanger(){ tone(196,.22,"sawtooth",.07,0,130); }
+function sndMilk(){ tone(520,.28,"sine",.12,0,240); tone(420,.3,"sine",.1,.16,200); }
+function sndClear(){ [523,659,784,1046].forEach(function(f,i){ tone(f,.22,"triangle",.14,i*.11); }); }
+function sndFail(){ [392,330,262,196].forEach(function(f,i){ tone(f,.3,"triangle",.13,i*.16); }); }
+function sndWin(){ [523,659,784,1046,784,1046,1318].forEach(function(f,i){ tone(f,.26,"triangle",.14,i*.13); }); }
+
+/* ================= chat ================= */
+function addChat(text, cls){
+  var div = document.createElement("div");
+  div.className = "chat-msg" + (cls ? " " + cls : "");
+  if(cls === "sys" || cls === "heart"){
+    div.textContent = text;
+  }else{
+    var nick = document.createElement("span");
+    nick.className = "nick";
+    nick.style.color = pick(NICK_COLORS);
+    nick.textContent = pick(NICKS);
+    div.appendChild(nick);
+    div.appendChild(document.createTextNode(text));
+  }
+  els.chatList.appendChild(div);
+  while(els.chatList.children.length > 30) els.chatList.removeChild(els.chatList.firstChild);
+}
+
+/* ================= rendering ================= */
+function lerpColor(c1, c2, t){
+  return "rgb(" + c1.map(function(v,i){ return Math.round(v + (c2[i]-v)*t); }).join(",") + ")";
+}
+function renderChilies(){
+  var html = "";
+  for(var i=0;i<8;i++) html += '<span class="' + (i <= S.stage ? "" : "off") + '">' + CHILI_SVG + "</span>";
+  els.chilies.innerHTML = html;
+}
+function renderStageHead(){
+  var st = stage();
+  els.stageNum.textContent = (S.stage+1) + "단계";
+  els.stageTitle.textContent = st.name;
+  els.stageSub.textContent = "스코빌 " + st.shu + " SHU · " + st.sub;
+  renderChilies();
+}
+function greenWidth(){ return Math.min(34, stage().green + S.zoneBonus); }
+function renderZones(){
+  var w = greenWidth(), c = S.greenCenter;
+  var yHalf = w/2 + 17;
+  els.zoneGreen.style.left = (c - w/2) + "%";
+  els.zoneGreen.style.width = w + "%";
+  els.zoneYellow.style.left = Math.max(0, c - yHalf) + "%";
+  els.zoneYellow.style.width = (Math.min(100, c + yHalf) - Math.max(0, c - yHalf)) + "%";
+}
+function newGreenCenter(){
+  var w = greenWidth();
+  S.greenCenter = 32 + Math.random() * 36;
+  S.greenCenter = Math.max(w/2 + 4, Math.min(100 - w/2 - 4, S.greenCenter));
+  renderZones();
+}
+function renderHUD(){
+  els.score.textContent = fmt(S.score);
+  els.best.textContent = fmt(Math.max(S.best, S.score));
+  els.viewers.textContent = fmt(S.viewers);
+  els.milkText.textContent = S.milk + "개 · 열기 -40";
+  els.milkBtn.disabled = !(S.mode === "playing" && S.milk > 0);
+  els.eatBtn.disabled = S.mode !== "playing";
+  els.pauseBtn.textContent = S.mode === "paused" ? "▶ 계속" : "⏸ 멈춤";
+}
+function renderGauges(){
+  var st = stage();
+  var remain = Math.max(0, 1 - S.bites / st.bites);
+  els.foodFill.style.width = (remain * 100) + "%";
+  els.foodVal.textContent = Math.round(remain * 100) + "%";
+  els.biteText.textContent = S.bites + " / " + st.bites + "입";
+  var heat = Math.max(0, Math.min(100, S.heat));
+  els.heatFill.style.width = heat + "%";
+  els.heatFill.style.background = "hsl(" + Math.round(120 - heat * 1.2) + " 75% 42%)";
+  els.heatVal.textContent = Math.round(heat) + "%";
+  var total = st.time + S.timeBonus;
+  var tp = Math.max(0, S.timeLeft / total);
+  els.timerFill.style.width = (tp * 100) + "%";
+  els.timerFill.className = "timer-fill" + (S.timeLeft <= 5 ? " danger" : S.timeLeft <= 10 ? " warn" : "");
+  els.timerNum.textContent = Math.max(0, S.timeLeft).toFixed(1);
+  els.timerNum.className = "timer-num" + (S.timeLeft <= 5 && S.mode === "playing" ? " danger" : "");
+  els.heatVignette.style.opacity = heat > 72 ? String(Math.min(1, (heat - 72) / 28)) : "0";
+  /* dish shrinks as it is eaten */
+  var scale = 0.3 + remain * 0.7;
+  els.dishArt.setAttribute("transform", "translate(260 300) scale(" + scale.toFixed(3) + ") translate(-260 -300)");
+  els.steam.setAttribute("opacity", String(0.25 + (S.stage / 7) * 0.55));
+}
+function renderFace(now){
+  var t = Math.max(0, Math.min(1, S.heat / 100));
+  var skin = lerpColor([255,217,179], [255,96,64], t);
+  els.face.setAttribute("fill", skin);
+  els.earL.setAttribute("fill", skin);
+  els.earR.setAttribute("fill", skin);
+  els.cheekL.setAttribute("opacity", String(0.25 + t * 0.65));
+  els.cheekR.setAttribute("opacity", String(0.25 + t * 0.65));
+  els.sweat.setAttribute("opacity", S.heat > 38 ? String(Math.min(1, (S.heat - 38) / 30)) : "0");
+  els.tears.setAttribute("opacity", S.heat > 68 ? "1" : "0");
+  els.mouthFlame.setAttribute("opacity", S.heat > 84 ? "1" : "0");
+
+  var chewing = now < S.chewUntil;
+  var drinking = now < S.milkUntil;
+  els.mouthOpen.style.display = (chewing || drinking) ? "" : "none";
+  els.tongue.style.display = (chewing || drinking) ? "" : "none";
+  els.mouthSmile.style.display = (chewing || drinking) ? "none" : "";
+  if(chewing){
+    var r = 13 + Math.abs(Math.sin(now / 55)) * 7;
+    els.mouthOpen.setAttribute("ry", r.toFixed(1));
+  }
+  var happy = now < S.happyUntil;
+  var hot = S.heat > 62 || now < S.hotFaceUntil;
+  els.eyesHappy.style.display = (happy && !hot) ? "" : "none";
+  els.eyesHot.style.display = hot ? "" : "none";
+  els.eyesNormal.style.display = (!happy && !hot) || (happy && hot) ? (hot ? "none" : "") : "none";
+  if(hot) els.eyesNormal.style.display = "none";
+  else if(happy) els.eyesNormal.style.display = "none";
+  else els.eyesNormal.style.display = "";
+
+  els.milkCarton.setAttribute("opacity", drinking ? "1" : "0");
+  var bob = chewing ? Math.sin(now / 55) * 3 : 0;
+  els.character.setAttribute("transform", "translate(0 " + bob.toFixed(1) + ")");
+  var chop = chewing ? -14 : 0;
+  els.chopsticks.setAttribute("transform", "rotate(" + chop + " 368 240)");
+}
+function floatText(text, color, size){
+  var el = document.createElement("div");
+  el.className = "float-text";
+  el.textContent = text;
+  el.style.color = color;
+  el.style.fontSize = (size || 28) + "px";
+  el.style.left = (38 + Math.random() * 24) + "%";
+  el.style.top = "34%";
+  els.scene.appendChild(el);
+  setTimeout(function(){ el.remove(); }, 1050);
+}
+function renderCombo(){
+  if(S.combo >= 2){
+    els.comboTag.textContent = "퍼펙트 콤보 x" + S.combo;
+    els.comboTag.classList.add("show");
+  }else{
+    els.comboTag.classList.remove("show");
+  }
+}
+
+/* ================= game flow ================= */
+function resetRun(){
+  S.stage = 0; S.score = 0; S.milk = 2;
+  S.resist = 0; S.timeBonus = 0; S.zoneBonus = 0; S.startCool = false;
+  S.bestCombo = 0; S.perfects = 0; S.viewers = 128;
+}
+function setupStage(){
+  var st = stage();
+  S.bites = 0;
+  S.heat = S.startCool ? 0 : Math.min(30, S.heat * 0.35);
+  S.startCool = false;
+  S.timeLeft = st.time + S.timeBonus;
+  S.combo = 0;
+  S.markerPos = Math.random() * 100;
+  S.markerDir = Math.random() < 0.5 ? 1 : -1;
+  S.snapshot = { score:S.score, milk:S.milk, resist:S.resist, timeBonus:S.timeBonus, zoneBonus:S.zoneBonus };
+  els.dishArt.innerHTML = DISH_ART[st.type];
+  renderStageHead();
+  newGreenCenter();
+  renderCombo();
+  renderGauges();
+  renderHUD();
+}
+function showSheet(html){
+  els.sheet.innerHTML = html;
+  els.overlay.hidden = false;
+  var btn = els.sheet.querySelector("button");
+  if(btn) btn.focus({preventScroll:true});
+}
+function hideSheet(){ els.overlay.hidden = true; }
+
+function showTitle(){
+  S.mode = "title";
+  S.stage = 0; S.heat = 0; S.bites = 0; S.timeLeft = STAGES[0].time; S.viewers = 128; S.score = 0; S.milk = 2;
+  els.dishArt.innerHTML = DISH_ART[STAGES[0].type];
+  renderStageHead(); renderGauges(); renderHUD(); newGreenCenter();
+  var items = STAGES.map(function(st, i){
+    return '<div class="stage-item"><span class="n">' + (i+1) + '</span>' + st.name +
+      '<span class="shu">' + st.shu + ' SHU</span></div>';
+  }).join("");
+  showSheet(
+    '<div class="kicker">맵방 LIVE · 매운맛 챌린지</div>' +
+    '<h1>매운 먹방 게임</h1>' +
+    '<p>순한 떡볶이부터 세계에서 가장 매운 고추까지, <b>8단계</b>를 차례로 완식하세요.<br>' +
+    '입속 열기가 <b>100%</b>가 되거나 시간이 다 되면 실패예요!</p>' +
+    '<div class="howto">' +
+      '🥄 <b>타이밍 바</b>가 초록 구간일 때 먹으면 퍼펙트 — 열기가 확 덜 올라요.<br>' +
+      '🔥 빨간 구간에서 먹으면 열기가 <b>1.8배</b>로 치솟아요.<br>' +
+      '🥛 위험할 땐 <b>우유</b>로 열기를 40 식히세요. 단계 클리어마다 보상도 골라요.' +
+    '</div>' +
+    '<div class="stage-list">' + items + '</div>' +
+    '<button class="big-btn" id="startBtn" type="button">방송 시작하기</button>' +
+    '<div class="keys-hint">키보드: 스페이스바 = 한 입 · M = 우유 · P = 일시정지</div>'
+  );
+  $("startBtn").addEventListener("click", function(){
+    ensureAudio(); resetRun(); S.heat = 0; showIntro();
+  });
+  renderHUD();
+}
+
+function showIntro(){
+  S.mode = "intro";
+  setupStage();
+  var st = stage();
+  showSheet(
+    '<div class="kicker">' + (S.stage+1) + '단계 / 8단계</div>' +
+    '<h2>' + st.name + '</h2>' +
+    '<p>' + st.sub + '</p>' +
+    '<div class="stat-row">' +
+      '<div class="stat-box"><small>스코빌</small><b>' + st.shu + '</b></div>' +
+      '<div class="stat-box"><small>먹을 양</small><b>' + st.bites + '입</b></div>' +
+      '<div class="stat-box"><small>제한 시간</small><b>' + Math.round(st.time + S.timeBonus) + '초</b></div>' +
+      '<div class="stat-box"><small>우유</small><b>' + S.milk + '개</b></div>' +
+    '</div>' +
+    '<button class="big-btn" id="goBtn" type="button">먹기 시작!</button>'
+  );
+  $("goBtn").addEventListener("click", function(){
+    ensureAudio(); hideSheet(); S.mode = "playing";
+    addChat("📢 " + (S.stage+1) + "단계 " + st.name + " 도전 시작!", "sys");
+    renderHUD();
+  });
+  renderHUD();
+}
+
+function stageClear(){
+  var timeBonusPts = Math.round(S.timeLeft) * 15;
+  S.score += 500 + timeBonusPts;
+  S.viewers += 180 + S.stage * 160;
+  S.best = Math.max(S.best, S.score);
+  renderHUD(); renderGauges();
+
+  if(S.stage >= STAGES.length - 1){ showWin(); return; }
+  S.mode = "clear";
+  sndClear();
+  addChat("🎉 " + (S.stage+1) + "단계 완식! 대단해요!", "sys");
+  addChat("❤️❤️❤️❤️❤️", "heart");
+
+  var pool = REWARDS.slice();
+  var choices = [];
+  while(choices.length < 3){
+    var idx = Math.floor(Math.random() * pool.length);
+    choices.push(pool.splice(idx, 1)[0]);
+  }
+  var btns = choices.map(function(r){
+    return '<button class="reward-btn" type="button" data-reward="' + r.id + '">' +
+      '<span class="ric">' + r.icon + '</span><b>' + r.name + '</b><span>' + r.desc + '</span></button>';
+  }).join("");
+  showSheet(
+    '<div class="kicker">STAGE CLEAR</div>' +
+    '<h2>' + (S.stage+1) + '단계 완식!</h2>' +
+    '<p>시간 보너스 <b>+' + fmt(timeBonusPts) + '점</b> · 현재 점수 <b>' + fmt(S.score) + '점</b><br>다음 단계를 위한 보상을 하나 고르세요.</p>' +
+    '<div class="reward-grid">' + btns + '</div>'
+  );
+  Array.prototype.forEach.call(els.sheet.querySelectorAll("[data-reward]"), function(btn){
+    btn.addEventListener("click", function(){
+      applyReward(btn.getAttribute("data-reward"));
+      S.stage++;
+      showIntro();
+    });
+  });
+  renderHUD();
+}
+function applyReward(id){
+  if(id === "milk") S.milk += 1;
+  else if(id === "resist") S.resist = Math.min(0.55, S.resist + 0.15);
+  else if(id === "time") S.timeBonus += 6;
+  else if(id === "zone") S.zoneBonus += 4;
+  else if(id === "cool"){ S.startCool = true; S.milk += 1; }
+  tone(1046, .18, "triangle", .13);
+}
+
+function rankFor(){
+  if(S.score >= 15000) return "전설의 맵부심";
+  if(S.score >= 11000) return "매운맛 마스터";
+  if(S.score >= 7000) return "매운맛 고수";
+  if(S.score >= 3500) return "매운맛 중수";
+  return "매운맛 신입";
+}
+function showWin(){
+  S.mode = "win";
+  sndWin();
+  addChat("🏆 최종 단계까지 완식!! 전설이다", "sys");
+  addChat("❤️❤️❤️❤️❤️❤️❤️", "heart");
+  showSheet(
+    '<div class="kicker">ALL CLEAR</div>' +
+    '<h2>캐롤라이나 리퍼까지 완식!</h2>' +
+    '<div class="rank-badge">' + rankFor() + '</div>' +
+    '<div class="stat-row">' +
+      '<div class="stat-box"><small>최종 점수</small><b>' + fmt(S.score) + '</b></div>' +
+      '<div class="stat-box"><small>퍼펙트</small><b>' + S.perfects + '회</b></div>' +
+      '<div class="stat-box"><small>최고 콤보</small><b>x' + S.bestCombo + '</b></div>' +
+      '<div class="stat-box"><small>시청자</small><b>' + fmt(S.viewers) + '명</b></div>' +
+    '</div>' +
+    '<p>입에서 불이 나도 끝까지 먹어낸 당신, 진정한 먹방러예요.</p>' +
+    '<button class="big-btn" id="againBtn" type="button">처음부터 다시 도전</button>'
+  );
+  $("againBtn").addEventListener("click", function(){ resetRun(); S.heat = 0; showIntro(); });
+  renderHUD();
+}
+
+function gameOver(reason){
+  S.mode = "over";
+  S.best = Math.max(S.best, S.score);
+  sndFail();
+  var st = stage();
+  addChat("😱 아쉽다... " + (S.stage+1) + "단계에서 멈췄어요", "sys");
+  showSheet(
+    '<div class="kicker">도전 실패</div>' +
+    '<h2>' + (reason === "heat" ? "입에서 불이 났어요!" : "시간이 다 됐어요!") + '</h2>' +
+    '<p>' + (S.stage+1) + '단계 <b>' + st.name + '</b>에서 ' + S.bites + ' / ' + st.bites + '입까지 먹었어요.<br>' +
+    (reason === "heat"
+      ? '퍼펙트 타이밍을 노리고, 위험할 땐 우유를 아끼지 마세요.'
+      : '조금 더 과감하게, 퍼펙트 구간을 노려보세요.') + '</p>' +
+    '<div class="stat-row">' +
+      '<div class="stat-box"><small>점수</small><b>' + fmt(S.score) + '</b></div>' +
+      '<div class="stat-box"><small>퍼펙트</small><b>' + S.perfects + '회</b></div>' +
+      '<div class="stat-box"><small>최고 콤보</small><b>x' + S.bestCombo + '</b></div>' +
+    '</div>' +
+    '<button class="big-btn" id="retryBtn" type="button">' + (S.stage+1) + '단계 다시 도전</button>' +
+    '<button class="ghost-btn" id="restartBtn" type="button">처음부터 다시 하기</button>'
+  );
+  $("retryBtn").addEventListener("click", function(){
+    if(S.snapshot){
+      S.score = S.snapshot.score; S.milk = S.snapshot.milk;
+      S.resist = S.snapshot.resist; S.timeBonus = S.snapshot.timeBonus; S.zoneBonus = S.snapshot.zoneBonus;
+    }
+    S.heat = 0; S.startCool = true;
+    showIntro();
+  });
+  $("restartBtn").addEventListener("click", function(){ resetRun(); S.heat = 0; showIntro(); });
+  renderHUD();
+}
+
+/* ================= actions ================= */
+function eat(){
+  if(S.mode !== "playing") return;
+  ensureAudio();
+  var now = performance.now();
+  if(now < S.chewUntil || now < S.milkUntil) return;
+  S.chewUntil = now + 480;
+
+  var st = stage();
+  var w = greenWidth();
+  var dist = Math.abs(S.markerPos - S.greenCenter);
+  var kind = dist <= w/2 ? "perfect" : dist <= w/2 + 17 ? "normal" : "danger";
+
+  S.bites++;
+  chomp();
+  var heatGain = st.heat * (1 - S.resist);
+  if(kind === "perfect"){
+    S.combo++; S.perfects++;
+    S.bestCombo = Math.max(S.bestCombo, S.combo);
+    heatGain *= 0.35;
+    var pts = 250 + S.combo * 30;
+    S.score += pts;
+    S.viewers += 6 + S.combo * 2;
+    S.happyUntil = now + 650;
+    floatText("퍼펙트! +" + pts, "#159a5c", 30);
+    sndPerfect();
+    if(S.combo === 3 || S.combo === 5 || S.combo % 8 === 0) addChat(pick(CHAT_PERFECT));
+  }else if(kind === "normal"){
+    S.combo = 0;
+    S.score += 100;
+    S.viewers += 2;
+    floatText("+100", "#e67e00", 24);
+  }else{
+    S.combo = 0;
+    heatGain *= 1.8;
+    S.score += 40;
+    S.hotFaceUntil = now + 700;
+    floatText("맵다!!", "#e63b2e", 32);
+    sndDanger();
+    els.scene.classList.remove("shake");
+    void els.scene.offsetWidth;
+    els.scene.classList.add("shake");
+    if(Math.random() < 0.6) addChat(pick(CHAT_DANGER));
+  }
+  S.heat += heatGain;
+  renderCombo();
+  newGreenCenter();
+
+  if(S.bites >= st.bites){
+    renderGauges(); renderHUD();
+    stageClear();
+    return;
+  }
+  if(S.heat >= 100){
+    S.heat = 100; renderGauges(); renderHUD();
+    gameOver("heat");
+    return;
+  }
+  if(S.heat > 72 && Math.random() < 0.35) addChat(pick(CHAT_HOT));
+  renderGauges(); renderHUD();
+}
+
+function drinkMilk(){
+  if(S.mode !== "playing" || S.milk <= 0) return;
+  ensureAudio();
+  var now = performance.now();
+  if(now < S.milkUntil) return;
+  S.milk--;
+  S.milkUntil = now + 850;
+  S.heat = Math.max(0, S.heat - 40);
+  S.combo = 0;
+  renderCombo();
+  floatText("우유로 진화!", "#2f7fd0", 26);
+  sndMilk();
+  addChat(pick(CHAT_MILK));
+  renderGauges(); renderHUD();
+}
+
+function togglePause(){
+  if(S.mode === "playing"){
+    S.mode = "paused";
+    showSheet(
+      '<div class="kicker">PAUSED</div><h2>잠시 쉬는 중</h2>' +
+      '<p>물 한 잔 마시고 오세요. 타이머도 멈춰 있어요.</p>' +
+      '<button class="big-btn" id="resumeBtn" type="button">계속 먹기</button>' +
+      '<button class="ghost-btn" id="quitBtn" type="button">처음 화면으로</button>'
+    );
+    $("resumeBtn").addEventListener("click", togglePause);
+    $("quitBtn").addEventListener("click", function(){ showTitle(); });
+  }else if(S.mode === "paused"){
+    S.mode = "playing";
+    hideSheet();
+  }
+  renderHUD();
+}
+
+/* ================= main loop ================= */
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(!S.lastTs) S.lastTs = ts;
+  var dt = Math.min(0.05, (ts - S.lastTs) / 1000);
+  S.lastTs = ts;
+
+  if(S.mode === "playing"){
+    var st = stage();
+    S.timeLeft -= dt;
+    S.heat = Math.max(0, S.heat - 4.5 * dt);
+    S.markerPos += S.markerDir * st.speed * dt;
+    if(S.markerPos >= 100){ S.markerPos = 100; S.markerDir = -1; }
+    if(S.markerPos <= 0){ S.markerPos = 0; S.markerDir = 1; }
+    els.marker.style.left = S.markerPos + "%";
+
+    S.chatTimer += dt;
+    if(S.chatTimer > 3.6){
+      S.chatTimer = 0;
+      addChat(S.heat > 70 ? pick(CHAT_HOT) : pick(CHAT_IDLE));
+      S.viewers = Math.max(60, S.viewers + Math.round((Math.random() - 0.42) * 14));
+      els.viewers.textContent = fmt(S.viewers);
+    }
+    renderGauges();
+    if(S.timeLeft <= 0){
+      S.timeLeft = 0; renderGauges();
+      gameOver("time");
+    }
+  }else if(S.mode === "title" || S.mode === "intro"){
+    /* gentle idle marker sweep behind the sheet */
+    S.markerPos += S.markerDir * 34 * dt;
+    if(S.markerPos >= 100){ S.markerPos = 100; S.markerDir = -1; }
+    if(S.markerPos <= 0){ S.markerPos = 0; S.markerDir = 1; }
+    els.marker.style.left = S.markerPos + "%";
+  }
+  renderFace(ts);
+}
+
+/* ================= events ================= */
+els.eatBtn.addEventListener("click", eat);
+els.milkBtn.addEventListener("click", drinkMilk);
+els.scene.addEventListener("click", eat);
+els.scene.addEventListener("keydown", function(e){
+  if(e.key === "Enter"){ e.preventDefault(); eat(); }
+});
+els.pauseBtn.addEventListener("click", function(){ ensureAudio(); togglePause(); });
+els.soundBtn.addEventListener("click", function(){
+  S.sound = !S.sound;
+  els.soundBtn.textContent = S.sound ? "🔊 소리" : "🔇 무음";
+  if(S.sound){ ensureAudio(); tone(880, .12, "sine", .1); }
+});
+document.addEventListener("keydown", function(e){
+  if(e.repeat) return;
+  if(e.code === "Space"){
+    if(S.mode === "playing"){ e.preventDefault(); eat(); }
+  }else if(e.key === "m" || e.key === "M" || e.key === "ㅡ"){
+    drinkMilk();
+  }else if(e.key === "p" || e.key === "P" || e.key === "ㅔ"){
+    togglePause();
+  }
+});
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden && S.mode === "playing") togglePause();
+});
+
+/* ================= init ================= */
+addChat("📢 맵방 방송이 곧 시작됩니다!", "sys");
+addChat("오늘은 어디까지 가나요?");
+addChat("우유 준비 완료 ㅋㅋ");
+addChat("8단계 리퍼까지 가보자!");
+showTitle();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

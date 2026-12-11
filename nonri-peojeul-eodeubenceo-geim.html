@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>별빛 기록관 — 논리 퍼즐 어드벤처</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f24; --bg2:#111a3d; --panel:rgba(22,30,64,.82); --panel2:rgba(30,41,84,.9);
+  --line:rgba(165,180,252,.22); --text:#eef2ff; --muted:#a9b6dd; --gold:#eec97e; --gold2:#c99b3f;
+  --teal:#5eead4; --rose:#fda4af; --violet:#c4b5fd; --good:#6ee7b7; --bad:#fb7185;
+  --shadow:0 18px 50px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Noto Sans KR",system-ui,sans-serif; color:var(--text); min-height:100vh;
+  background:
+    radial-gradient(900px 520px at 85% -10%, rgba(94,234,212,.16), transparent 60%),
+    radial-gradient(800px 600px at -10% 30%, rgba(167,139,250,.18), transparent 60%),
+    radial-gradient(700px 500px at 50% 115%, rgba(238,201,126,.12), transparent 60%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 55%);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  overflow-x:hidden;
+}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:18px 16px 48px}
+button{font-family:inherit;cursor:pointer;min-height:44px}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.hidden{display:none!important}
+
+/* ---------- Title ---------- */
+.title-screen{text-align:center;padding:7vh 8px 30px}
+.moon{font-size:54px;color:var(--gold);text-shadow:0 0 34px rgba(238,201,126,.75);animation:floaty 4s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){.moon{animation:none}*{transition:none!important}}
+h1.game-title{font-family:"Noto Serif KR",serif;font-weight:900;font-size:clamp(42px,9vw,76px);margin:8px 0 4px;letter-spacing:.02em;
+  background:linear-gradient(180deg,#fff7dd,var(--gold) 60%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{color:var(--muted);font-size:clamp(15px,3.4vw,19px);line-height:1.65;max-width:620px;margin:10px auto 26px}
+.subtitle b{color:var(--teal)}
+.big-btn{background:linear-gradient(180deg,#f6dd9a,var(--gold) 55%,var(--gold2));color:#3a2a05;border:none;border-radius:999px;
+  font-size:19px;font-weight:900;padding:16px 44px;box-shadow:0 12px 32px rgba(238,201,126,.35);transition:transform .15s}
+.big-btn:hover{transform:translateY(-2px)}
+.ghost-btn{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line);border-radius:999px;font-size:16px;font-weight:700;padding:14px 30px;margin-left:10px}
+.title-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:860px;margin:38px auto 0;text-align:left}
+.title-cards .tc{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.tc .ic{font-size:26px;color:var(--gold)}
+.tc h3{margin:8px 0 4px;font-size:16px}
+.tc p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+@media(max-width:760px){.title-cards{grid-template-columns:1fr 1fr}.ghost-btn{margin-left:0;margin-top:10px}}
+
+/* ---------- HUD / common ---------- */
+.hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.hud .brand{font-family:"Noto Serif KR",serif;font-weight:800;font-size:19px;color:var(--gold);margin-right:auto}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;display:inline-flex;gap:6px;align-items:center;min-height:40px}
+.pill .v{color:var(--gold)}
+.icon-btn{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700}
+.icon-btn:hover{border-color:var(--teal)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);backdrop-filter:blur(6px)}
+.progress-dots{display:flex;gap:7px;align-items:center}
+.progress-dots span{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid var(--line)}
+.progress-dots span.done{background:var(--gold);box-shadow:0 0 10px rgba(238,201,126,.8)}
+.progress-dots span.now{background:var(--teal);box-shadow:0 0 10px rgba(94,234,212,.8)}
+
+/* ---------- Map ---------- */
+.map-head{text-align:center;margin:8px 0 6px}
+.map-head h2{font-family:"Noto Serif KR",serif;font-size:clamp(26px,6vw,38px);margin:0}
+.map-head p{color:var(--muted);margin:8px 0 0;line-height:1.6}
+.map-path{position:relative;max-width:640px;margin:26px auto 0;padding:10px 0 20px}
+.map-path::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%);
+  background:repeating-linear-gradient(180deg,rgba(238,201,126,.55) 0 8px,transparent 8px 18px)}
+.node-row{display:flex;margin:0 0 22px;position:relative}
+.node-row:nth-child(odd){justify-content:flex-start;padding-right:52%}
+.node-row:nth-child(even){justify-content:flex-end;padding-left:52%}
+.node{width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:14px 16px;color:var(--text);
+  display:flex;gap:12px;align-items:center;transition:transform .15s,border-color .15s;position:relative}
+.node:hover:not(:disabled){transform:translateY(-2px);border-color:var(--gold)}
+.node:disabled{opacity:.45;cursor:not-allowed}
+.node .badge{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:24px;
+  background:radial-gradient(circle at 35% 30%,#3b4a8f,#1b2450);border:2px solid var(--line);color:var(--gold)}
+.node.cleared .badge{border-color:var(--gold);box-shadow:0 0 16px rgba(238,201,126,.5)}
+.node.next{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal),0 10px 30px rgba(94,234,212,.18)}
+.node .ch{font-size:12px;color:var(--teal);font-weight:900;letter-spacing:.08em}
+.node .nm{font-family:"Noto Serif KR",serif;font-weight:800;font-size:17px;margin:2px 0}
+.node .ds{font-size:13px;color:var(--muted);line-height:1.45}
+.node .st{color:var(--gold);font-size:14px;letter-spacing:2px}
+@media(max-width:560px){
+  .map-path::before{left:26px}
+  .node-row:nth-child(odd),.node-row:nth-child(even){padding:0 0 0 62px;justify-content:flex-start}
+}
+
+/* ---------- Game layout ---------- */
+.game-grid{display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.game-grid{grid-template-columns:1fr}}
+.aside{padding:20px}
+.aside .ch-label{color:var(--teal);font-weight:900;font-size:13px;letter-spacing:.1em}
+.aside h2{font-family:"Noto Serif KR",serif;font-size:27px;margin:6px 0 4px;line-height:1.3}
+.aside .place{color:var(--muted);font-size:14px;margin-bottom:14px}
+.objective{background:rgba(94,234,212,.09);border:1px solid rgba(94,234,212,.35);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.6}
+.objective b{color:var(--teal)}
+.journal{margin-top:14px;background:rgba(238,201,126,.07);border:1px solid rgba(238,201,126,.3);border-radius:14px;padding:12px 14px}
+.journal h4{margin:0 0 8px;font-size:14px;color:var(--gold)}
+.journal ul{margin:0;padding-left:18px;color:#e7ddc2;font-size:14.5px;line-height:1.75}
+.dialogue{margin-top:14px;font-size:15px;line-height:1.7;color:#dbe4ff}
+.dialogue .who{color:var(--violet);font-weight:900}
+.inventory{margin-top:16px}
+.inventory h4{margin:0 0 8px;font-size:14px;color:var(--muted)}
+.inv-items{display:flex;gap:8px;flex-wrap:wrap}
+.inv-item{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.05);border:1px dashed var(--line);color:rgba(255,255,255,.25)}
+.inv-item.got{border:1px solid var(--gold);color:var(--gold);background:rgba(238,201,126,.12);box-shadow:0 0 12px rgba(238,201,126,.35)}
+.board-card{padding:20px}
+.board-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.board-top .stat{font-size:14px;color:var(--muted);font-weight:700}
+.board-top .stat b{color:var(--text);font-variant-numeric:tabular-nums}
+.board-top .spacer{flex:1}
+.small-btn{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:9px 16px;font-size:14px;font-weight:700}
+.small-btn:hover{border-color:var(--gold)}
+.small-btn.primary{background:linear-gradient(180deg,#f6dd9a,var(--gold));color:#3a2a05;border:none}
+.small-btn:disabled{opacity:.4;cursor:not-allowed}
+#board{display:grid;place-items:center;min-height:340px;padding:8px 0}
+#status{text-align:center;color:var(--muted);font-size:15px;line-height:1.6;min-height:24px;margin-top:10px}
+#status b{color:var(--teal)}
+#controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.hint-flash{animation:hintPulse 1s ease-in-out 3}
+@keyframes hintPulse{0%,100%{box-shadow:0 0 0 0 rgba(94,234,212,0)}50%{box-shadow:0 0 0 4px rgba(94,234,212,.9)}}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+
+/* generic tiles */
+.grid{display:grid;gap:8px}
+.tile{border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);
+  display:grid;place-items:center;font-size:26px;transition:background .18s,transform .12s,box-shadow .18s;padding:0}
+.tile:hover{transform:translateY(-1px)}
+.tile:active{transform:scale(.96)}
+
+/* lights */
+.light-tile{width:min(17vw,74px);height:min(17vw,74px);font-size:30px;color:rgba(255,255,255,.22)}
+.light-tile.on{background:radial-gradient(circle at 50% 40%,#fff3c4,#f2c94c 65%,#d99a26);color:#7a5200;border-color:#ffe9a8;box-shadow:0 0 22px rgba(242,201,76,.65)}
+
+/* pipes */
+.pipe-tile{width:min(19vw,84px);height:min(19vw,84px);background:linear-gradient(160deg,#232f63,#161f47);position:relative;overflow:hidden}
+.pipe-tile svg{width:100%;height:100%;display:block}
+.pipe-tile .pipe{stroke:#7d8fc9;stroke-width:17;fill:none;stroke-linecap:round}
+.pipe-tile .pipe-core{stroke:#aebcf0;stroke-width:6;fill:none;stroke-linecap:round}
+.pipe-tile.flow .pipe{stroke:#0f766e}
+.pipe-tile.flow .pipe-core{stroke:var(--teal);filter:drop-shadow(0 0 6px rgba(94,234,212,.9))}
+.pipe-end{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--muted);font-size:14px;font-weight:700;margin:6px 0}
+.pipe-end .dot{width:16px;height:16px;border-radius:50%;background:var(--teal);box-shadow:0 0 14px var(--teal)}
+.pipe-end .dot.sink{background:var(--gold);box-shadow:0 0 14px var(--gold)}
+
+/* sokoban */
+.soko-grid{gap:0;border-radius:16px;overflow:hidden;border:2px solid var(--line)}
+.soko-cell{width:min(11.5vw,56px);height:min(11.5vw,56px);display:grid;place-items:center;font-size:min(7vw,32px);background:#1a2350}
+.soko-cell.floor{background:repeating-conic-gradient(#1c2656 0 25%,#18204a 0 50%) 0 0/28px 28px}
+.soko-cell.wall{background:linear-gradient(160deg,#3d4a8c,#28336b);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08)}
+.soko-cell.target{background:#24306b;color:var(--gold)}
+.dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:6px;justify-content:center}
+.dpad button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:14px;font-size:22px}
+.dpad button:active{background:#2c3a7d}
+
+/* mastermind */
+.mm-wrap{width:min(100%,460px)}
+.mm-slots{display:flex;gap:12px;justify-content:center;margin:6px 0 16px}
+.mm-slot{width:62px;height:72px;border-radius:16px;border:2px dashed var(--line);display:grid;place-items:center;font-size:32px;font-weight:900;background:rgba(255,255,255,.04)}
+.mm-slot.filled{border-style:solid;border-color:var(--gold);color:var(--gold);background:rgba(238,201,126,.1)}
+.mm-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mm-key{height:60px;border-radius:16px;border:1px solid var(--line);font-size:24px;font-weight:900;color:#0b1026}
+.mm-history{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+.mm-row{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:13px;padding:9px 14px}
+.mm-row .guess{font-size:20px;font-weight:900;letter-spacing:6px}
+.mm-pegs{display:flex;gap:5px;margin-left:auto}
+.peg{width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid var(--line)}
+.peg.exact{background:var(--good);box-shadow:0 0 8px rgba(110,231,183,.8)}
+.peg.near{background:var(--gold);box-shadow:0 0 8px rgba(238,201,126,.8)}
+
+/* nonogram */
+.nono{gap:5px}
+.nono .clue{display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:900;font-size:16px;line-height:1.15;text-align:center}
+.nono .clue.col{flex-direction:column;justify-content:flex-end;padding-bottom:4px}
+.nono .clue.row{justify-content:flex-end;padding-right:8px;gap:5px}
+.nono-cell{width:min(14vw,60px);height:min(14vw,60px);border-radius:11px;font-size:24px;color:var(--rose)}
+.nono-cell.fill{background:linear-gradient(160deg,#f6dd9a,var(--gold2));color:#5c3d00;border-color:#ffe9a8;box-shadow:0 0 14px rgba(238,201,126,.45)}
+
+/* laser */
+.laser-stage{position:relative;width:min(88vw,440px);aspect-ratio:1}
+.laser-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:6px}
+.laser-cell{border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.04);display:grid;place-items:center;font-size:min(9vw,40px);padding:0;color:var(--text)}
+.laser-cell.mirror{background:linear-gradient(160deg,#2a3775,#1a2350);color:#dbeafe}
+.laser-cell.blocker{background:#0d1330;color:#47538a}
+.laser-cell.crystal{background:rgba(238,201,126,.14);border-color:var(--gold);color:var(--gold)}
+.laser-cell.crystal.lit{background:radial-gradient(circle,#fff3c4,var(--gold));color:#7a5200;box-shadow:0 0 30px rgba(238,201,126,.9)}
+#beamSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.laser-src{position:absolute;left:-14px;top:50%;transform:translateY(-50%);font-size:26px;color:var(--teal);text-shadow:0 0 16px var(--teal);z-index:3}
+
+/* sliding */
+.slide-tile{width:min(24vw,104px);height:min(24vw,104px);font-size:min(11vw,46px);position:relative;
+  background:linear-gradient(160deg,#33448f,#1d2860);color:#ffe9a8;border-color:rgba(238,201,126,.4)}
+.slide-tile small{position:absolute;right:9px;bottom:6px;font-size:14px;color:var(--muted);font-weight:700}
+.slide-tile.home{background:linear-gradient(160deg,#14532d,#166534);border-color:var(--good);color:#d1fae5}
+.slide-blank{width:min(24vw,104px);height:min(24vw,104px);border-radius:14px;border:1px dashed rgba(255,255,255,.14);background:rgba(0,0,0,.25)}
+
+/* rune order */
+.rune-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.rune-btn{width:min(26vw,118px);height:138px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(170deg,#27336e,#161f47);
+  color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;transition:transform .15s,border-color .15s}
+.rune-btn:hover{transform:translateY(-3px)}
+.rune-btn .sym{font-size:48px;color:var(--gold);text-shadow:0 0 18px rgba(238,201,126,.6)}
+.rune-btn .nm{font-weight:900;font-size:17px}
+.rune-btn.picked{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal),0 12px 28px rgba(94,234,212,.2)}
+.rune-btn .ord{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#04241d;
+  display:grid;place-items:center;font-weight:900;font-size:15px}
+.seq-display{display:flex;gap:8px;justify-content:center;margin:18px 0 4px;flex-wrap:wrap}
+.seq-slot{min-width:74px;padding:10px 8px;border-radius:13px;border:1px dashed var(--line);text-align:center;color:var(--muted);font-weight:700;font-size:15px}
+.seq-slot.filled{border-style:solid;border-color:var(--gold);color:var(--gold);background:rgba(238,201,126,.1)}
+
+/* ---------- Modal ---------- */
+.modal-back{position:fixed;inset:0;background:rgba(4,7,20,.78);backdrop-filter:blur(4px);z-index:50;display:grid;place-items:center;padding:18px}
+.modal{background:linear-gradient(180deg,#1d2960,#131c46);border:1px solid rgba(238,201,126,.45);border-radius:26px;max-width:520px;width:100%;
+  padding:30px 28px;text-align:center;box-shadow:var(--shadow);max-height:88vh;overflow:auto}
+.modal .big-ic{font-size:58px;color:var(--gold);text-shadow:0 0 30px rgba(238,201,126,.8)}
+.modal h2{font-family:"Noto Serif KR",serif;font-size:30px;margin:10px 0 6px}
+.modal p{color:#d7e0fb;line-height:1.75;font-size:16px;margin:8px 0}
+.modal .stars{font-size:36px;color:var(--gold);letter-spacing:8px;margin:8px 0;text-shadow:0 0 18px rgba(238,201,126,.7)}
+.modal .stars .off{color:rgba(255,255,255,.18);text-shadow:none}
+.modal .btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.speech{text-align:left;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:16px 0}
+.speech .who{color:var(--violet);font-weight:900;margin-bottom:6px}
+.speech .txt{line-height:1.75;font-size:16.5px;min-height:58px}
+.howto{text-align:left;line-height:1.8;font-size:15.5px;color:#d7e0fb}
+.howto b{color:var(--gold)}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:34px;line-height:1.7}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+
+  <!-- TITLE -->
+  <section id="screen-title" class="title-screen">
+    <div class="moon">☾</div>
+    <h1 class="game-title">별빛 기록관</h1>
+    <p class="subtitle">흩어진 <b>여덟 개의 룬 조각</b>을 되찾아 기록관의 별빛을 되살리세요.<br>
+    별자리 점등부터 암호 추리, 거울 광선, 룬의 순서까지 —<br>탐험하며 푸는 논리 퍼즐 어드벤처입니다.</p>
+    <div>
+      <button class="big-btn" id="btn-start">✦ 탐험 시작하기</button>
+      <button class="ghost-btn" id="btn-how">놀이 방법</button>
+    </div>
+    <div class="title-cards">
+      <div class="tc"><div class="ic">✦</div><h3>8개의 챕터</h3><p>지도에서 장소를 골라 탐험하세요. 챕터마다 전혀 다른 퍼즐이 기다립니다.</p></div>
+      <div class="tc"><div class="ic">☾</div><h3>이야기</h3><p>기록관 지기 루아와 함께 잃어버린 코덱스의 비밀을 밝혀 나가세요.</p></div>
+      <div class="tc"><div class="ic">♜</div><h3>수집품</h3><p>챕터를 깰 때마다 룬 조각을 얻습니다. 여덟 개를 모두 모아 보세요.</p></div>
+      <div class="tc"><div class="ic">✧</div><h3>힌트와 별</h3><p>막히면 힌트를 쓰세요. 힌트 없이 풀수록 더 많은 별을 받습니다.</p></div>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section id="screen-map" class="hidden">
+    <div class="hud">
+      <div class="brand">☾ 별빛 기록관</div>
+      <span class="pill">✦ 별조각 <span class="v" id="hud-score-map">0</span></span>
+      <span class="pill">♜ 룬 조각 <span class="v" id="hud-items-map">0 / 8</span></span>
+      <button class="icon-btn" id="btn-sound-map">♪ 소리 켜짐</button>
+    </div>
+    <div class="map-head">
+      <h2>기록관 탐험 지도</h2>
+      <p id="map-sub">빛나는 장소를 눌러 탐험을 시작하세요.</p>
+    </div>
+    <div class="map-path" id="map-path"></div>
+  </section>
+
+  <!-- GAME -->
+  <section id="screen-game" class="hidden">
+    <div class="hud">
+      <button class="icon-btn" id="btn-map">← 지도</button>
+      <div class="progress-dots" id="progress-dots"></div>
+      <span class="pill">✦ <span class="v" id="hud-score">0</span></span>
+      <button class="icon-btn" id="btn-sound">♪ 소리 켜짐</button>
+    </div>
+    <div class="game-grid">
+      <aside class="card aside">
+        <div class="ch-label" id="ch-label">CHAPTER 1</div>
+        <h2 id="ch-title"></h2>
+        <div class="place" id="ch-place"></div>
+        <div class="objective" id="ch-objective"></div>
+        <div class="journal" id="ch-journal"></div>
+        <div class="dialogue" id="ch-dialogue"></div>
+        <div class="inventory">
+          <h4>수집한 룬 조각</h4>
+          <div class="inv-items" id="inv-items"></div>
+        </div>
+      </aside>
+      <main class="card board-card">
+        <div class="board-top">
+          <span class="stat">이동 <b id="stat-moves">0</b></span>
+          <span class="stat">시간 <b id="stat-time">0:00</b></span>
+          <span class="stat">힌트 <b id="stat-hints">0</b></span>
+          <span class="spacer"></span>
+          <button class="small-btn" id="btn-hint">✧ 힌트</button>
+          <button class="small-btn" id="btn-reset">↺ 다시 시작</button>
+        </div>
+        <div id="board"></div>
+        <div id="status"></div>
+        <div id="controls"></div>
+      </main>
+    </div>
+  </section>
+
+  <footer>별빛 기록관 · 키보드: 방향키/WASD 이동(상자 밀기) · H 힌트 · R 다시 시작 · Esc 지도</footer>
+</div>
+
+<div id="modal-root"></div>
+
+<script>
+"use strict";
+/* ================= Data ================= */
+var CHAPTERS=[
+{type:"lights",icon:"✦",title:"꺼진 별자리",place:"기록관 옥상 · 천문대",item:"✦",itemName:"별의 룬",
+ desc:"별자리를 모두 점등하는 토글 퍼즐",
+ objective:"<b>목표:</b> 모든 별을 켜세요. 별을 누르면 그 별과 상하좌우 이웃이 함께 반전됩니다.",
+ journal:["켜진 별을 다시 누르면 꺼집니다.","모서리부터 차근차근 맞추면 길이 보입니다."],
+ intro:[["루아","기록관의 별빛이 꺼져 버렸어요. 코덱스의 룬 조각 여덟 개가 흩어진 탓이죠."],
+        ["루아","첫 조각은 이 천문대에 있어요. 별을 누르면 이웃 별까지 함께 켜지고 꺼져요. 전부 켜 보세요!"]],
+ outro:"별자리가 환하게 빛나며 첫 번째 룬 조각이 떨어졌어요!",
+ hints:["한 번 누른 별을 또 누르면 원래대로 돌아옵니다. 같은 별은 최대 한 번만 누르세요.",
+        "반짝이는 별을 눌러 보세요. 정답 경로에 있는 별입니다.",
+        "표시된 별들을 순서대로 누르면 전부 켜집니다."]},
+{type:"pipes",icon:"♒",title:"물길의 회랑",place:"기록관 지하 · 수로",item:"♒",itemName:"물의 룬",
+ desc:"관을 돌려 물길을 잇는 회전 퍼즐",
+ objective:"<b>목표:</b> 관을 눌러 돌리며 왼쪽 샘에서 오른쪽 분수까지 물길을 연결하세요.",
+ journal:["물이 흐르는 관은 청록색으로 빛납니다.","막다른 관은 속임수일 수 있어요."],
+ intro:[["루아","지하 수로의 관들이 뒤틀려 물이 흐르지 않아요."],
+        ["루아","관을 눌러 돌려서 샘에서 분수까지 길을 이어 주세요."]],
+ outro:"물길이 열리고 분수가 솟구치며 물의 룬이 떠올랐어요!",
+ hints:["샘 바로 옆 관부터 맞춰 보세요. 물이 닿은 관은 빛납니다.",
+        "반짝이는 관이 아직 방향이 맞지 않은 길목입니다.",
+        "표시된 관들을 눌러 돌리면 물길이 완성됩니다."]},
+{type:"soko",icon:"♜",title:"상자 창고",place:"기록관 별채 · 창고",item:"♜",itemName:"대지의 룬",
+ desc:"상자를 밀어 표식에 올리는 공간 퍼즐",
+ objective:"<b>목표:</b> 상자 두 개를 모두 금색 표식(✦) 위에 올려놓으세요. 상자는 밀 수만 있고 당길 수 없습니다.",
+ journal:["방향키/WASD 또는 화면 버튼으로 이동합니다.","벽에 붙은 상자는 되돌리기(↩)로 구하세요."],
+ intro:[["루아","룬 조각이 든 상자들이 창고에 흩어져 있어요."],
+        ["루아","상자를 밀어 금색 표식 위에 올려 주세요. 구석에 몰리면 되돌리기를 쓰면 돼요."]],
+ outro:"상자가 열리며 대지의 룬이 모습을 드러냈어요!",
+ hints:["상자 왼쪽에 서서 오른쪽으로 밀어 보세요.",
+        "위쪽 상자부터 표식까지 밀고, 그다음 아래쪽 상자를 미세요.",
+        "상자 왼쪽 칸으로 이동한 뒤 → → 로 밀면 표식에 닿습니다. 두 상자 모두 같은 방법이에요."]},
+{type:"code",icon:"⚿",title:"금고의 암호",place:"기록관 서고 · 비밀 금고",item:"⚿",itemName:"열쇠의 룬",
+ desc:"피드백으로 추리하는 암호 해독",
+ objective:"<b>목표:</b> 1~6 숫자로 된 네 자리 암호를 10번 안에 맞히세요. 초록 점은 자리까지 정확, 금색 점은 숫자만 포함된 경우입니다.",
+ journal:["같은 숫자가 여러 번 나올 수 있어요.","피드백을 기록해 후보를 좁혀 가세요."],
+ intro:[["루아","서고 금고에 룬 조각이 들어 있어요. 암호는 네 자리 숫자예요."],
+        ["루아","입력할 때마다 얼마나 맞았는지 알려줄게요. 추리해서 열어 보세요!"]],
+ outro:"철컥! 금고가 열리며 열쇠의 룬을 손에 넣었어요!",
+ hints:["처음엔 1 2 3 4 처럼 서로 다른 숫자로 정보를 모으세요.",
+        "초록 점이 있는 숫자는 자리를 고정하고 나머지만 바꿔 보세요.",
+        "힌트를 한 번 더 쓰면 암호의 한 자리를 알려 드릴게요."]},
+{type:"nono",icon:"★",title:"문양 복원",place:"기록관 회랑 · 모자이크 벽",item:"★",itemName:"문양의 룬",
+ desc:"숫자 단서로 그림을 복원하는 노노그램",
+ objective:"<b>목표:</b> 행·열의 숫자만큼 연속된 칸을 채워 숨은 문양을 복원하세요. 칸을 누르면 채움 → ✕ 표시 → 빈칸 순으로 바뀝니다.",
+ journal:["숫자 '3'은 연속 3칸이 채워진다는 뜻입니다.","숫자가 둘 이상이면 그 사이에 빈칸이 최소 하나 있어요."],
+ intro:[["루아","회랑 벽의 모자이크가 떨어져 나갔어요. 가장자리 숫자만이 단서예요."],
+        ["루아","숫자를 보고 채워야 할 칸을 추리해 문양을 되살려 주세요."]],
+ outro:"모자이크가 완성되자 벽 속에서 문양의 룬이 빛났어요!",
+ hints:["숫자가 5인 줄은 전부 채우면 됩니다. 가운데 행을 보세요.",
+        "확실한 칸부터 채우고, 아닌 칸은 ✕로 표시해 두세요.",
+        "반짝이는 칸은 문양의 일부입니다. 채워 보세요."]},
+{type:"laser",icon:"☀",title:"거울의 방",place:"기록관 첨탑 · 거울방",item:"☀",itemName:"빛의 룬",
+ desc:"거울을 돌려 광선을 꺾는 반사 퍼즐",
+ objective:"<b>목표:</b> 거울(／＼)을 눌러 방향을 바꿔, 왼쪽 광선이 금색 수정에 닿게 하세요.",
+ journal:["거울은 광선을 직각으로 꺾습니다.","검은 돌은 광선을 막아요."],
+ intro:[["루아","첨탑의 거울방이에요. 광선이 수정에 닿으면 룬이 깨어나요."],
+        ["루아","거울을 눌러 각도를 바꿔 보세요. 광선이 어떻게 꺾이는지 잘 보세요."]],
+ outro:"광선이 수정에 닿자 빛의 룬이 찬란하게 깨어났어요!",
+ hints:["광선이 처음 닿는 거울부터 살펴보세요. 지금은 아래로 꺾이고 있어요.",
+        "광선을 위로 꺾은 뒤, 오른쪽으로 한 번 더 꺾어야 합니다.",
+        "반짝이는 거울 두 개를 모두 눌러 방향을 바꾸세요."]},
+{type:"slide",icon:"☾",title:"달의 석판",place:"기록관 정원 · 석판 제단",item:"☾",itemName:"달의 룬",
+ desc:"타일을 밀어 순서를 맞추는 슬라이딩 퍼즐",
+ objective:"<b>목표:</b> 빈칸 옆 타일을 눌러 밀면서 1번부터 8번까지 순서대로 배열하세요. 제자리에 온 타일은 초록색이 됩니다.",
+ journal:["위쪽 줄부터 한 줄씩 완성해 보세요.","마지막 두 칸이 뒤집히면 한 바퀴 돌려야 합니다."],
+ intro:[["루아","정원 제단의 석판이 뒤섞여 있어요. 달의 룬이 그 안에 봉인돼 있죠."],
+        ["루아","빈칸으로 타일을 밀어 1번부터 순서대로 맞춰 주세요."]],
+ outro:"석판이 정렬되자 달빛이 쏟아지며 달의 룬이 떠올랐어요!",
+ hints:["1, 2, 3번 타일을 맨 윗줄에 먼저 모으세요.",
+        "초록색이 된 타일은 제자리입니다. 건드리지 말고 나머지를 움직이세요.",
+        "반짝이는 타일이 지금 움직이면 좋은 타일입니다."]},
+{type:"order",icon:"≋",title:"룬의 순서",place:"기록관 심장부 · 코덱스 제단",item:"≋",itemName:"바람의 룬",
+ desc:"단서로 순서를 추리하는 최종 논리 퍼즐",
+ objective:"<b>목표:</b> 일지의 단서를 읽고 다섯 룬을 올바른 순서로 눌러 제단에 바치세요.",
+ journal:["달(☾)은 해(☀)의 바로 뒤에 온다.","별(★)은 해보다 앞에 있지만, 바람(≋)보다는 뒤에 있다.","바람은 별의 바로 앞에 온다.","바다(≈)는 맨 마지막에 온다.","별과 달은 이웃하지 않는다."],
+ intro:[["루아","드디어 기록관의 심장부예요. 마지막 룬은 순서의 봉인으로 잠겨 있어요."],
+        ["루아","일지의 단서를 모두 읽고, 다섯 룬을 바치는 순서를 추리해 주세요!"]],
+ outro:"봉인이 풀리며 바람의 룬까지 모두 모였어요. 코덱스가 완성됩니다!",
+ hints:["바다의 자리를 먼저 확정하세요. 단서에 답이 있어요.",
+        "바람 → 별 → 해 → 달의 연결 고리를 만들어 보세요.",
+        "순서는 바람, 별, 해, 달, 바다입니다."]}
+];
+
+/* ================= State ================= */
+var S={score:0,unlocked:1,cleared:{},stars:{},items:[],current:-1,moves:0,hints:0,startedAt:0,timer:null,sound:true,playing:false};
+var $=function(id){return document.getElementById(id)};
+function show(id){["screen-title","screen-map","screen-game"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)});window.scrollTo(0,0)}
+
+/* ================= Sound ================= */
+var AC=null;
+function beep(freq,dur,type,vol,delay){
+  if(!S.sound)return;
+  try{
+    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    var t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||"sine";o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+(dur||.15));
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+(dur||.15)+.02);
+  }catch(e){}
+}
+function sndClick(){beep(660,.08,"triangle",.08)}
+function sndGood(){[523,659,784,1046].forEach(function(f,i){beep(f,.22,"triangle",.12,i*.09)})}
+function sndBad(){beep(180,.25,"sawtooth",.06)}
+function sndStep(){beep(440,.06,"sine",.05)}
+
+/* ================= Stars bg + confetti ================= */
+(function(){
+  var c=$("stars"),x=c.getContext("2d"),stars=[];
+  function resize(){c.width=innerWidth;c.height=innerHeight;stars=[];
+    for(var i=0;i<150;i++)stars.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.6+.4,p:Math.random()*6.28});}
+  resize();addEventListener("resize",resize);
+  (function loop(t){x.clearRect(0,0,c.width,c.height);
+    stars.forEach(function(s){var a=.35+.65*Math.abs(Math.sin(t/1400+s.p));
+      x.globalAlpha=a;x.fillStyle="#dbeafe";x.beginPath();x.arc(s.x,s.y,s.r,0,6.29);x.fill();});
+    x.globalAlpha=1;requestAnimationFrame(loop);})(0);
+})();
+function confetti(){
+  var c=$("confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  var cols=["#eec97e","#5eead4","#c4b5fd","#fda4af","#fff7dd"],ps=[];
+  for(var i=0;i<140;i++)ps.push({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,
+    vx:(Math.random()-.5)*2.4,vy:2+Math.random()*3.4,r:3+Math.random()*5,
+    col:cols[i%cols.length],rot:Math.random()*6.28,vr:(Math.random()-.5)*.25});
+  var t0=performance.now();
+  (function loop(t){x.clearRect(0,0,c.width,c.height);
+    ps.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
+      x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.fillStyle=p.col;
+      x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.62);x.restore();});
+    if(t-t0<3200)requestAnimationFrame(loop);else x.clearRect(0,0,c.width,c.height);})(t0);
+}
+
+/* ================= Map ================= */
+function renderMap(){
+  $("hud-score-map").textContent=S.score;
+  $("hud-items-map").textContent=S.items.length+" / 8";
+  var done=Object.keys(S.cleared).length;
+  $("map-sub").textContent=done===8?"모든 룬 조각을 모았어요! 원하는 챕터를 다시 탐험할 수 있습니다."
+    :done===0?"빛나는 장소를 눌러 탐험을 시작하세요."
+    :"룬 조각 "+done+"개를 모았어요. 다음 장소가 열렸습니다.";
+  var html="";
+  CHAPTERS.forEach(function(ch,i){
+    var locked=i+1>S.unlocked, cleared=!!S.cleared[i], isNext=!cleared&&!locked;
+    var st=cleared?("★★★".slice(0,S.stars[i]||0)+'<span style="opacity:.25">'+"★★★".slice(S.stars[i]||0)+"</span>"):"";
+    html+='<div class="node-row"><button class="node'+(cleared?" cleared":"")+(isNext?" next":"")+'" data-ch="'+i+'" '+(locked?"disabled":"")+' aria-label="'+ch.title+(locked?" 잠김":"")+'">'
+      +'<span class="badge">'+(locked?"⚿":ch.icon)+'</span><span>'
+      +'<span class="ch">CHAPTER '+(i+1)+(cleared?" · 완료":locked?" · 잠김":"")+'</span>'
+      +'<div class="nm">'+ch.title+'</div><div class="ds">'+ch.place+'<br>'+ch.desc+'</div>'
+      +(st?'<div class="st">'+st+'</div>':"")
+      +'</span></button></div>';
+  });
+  $("map-path").innerHTML=html;
+  Array.prototype.forEach.call(document.querySelectorAll(".node"),function(b){
+    b.addEventListener("click",function(){sndClick();startChapter(+b.getAttribute("data-ch"),true)});
+  });
+}
+function renderInventory(){
+  var html="";
+  CHAPTERS.forEach(function(ch,i){
+    var got=S.items.indexOf(i)>=0;
+    html+='<div class="inv-item'+(got?" got":"")+'" title="'+(got?ch.itemName:"아직 찾지 못함")+'">'+(got?ch.item:"·")+'</div>';
+  });
+  $("inv-items").innerHTML=html;
+}
+function renderDots(){
+  var html="";
+  CHAPTERS.forEach(function(ch,i){
+    html+='<span class="'+(S.cleared[i]?"done":i===S.current?"now":"")+'"></span>';
+  });
+  $("progress-dots").innerHTML=html;
+}
+
+/* ================= Chapter flow ================= */
+var P={}; /* per-puzzle state */
+function setStatus(html){$("status").innerHTML=html}
+function bumpMoves(n){S.moves+=(n||1);$("stat-moves").textContent=S.moves}
+function fmtTime(ms){var s=Math.floor(ms/1000);return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+function startTimer(){
+  stopTimer();S.startedAt=Date.now();$("stat-time").textContent="0:00";
+  S.timer=setInterval(function(){$("stat-time").textContent=fmtTime(Date.now()-S.startedAt)},500);
+}
+function stopTimer(){if(S.timer){clearInterval(S.timer);S.timer=null}}
+
+function startChapter(i,withIntro){
+  S.current=i;S.moves=0;S.hints=0;S.playing=true;
+  var ch=CHAPTERS[i];
+  show("screen-game");
+  $("ch-label").textContent="CHAPTER "+(i+1)+" / 8";
+  $("ch-title").textContent=ch.icon+" "+ch.title;
+  $("ch-place").textContent=ch.place;
+  $("ch-objective").innerHTML=ch.objective;
+  $("ch-journal").innerHTML="<h4>✎ 루아의 일지</h4><ul>"+ch.journal.map(function(j){return "<li>"+j+"</li>"}).join("")+"</ul>";
+  $("ch-dialogue").innerHTML='<span class="who">'+ch.intro[0][0]+'</span> · '+ch.intro[0][1];
+  $("hud-score").textContent=S.score;
+  $("stat-moves").textContent="0";$("stat-hints").textContent="0";
+  renderInventory();renderDots();
+  $("controls").innerHTML="";setStatus("");
+  PUZZLES[ch.type].init();
+  if(withIntro)showIntro(i);else startTimer();
+}
+function showIntro(i){
+  var ch=CHAPTERS[i],idx=0;
+  function render(){
+    openModal('<div class="big-ic">'+ch.icon+'</div><h2>'+ch.title+'</h2>'
+      +'<p style="color:var(--muted)">'+ch.place+'</p>'
+      +'<div class="speech"><div class="who">'+ch.intro[idx][0]+'</div><div class="txt">'+ch.intro[idx][1]+'</div></div>'
+      +'<div class="btn-row"><button class="small-btn" id="m-skip">건너뛰기</button>'
+      +'<button class="small-btn primary" id="m-next">'+(idx<ch.intro.length-1?"다음 ▸":"퍼즐 시작 ✦")+'</button></div>');
+    $("m-skip").onclick=function(){sndClick();closeModal();startTimer()};
+    $("m-next").onclick=function(){sndClick();idx++;if(idx<ch.intro.length)render();else{closeModal();startTimer()}};
+  }
+  render();
+}
+function winChapter(){
+  if(!S.playing)return;
+  S.playing=false;stopTimer();
+  var i=S.current,ch=CHAPTERS[i],first=!S.cleared[i];
+  var stars=S.hints===0?3:S.hints===1?2:1;
+  var gained=0;
+  if(first){
+    gained=100+stars*30-S.hints*10;
+    S.score+=gained;S.cleared[i]=true;S.stars[i]=stars;
+    if(S.items.indexOf(i)<0)S.items.push(i);
+    if(i+2>S.unlocked&&i+1<8)S.unlocked=i+2;
+  }else if(stars>(S.stars[i]||0)){S.stars[i]=stars}
+  $("hud-score").textContent=S.score;renderInventory();renderDots();
+  sndGood();confetti();
+  var starHtml="★".repeat(stars)+'<span class="off">'+"★".repeat(3-stars)+"</span>";
+  var allDone=Object.keys(S.cleared).length===8;
+  setTimeout(function(){
+    openModal('<div class="big-ic">'+ch.item+'</div><h2>챕터 완료!</h2>'
+      +'<div class="stars">'+starHtml+'</div>'
+      +'<p>'+ch.outro+'</p>'
+      +'<p><b style="color:var(--gold)">'+ch.itemName+'</b> 획득'
+      +(first?' · 별조각 +'+gained:"")
+      +' · 이동 '+S.moves+'회 · 시간 '+fmtTime(Date.now()-S.startedAt)+' · 힌트 '+S.hints+'회</p>'
+      +(allDone&&first?'<p style="color:var(--teal);font-weight:700">여덟 룬 조각이 모두 모여 코덱스가 완성됐어요. 기록관에 별빛이 돌아왔습니다! ☾✦</p>':"")
+      +'<div class="btn-row">'
+      +'<button class="small-btn" id="m-map">지도로</button>'
+      +'<button class="small-btn" id="m-replay">다시 풀기</button>'
+      +(i<7?'<button class="small-btn primary" id="m-nextch">다음 챕터 ▸</button>'
+            :'<button class="small-btn primary" id="m-finish">엔딩 보기 ☾</button>')
+      +'</div>');
+    $("m-map").onclick=function(){sndClick();closeModal();renderMap();show("screen-map")};
+    $("m-replay").onclick=function(){sndClick();closeModal();startChapter(i,false)};
+    var nx=$("m-nextch");if(nx)nx.onclick=function(){sndClick();closeModal();startChapter(i+1,true)};
+    var fn=$("m-finish");if(fn)fn.onclick=function(){sndClick();showEnding()};
+  },650);
+}
+function showEnding(){
+  var totalStars=0;for(var k in S.stars)totalStars+=S.stars[k];
+  var rank=totalStars>=22?"전설의 기록관 수호자":totalStars>=17?"별빛 탐험가":totalStars>=12?"룬 수집가":"견습 기록관";
+  openModal('<div class="big-ic">☾</div><h2>별빛이 돌아왔어요</h2>'
+    +'<p>여덟 개의 룬 조각이 코덱스에 새겨지자, 기록관 지붕 위로<br>잃어버렸던 별자리가 다시 빛나기 시작했습니다.</p>'
+    +'<p>총 별 <b style="color:var(--gold)">'+totalStars+' / 24</b> · 별조각 <b style="color:var(--gold)">'+S.score+'</b></p>'
+    +'<p>칭호: <b style="color:var(--teal);font-size:19px">'+rank+'</b></p>'
+    +'<div class="btn-row"><button class="small-btn primary" id="m-end-map">지도로 돌아가기</button></div>');
+  $("m-end-map").onclick=function(){sndClick();closeModal();renderMap();show("screen-map")};
+  confetti();
+}
+
+/* ================= Modal ================= */
+function openModal(html){$("modal-root").innerHTML='<div class="modal-back"><div class="modal" role="dialog" aria-modal="true">'+html+"</div></div>"}
+function closeModal(){$("modal-root").innerHTML=""}
+
+/* ================= Hint / reset ================= */
+function useHint(){
+  if(!S.playing)return;
+  var ch=CHAPTERS[S.current];
+  var idx=Math.min(S.hints,ch.hints.length-1);
+  S.hints++;$("stat-hints").textContent=S.hints;
+  setStatus("✧ <b>힌트:</b> "+ch.hints[idx]);
+  beep(880,.15,"triangle",.1);
+  if(PUZZLES[ch.type].hint)PUZZLES[ch.type].hint(S.hints);
+}
+function flashEls(els){
+  els.forEach(function(el){if(!el)return;el.classList.remove("hint-flash");void el.offsetWidth;el.classList.add("hint-flash")});
+}
+
+/* ================= Puzzles ================= */
+var PUZZLES={};
+
+/* ---- 1. Lights Out ---- */
+PUZZLES.lights={
+  init:function(){
+    P.n=4;P.on=[];P.sol={};
+    for(var r=0;r<4;r++){P.on.push([true,true,true,true])}
+    var clicks=[[0,1],[1,3],[2,0],[3,2]];
+    var self=this;
+    clicks.forEach(function(c){self.toggle(c[0],c[1],true)});
+    this.render();
+    setStatus("별을 눌러 보세요. 이웃 별까지 함께 반전됩니다.");
+  },
+  toggle:function(r,c,silent){
+    var self=this;
+    [[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+      var nr=r+d[0],nc=c+d[1];
+      if(nr>=0&&nr<4&&nc>=0&&nc<4)P.on[nr][nc]=!P.on[nr][nc];
+    });
+    var k=r+","+c;
+    if(P.sol[k])delete P.sol[k];else P.sol[k]=true;
+    if(!silent){bumpMoves();sndClick();this.render();
+      var lit=0;P.on.forEach(function(row){row.forEach(function(v){if(v)lit++})});
+      if(lit===16){setStatus("<b>모든 별이 켜졌어요!</b>");winChapter()}
+      else setStatus("켜진 별 <b>"+lit+" / 16</b>");
+    }
+  },
+  render:function(){
+    var self=this,html='<div class="grid" style="grid-template-columns:repeat(4,auto)">';
+    for(var r=0;r<4;r++)for(var c=0;c<4;c++)
+      html+='<button class="tile light-tile'+(P.on[r][c]?" on":"")+'" data-r="'+r+'" data-c="'+c+'" aria-label="별 '+(r+1)+'행 '+(c+1)+'열'+(P.on[r][c]?" 켜짐":" 꺼짐")+'">✦</button>';
+    $("board").innerHTML=html+"</div>";
+    Array.prototype.forEach.call(document.querySelectorAll(".light-tile"),function(b){
+      b.addEventListener("click",function(){if(S.playing)self.toggle(+b.getAttribute("data-r"),+b.getAttribute("data-c"))});
+    });
+  },
+  hint:function(level){
+    if(level<2)return;
+    var keys=Object.keys(P.sol);if(!keys.length)return;
+    var pick=level>=3?keys:keys.slice(0,1);
+    flashEls(pick.map(function(k){var p=k.split(",");
+      return document.querySelector('.light-tile[data-r="'+p[0]+'"][data-c="'+p[1]+'"]')}));
+  }
+};
+
+/* ---- 2. Pipes ---- */
+var DIRS={N:[-1,0],E:[0,1],S:[1,0],W:[0,-1]};
+var OPP={N:"S",S:"N",E:"W",W:"E"};
+function rotDir(d,rot){var order=["N","E","S","W"];return order[(order.indexOf(d)+rot)%4]}
+PUZZLES.pipes={
+  init:function(){
+    /* path solution: [r,c,type,solRot]  straight base W-E, elbow base N-E */
+    P.path={"1,0":["S",0],"1,1":["E",2],"2,1":["E",0],"2,2":["S",0],"2,3":["S",0]};
+    P.tiles=[];
+    var decoy=[["E",0],["S",0],["E",1],["S",1],["E",3],["E",2],["S",0],["E",0],["S",1],["E",1],["S",0]];
+    var di=0;
+    for(var r=0;r<4;r++){P.tiles.push([]);
+      for(var c=0;c<4;c++){
+        var k=r+","+c;
+        if(P.path[k]){var t=P.path[k];P.tiles[r].push({type:t[0],rot:(t[1]+1)%4,path:true,sol:t[1]})}
+        else{var d=decoy[di++%decoy.length];P.tiles[r].push({type:d[0],rot:d[1],path:false})}
+      }}
+    this.render();
+    setStatus("관을 눌러 돌려 보세요. 물이 닿으면 청록색으로 빛납니다.");
+  },
+  openings:function(t){
+    var base=t.type==="S"?["W","E"]:["N","E"];
+    return base.map(function(d){return rotDir(d,t.rot)});
+  },
+  flow:function(){
+    var seen={},queue=[];
+    if(this.openings(P.tiles[1][0]).indexOf("W")>=0){seen["1,0"]=true;queue.push([1,0])}
+    while(queue.length){
+      var cur=queue.shift(),r=cur[0],c=cur[1],ops=this.openings(P.tiles[r][c]);
+      for(var i=0;i<ops.length;i++){
+        var d=ops[i],nr=r+DIRS[d][0],nc=c+DIRS[d][1];
+        if(nr<0||nr>3||nc<0||nc>3)continue;
+        if(seen[nr+","+nc])continue;
+        if(this.openings(P.tiles[nr][nc]).indexOf(OPP[d])>=0){seen[nr+","+nc]=true;queue.push([nr,nc])}
+      }
+    }
+    return seen;
+  },
+  pipeSvg:function(t){
+    var pts={N:"50,0",E:"100,50",S:"50,100",W:"0,50"};
+    var ops=this.openings(t);
+    var d="M"+pts[ops[0]]+" L50,50 L"+pts[ops[1]];
+    return '<svg viewBox="0 0 100 100"><path class="pipe" d="'+d+'"/><path class="pipe-core" d="'+d+'"/><circle cx="50" cy="50" r="10" fill="#2c3a7d"/></svg>';
+  },
+  render:function(){
+    var self=this,flow=this.flow();
+    var html='<div><div class="pipe-end"><span class="dot"></span> 샘 (왼쪽 가운데) → 분수 (오른쪽) <span class="dot sink"></span></div>'
+      +'<div class="grid" style="grid-template-columns:repeat(4,auto)">';
+    for(var r=0;r<4;r++)for(var c=0;c<4;c++){
+      var t=P.tiles[r][c];
+      html+='<button class="tile pipe-tile'+(flow[r+","+c]?" flow":"")+'" data-r="'+r+'" data-c="'+c+'" aria-label="관 '+(r+1)+'행 '+(c+1)+'열">'+this.pipeSvg(t)+"</button>";
+    }
+    $("board").innerHTML=html+"</div></div>";
+    Array.prototype.forEach.call(document.querySelectorAll(".pipe-tile"),function(b){
+      b.addEventListener("click",function(){
+        if(!S.playing)return;
+        var r=+b.getAttribute("data-r"),c=+b.getAttribute("data-c");
+        P.tiles[r][c].rot=(P.tiles[r][c].rot+1)%4;bumpMoves();sndStep();self.render();
+        var f=self.flow();
+        if(f["2,3"]&&self.openings(P.tiles[2][3]).indexOf("E")>=0){
+          setStatus("<b>물길이 완성됐어요!</b>");winChapter();
+        }else setStatus("물길이 <b>"+Object.keys(f).length+"칸</b>까지 이어졌어요.");
+      });
+    });
+  },
+  hint:function(level){
+    if(level<2)return;
+    var wrong=[];
+    for(var r=0;r<4;r++)for(var c=0;c<4;c++){
+      var t=P.tiles[r][c];
+      if(t.path){
+        var ok=t.type==="S"?(t.rot%2===t.sol%2):(t.rot===t.sol);
+        if(!ok)wrong.push(document.querySelector('.pipe-tile[data-r="'+r+'"][data-c="'+c+'"]'));
+      }
+    }
+    flashEls(level>=3?wrong:wrong.slice(0,1));
+  }
+};
+
+/* ---- 3. Sokoban ---- */
+PUZZLES.soko={
+  init:function(){
+    P.map=[
+      "#######",
+      "#..#..#",
+      "#.B.T.#",
+      "#..P#.#",
+      "#.B.T.#",
+      "#.....#",
+      "#######"];
+    P.walls={};P.targets={};P.crates=[];P.player=null;P.history=[];
+    for(var r=0;r<7;r++)for(var c=0;c<7;c++){
+      var ch=P.map[r][c];
+      if(ch==="#")P.walls[r+","+c]=true;
+      if(ch==="T")P.targets[r+","+c]=true;
+      if(ch==="B")P.crates.push([r,c]);
+      if(ch==="P")P.player=[r,c];
+    }
+    this.render();
+    $("controls").innerHTML='<div class="dpad">'
+      +'<span></span><button data-dir="N" aria-label="위">▲</button><span></span>'
+      +'<button data-dir="W" aria-label="왼쪽">◀</button><button id="soko-undo" aria-label="되돌리기">↩</button><button data-dir="E" aria-label="오른쪽">▶</button>'
+      +'<span></span><button data-dir="S" aria-label="아래">▼</button><span></span></div>';
+    var self=this;
+    Array.prototype.forEach.call(document.querySelectorAll(".dpad [data-dir]"),function(b){
+      b.addEventListener("click",function(){self.move(b.getAttribute("data-dir"))});
+    });
+    $("soko-undo").addEventListener("click",function(){self.undo()});
+    setStatus("방향키/WASD나 화면 버튼으로 움직이세요. 상자를 <b>✦ 표식</b> 위에 올려놓으세요.");
+  },
+  snapshot:function(){return JSON.stringify({p:P.player,c:P.crates})},
+  crateAt:function(r,c){for(var i=0;i<P.crates.length;i++)if(P.crates[i][0]===r&&P.crates[i][1]===c)return i;return -1},
+  move:function(dir){
+    if(!S.playing||S.current<0||CHAPTERS[S.current].type!=="soko")return;
+    var d=DIRS[dir],r=P.player[0]+d[0],c=P.player[1]+d[1];
+    if(P.walls[r+","+c]){sndBad();return}
+    var ci=this.crateAt(r,c);
+    if(ci>=0){
+      var br=r+d[0],bc=c+d[1];
+      if(P.walls[br+","+bc]||this.crateAt(br,bc)>=0){sndBad();setStatus("상자가 막혀 있어요. 다른 방향에서 밀어 보세요.");return}
+      P.history.push(this.snapshot());
+      P.crates[ci]=[br,bc];P.player=[r,c];
+      beep(320,.1,"triangle",.09);
+    }else{
+      P.history.push(this.snapshot());
+      P.player=[r,c];sndStep();
+    }
+    bumpMoves();this.render();
+    var on=0;P.crates.forEach(function(cr){if(P.targets[cr[0]+","+cr[1]])on++});
+    if(on===P.crates.length){setStatus("<b>상자가 모두 표식 위에 올랐어요!</b>");winChapter()}
+    else setStatus("표식 위 상자 <b>"+on+" / "+P.crates.length+"</b>");
+  },
+  undo:function(){
+    if(!P.history.length){setStatus("되돌릴 이동이 없어요.");return}
+    var s=JSON.parse(P.history.pop());P.player=s.p;P.crates=s.c;
+    sndClick();this.render();setStatus("한 수 되돌렸어요.");
+  },
+  render:function(){
+    var html='<div class="grid soko-grid" style="grid-template-columns:repeat(7,auto)">';
+    for(var r=0;r<7;r++)for(var c=0;c<7;c++){
+      var k=r+","+c,cls="soko-cell",content="";
+      if(P.walls[k]){cls+=" wall";content="▦"}
+      else if(P.targets[k]){cls+=" target";content="✦"}
+      else cls+=" floor";
+      if(this.crateAt(r,c)>=0)content=P.targets[k]?"🟨":"📦";
+      if(P.player[0]===r&&P.player[1]===c)content="🧙";
+      html+='<div class="'+cls+'">'+content+"</div>";
+    }
+    $("board").innerHTML=html+"</div>";
+  },
+  hint:function(){flashEls([document.querySelector(".soko-grid")])}
+};
+
+/* ---- 4. Mastermind code ---- */
+PUZZLES.code={
+  init:function(){
+    P.secret=[];for(var i=0;i<4;i++)P.secret.push(1+Math.floor(Math.random()*6));
+    P.guess=[];P.attempts=0;P.maxTry=10;P.revealed={};P.history=[];
+    this.render();
+    setStatus("숫자 버튼으로 네 자리를 입력하고 <b>확인</b>을 누르세요. 기회는 10번!");
+  },
+  render:function(){
+    var cols=["#fda4af","#fcd34d","#6ee7b7","#93c5fd","#c4b5fd","#f9a8d4"];
+    var html='<div class="mm-wrap"><div class="mm-slots">';
+    for(var i=0;i<4;i++){
+      var v=P.guess[i];
+      html+='<div class="mm-slot'+(v?" filled":"")+'">'+(v||(P.revealed[i]?"<span style='font-size:15px;color:var(--teal)'>"+P.revealed[i]+"?</span>":"·"))+"</div>";
+    }
+    html+='</div><div class="mm-pad">';
+    for(var n=1;n<=6;n++)html+='<button class="mm-key" data-n="'+n+'" style="background:'+cols[n-1]+'" aria-label="숫자 '+n+'">'+n+"</button>";
+    html+='</div><div class="mm-history" id="mm-history"></div></div>';
+    $("board").innerHTML=html;
+    $("controls").innerHTML='<button class="small-btn" id="mm-back">⌫ 지우기</button>'
+      +'<button class="small-btn primary" id="mm-submit">확인 ('+(P.maxTry-P.attempts)+'번 남음)</button>';
+    var self=this;
+    Array.prototype.forEach.call(document.querySelectorAll(".mm-key"),function(b){
+      b.addEventListener("click",function(){
+        if(!S.playing||P.guess.length>=4)return;
+        P.guess.push(+b.getAttribute("data-n"));sndClick();self.render();self.renderHistory();
+      });
+    });
+    $("mm-back").addEventListener("click",function(){P.guess.pop();sndClick();self.render();self.renderHistory()});
+    $("mm-submit").addEventListener("click",function(){self.submit()});
+    this.renderHistory();
+  },
+  renderHistory:function(){
+    var el=$("mm-history");if(!el||!P.history)return;
+    el.innerHTML=P.history.map(function(h){
+      var pegs="";
+      for(var i=0;i<4;i++)pegs+='<span class="peg'+(i<h.exact?" exact":i<h.exact+h.near?" near":"")+'"></span>';
+      return '<div class="mm-row"><span class="guess">'+h.guess.join(" ")+'</span>'
+        +'<span style="color:var(--muted);font-size:13.5px">정확 '+h.exact+' · 포함 '+h.near+'</span>'
+        +'<span class="mm-pegs">'+pegs+"</span></div>";
+    }).join("");
+  },
+  submit:function(){
+    if(!S.playing)return;
+    if(P.guess.length<4){setStatus("네 자리를 모두 입력해 주세요.");sndBad();return}
+    P.attempts++;bumpMoves();
+    var exact=0,secretLeft={},guessLeft={};
+    for(var i=0;i<4;i++){
+      if(P.guess[i]===P.secret[i])exact++;
+      else{
+        secretLeft[P.secret[i]]=(secretLeft[P.secret[i]]||0)+1;
+        guessLeft[P.guess[i]]=(guessLeft[P.guess[i]]||0)+1;
+      }
+    }
+    var near=0;
+    for(var k in guessLeft)near+=Math.min(guessLeft[k],secretLeft[k]||0);
+    if(!P.history)P.history=[];
+    P.history.unshift({guess:P.guess.slice(),exact:exact,near:near});
+    var g=P.guess.slice();P.guess=[];
+    if(exact===4){
+      P.guess=g;this.render();
+      setStatus("<b>암호 해독 성공!</b> "+P.attempts+"번 만에 열었어요.");
+      winChapter();return;
+    }
+    if(P.attempts>=P.maxTry){
+      sndBad();this.render();
+      setStatus("기회를 다 썼어요. 암호는 <b>"+P.secret.join(" ")+"</b> 였습니다. 새 암호로 다시 도전하세요!");
+      $("controls").innerHTML='<button class="small-btn primary" id="mm-retry">새 암호로 재도전</button>';
+      var self=this;
+      $("mm-retry").addEventListener("click",function(){P.history=[];S.moves=0;$("stat-moves").textContent="0";self.init()});
+      this.renderHistory();return;
+    }
+    beep(exact>0?760:520,.12,"triangle",.09);
+    this.render();
+    setStatus("정확 <b>"+exact+"</b> · 포함 <b>"+near+"</b> — 남은 기회 "+(P.maxTry-P.attempts)+"번");
+  },
+  hint:function(level){
+    if(level>=3){
+      for(var i=0;i<4;i++)if(!P.revealed[i]){P.revealed[i]=P.secret[i];
+        setStatus("✧ <b>힌트:</b> "+(i+1)+"번째 자리는 <b>"+P.secret[i]+"</b> 입니다.");break}
+      this.render();
+    }
+  }
+};
+
+/* ---- 5. Nonogram ---- */
+PUZZLES.nono={
+  init:function(){
+    P.pattern=["..X..",".XXX.","XXXXX",".X.X.","X...X"];
+    P.cells=[];
+    for(var r=0;r<5;r++){P.cells.push([]);for(var c=0;c<5;c++)P.cells[r].push(0)}
+    this.render();
+    setStatus("행·열 숫자를 보고 칸을 채워 보세요. 가운데 행의 숫자는 <b>5</b>예요.");
+  },
+  clues:function(line){
+    var out=[],run=0;
+    line.split("").forEach(function(ch){if(ch==="X")run++;else if(run){out.push(run);run=0}});
+    if(run)out.push(run);
+    return out.length?out:[0];
+  },
+  render:function(){
+    var self=this;
+    var html='<div class="grid nono" style="grid-template-columns:auto repeat(5,auto)">';
+    html+='<div class="clue"></div>';
+    for(var c=0;c<5;c++){
+      var col="";for(var r=0;r<5;r++)col+=P.pattern[r][c];
+      html+='<div class="clue col">'+this.clues(col).map(function(n){return "<span>"+n+"</span>"}).join("")+"</div>";
+    }
+    for(var r2=0;r2<5;r2++){
+      html+='<div class="clue row">'+this.clues(P.pattern[r2]).map(function(n){return "<span>"+n+"</span>"}).join("")+"</div>";
+      for(var c2=0;c2<5;c2++){
+        var v=P.cells[r2][c2];
+        html+='<button class="tile nono-cell'+(v===1?" fill":"")+'" data-r="'+r2+'" data-c="'+c2+'" aria-label="칸 '+(r2+1)+'행 '+(c2+1)+'열">'+(v===1?"★":v===2?"✕":"")+"</button>";
+      }
+    }
+    $("board").innerHTML=html+"</div>";
+    $("controls").innerHTML='<button class="small-btn primary" id="nono-check">문양 확인하기</button>';
+    Array.prototype.forEach.call(document.querySelectorAll(".nono-cell"),function(b){
+      b.addEventListener("click",function(){
+        if(!S.playing)return;
+        var r=+b.getAttribute("data-r"),c=+b.getAttribute("data-c");
+        P.cells[r][c]=(P.cells[r][c]+1)%3;bumpMoves();sndClick();self.render();
+        if(self.isSolved()){setStatus("<b>문양이 완성됐어요!</b>");winChapter()}
+      });
+    });
+    $("nono-check").addEventListener("click",function(){
+      if(self.isSolved()){winChapter();return}
+      var wrong=0,missing=0;
+      for(var r=0;r<5;r++)for(var c=0;c<5;c++){
+        var should=P.pattern[r][c]==="X";
+        if(P.cells[r][c]===1&&!should)wrong++;
+        if(P.cells[r][c]!==1&&should)missing++;
+      }
+      sndBad();
+      setStatus("아직이에요. 잘못 채운 칸 <b>"+wrong+"개</b>, 더 채울 칸 <b>"+missing+"개</b>가 있어요.");
+      $("board").classList.remove("shake");void $("board").offsetWidth;$("board").classList.add("shake");
+    });
+  },
+  isSolved:function(){
+    for(var r=0;r<5;r++)for(var c=0;c<5;c++){
+      var should=P.pattern[r][c]==="X";
+      if(should!==(P.cells[r][c]===1))return false;
+    }
+    return true;
+  },
+  hint:function(level){
+    if(level<3)return;
+    for(var r=0;r<5;r++)for(var c=0;c<5;c++){
+      if(P.pattern[r][c]==="X"&&P.cells[r][c]!==1){
+        flashEls([document.querySelector('.nono-cell[data-r="'+r+'"][data-c="'+c+'"]')]);return;
+      }
+    }
+  }
+};
+
+/* ---- 6. Laser mirrors ---- */
+PUZZLES.laser={
+  init:function(){
+    /* mirror: "/" or "\\" ; blockers; crystal at 0,4 */
+    P.mirrors={"2,2":"\\","0,2":"\\","4,1":"/","3,4":"\\","1,4":"/","4,4":"/"};
+    P.required={"2,2":"/","0,2":"/"};
+    P.blockers={"1,1":true,"3,2":true,"4,3":true};
+    P.crystal=[0,4];
+    this.render();
+    setStatus("왼쪽에서 광선이 들어와요. 거울을 눌러 <b>금색 수정</b>까지 꺾어 보세요.");
+  },
+  reflect:function(dir,m){
+    if(m==="/")return {N:"E",E:"N",S:"W",W:"S"}[dir];
+    return {N:"W",W:"N",S:"E",E:"S"}[dir];
+  },
+  trace:function(){
+    var pts=[[-30,250]],r=2,c=-1,dir="E",hit=false,guard=0,seen={};
+    while(guard++<60){
+      var nr=r+DIRS[dir][0],nc=c+DIRS[dir][1];
+      if(nr<0||nr>4||nc<0||nc>4){
+        pts.push([nc<0?-30:nc>4?530:50+nc*100,nr<0?-30:nr>4?530:50+nr*100]);
+        break;
+      }
+      r=nr;c=nc;
+      var cx=50+c*100,cy=50+r*100,k=r+","+c;
+      if(P.blockers[k]){pts.push([cx,cy]);break}
+      if(r===P.crystal[0]&&c===P.crystal[1]){pts.push([cx,cy]);hit=true;break}
+      if(P.mirrors[k]){
+        pts.push([cx,cy]);
+        dir=this.reflect(dir,P.mirrors[k]);
+        var state=k+dir;
+        if(seen[state])break;
+        seen[state]=true;
+      }
+    }
+    return {pts:pts,hit:hit};
+  },
+  render:function(){
+    var self=this,tr=this.trace();
+    var html='<div class="laser-stage"><div class="laser-src">☀</div><div class="laser-grid">';
+    for(var r=0;r<5;r++)for(var c=0;c<5;c++){
+      var k=r+","+c;
+      if(P.mirrors[k])html+='<button class="laser-cell mirror" data-k="'+k+'" aria-label="거울 '+(r+1)+'행 '+(c+1)+'열">'+(P.mirrors[k]==="/"?"／":"＼")+"</button>";
+      else if(P.blockers[k])html+='<div class="laser-cell blocker">▦</div>';
+      else if(r===P.crystal[0]&&c===P.crystal[1])html+='<div class="laser-cell crystal'+(tr.hit?" lit":"")+'">◆</div>';
+      else html+='<div class="laser-cell"></div>';
+    }
+    var points=tr.pts.map(function(p){return p[0]+","+p[1]}).join(" ");
+    html+='</div><svg id="beamSvg" viewBox="0 0 500 500" preserveAspectRatio="none">'
+      +'<polyline points="'+points+'" fill="none" stroke="rgba(94,234,212,.35)" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>'
+      +'<polyline points="'+points+'" fill="none" stroke="#5eead4" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg></div>';
+    $("board").innerHTML=html;
+    Array.prototype.forEach.call(document.querySelectorAll(".laser-cell.mirror"),function(b){
+      b.addEventListener("click",function(){
+        if(!S.playing)return;
+        var k=b.getAttribute("data-k");
+        P.mirrors[k]=P.mirrors[k]==="/"?"\\":"/";
+        bumpMoves();beep(980,.1,"triangle",.09);self.render();
+        if(self.trace().hit){setStatus("<b>광선이 수정에 닿았어요!</b>");winChapter()}
+      });
+    });
+  },
+  hint:function(level){
+    if(level<3)return;
+    var wrong=[];
+    for(var k in P.required)if(P.mirrors[k]!==P.required[k])
+      wrong.push(document.querySelector('.laser-cell[data-k="'+k+'"]'));
+    flashEls(wrong);
+  }
+};
+
+/* ---- 7. Sliding puzzle ---- */
+PUZZLES.slide={
+  init:function(){
+    P.symbols=["☀","☾","★","♒","♜","⚘","♪","⚓"];
+    P.tiles=[1,2,3,4,5,6,7,8,0];
+    var blank=8,prev=-1;
+    for(var i=0;i<70;i++){
+      var opts=[];
+      var r=Math.floor(blank/3),c=blank%3;
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+        var nr=r+d[0],nc=c+d[1];
+        if(nr>=0&&nr<3&&nc>=0&&nc<3&&nr*3+nc!==prev)opts.push(nr*3+nc);
+      });
+      var pick=opts[Math.floor(Math.random()*opts.length)];
+      P.tiles[blank]=P.tiles[pick];P.tiles[pick]=0;prev=blank;blank=pick;
+    }
+    if(this.isSolved()){P.tiles=[1,2,3,4,5,6,7,0,8]}
+    this.render();
+    setStatus("빈칸 옆 타일을 눌러 밀어 보세요. <b>1번부터 8번</b> 순서가 목표예요.");
+  },
+  isSolved:function(){
+    for(var i=0;i<8;i++)if(P.tiles[i]!==i+1)return false;
+    return P.tiles[8]===0;
+  },
+  render:function(){
+    var self=this,html='<div class="grid" style="grid-template-columns:repeat(3,auto)">';
+    P.tiles.forEach(function(v,i){
+      if(v===0)html+='<div class="slide-blank"></div>';
+      else html+='<button class="tile slide-tile'+(v===i+1?" home":"")+'" data-i="'+i+'" aria-label="'+v+'번 타일">'+P.symbols[v-1]+"<small>"+v+"</small></button>";
+    });
+    $("board").innerHTML=html+"</div>";
+    Array.prototype.forEach.call(document.querySelectorAll(".slide-tile"),function(b){
+      b.addEventListener("click",function(){
+        if(!S.playing)return;
+        var i=+b.getAttribute("data-i"),blank=P.tiles.indexOf(0);
+        var r1=Math.floor(i/3),c1=i%3,r2=Math.floor(blank/3),c2=blank%3;
+        if(Math.abs(r1-r2)+Math.abs(c1-c2)!==1){sndBad();return}
+        P.tiles[blank]=P.tiles[i];P.tiles[i]=0;
+        bumpMoves();sndStep();self.render();
+        var home=0;for(var j=0;j<8;j++)if(P.tiles[j]===j+1)home++;
+        if(self.isSolved()){setStatus("<b>석판이 정렬됐어요!</b>");winChapter()}
+        else setStatus("제자리 타일 <b>"+home+" / 8</b>");
+      });
+    });
+  },
+  hint:function(level){
+    if(level<3)return;
+    var blank=P.tiles.indexOf(0),br=Math.floor(blank/3),bc=blank%3,cands=[];
+    P.tiles.forEach(function(v,i){
+      if(v===0||v===i+1)return;
+      var r=Math.floor(i/3),c=i%3;
+      if(Math.abs(r-br)+Math.abs(c-bc)===1)cands.push(i);
+    });
+    if(cands.length)flashEls([document.querySelector('.slide-tile[data-i="'+cands[0]+'"]')]);
+  }
+};
+
+/* ---- 8. Rune order ---- */
+PUZZLES.order={
+  init:function(){
+    P.runes=[
+      {id:"sun",sym:"☀",name:"해"},{id:"sea",sym:"≈",name:"바다"},
+      {id:"wind",sym:"≋",name:"바람"},{id:"star",sym:"★",name:"별"},
+      {id:"moon",sym:"☾",name:"달"}];
+    P.answer=["wind","star","sun","moon","sea"];
+    P.picked=[];P.tries=0;
+    this.render();
+    setStatus("일지의 단서를 읽고 룬을 순서대로 눌러 보세요. 다섯 개를 고르면 자동으로 확인합니다.");
+  },
+  render:function(){
+    var self=this;
+    var html='<div><div class="rune-row">';
+    P.runes.forEach(function(rn){
+      var idx=P.picked.indexOf(rn.id);
+      html+='<button class="rune-btn'+(idx>=0?" picked":"")+'" data-id="'+rn.id+'" aria-label="'+rn.name+' 룬">'
+        +(idx>=0?'<span class="ord">'+(idx+1)+"</span>":"")
+        +'<span class="sym">'+rn.sym+'</span><span class="nm">'+rn.name+"</span></button>";
+    });
+    html+='</div><div class="seq-display">';
+    for(var i=0;i<5;i++){
+      var id=P.picked[i],rn=null;
+      P.runes.forEach(function(x){if(x.id===id)rn=x});
+      html+='<div class="seq-slot'+(rn?" filled":"")+'">'+(i+1)+". "+(rn?rn.sym+" "+rn.name:"?")+"</div>";
+    }
+    html+="</div></div>";
+    $("board").innerHTML=html;
+    $("controls").innerHTML='<button class="small-btn" id="order-undo">↩ 마지막 취소</button>'
+      +'<button class="small-btn" id="order-clear">처음부터</button>';
+    Array.prototype.forEach.call(document.querySelectorAll(".rune-btn"),function(b){
+      b.addEventListener("click",function(){
+        if(!S.playing)return;
+        var id=b.getAttribute("data-id");
+        if(P.picked.indexOf(id)>=0)return;
+        P.picked.push(id);bumpMoves();beep(600+P.picked.length*90,.14,"triangle",.1);
+        self.render();
+        if(P.picked.length===5)self.check();
+      });
+    });
+    $("order-undo").addEventListener("click",function(){P.picked.pop();sndClick();self.render()});
+    $("order-clear").addEventListener("click",function(){P.picked=[];sndClick();self.render()});
+  },
+  check:function(){
+    var correct=0;
+    for(var i=0;i<5;i++)if(P.picked[i]===P.answer[i])correct++;
+    if(correct===5){setStatus("<b>봉인이 풀렸어요!</b>");winChapter();return}
+    P.tries++;sndBad();
+    setStatus("아직 봉인이 열리지 않아요. 제자리에 있는 룬은 <b>"+correct+"개</b>입니다. 단서를 다시 살펴보세요. (시도 "+P.tries+"회)");
+    $("board").classList.remove("shake");void $("board").offsetWidth;$("board").classList.add("shake");
+    var self=this;
+    setTimeout(function(){if(S.playing){P.picked=[];self.render()}},900);
+  },
+  hint:function(level){
+    if(level<3)return;
+    flashEls([document.querySelector('.rune-btn[data-id="wind"]'),
+              document.querySelector('.rune-btn[data-id="star"]')]);
+  }
+};
+
+/* ================= Wiring ================= */
+function toggleSound(){
+  S.sound=!S.sound;
+  var label=S.sound?"♪ 소리 켜짐":"♪ 소리 꺼짐";
+  $("btn-sound").textContent=label;$("btn-sound-map").textContent=label;
+  if(S.sound)sndClick();
+}
+$("btn-start").addEventListener("click",function(){sndClick();renderMap();show("screen-map")});
+$("btn-how").addEventListener("click",function(){
+  sndClick();
+  openModal('<div class="big-ic">☾</div><h2>놀이 방법</h2><div class="howto">'
+    +'<p><b>탐험</b> — 지도에서 챕터를 골라 여덟 장소를 차례로 탐험하세요. 챕터를 깨면 다음 장소가 열리고 룬 조각을 얻습니다.</p>'
+    +'<p><b>퍼즐</b> — 별자리 토글, 관 회전, 상자 밀기, 암호 추리, 노노그램, 거울 광선, 슬라이딩, 순서 추리까지 챕터마다 규칙이 다릅니다. 목표와 단서는 왼쪽 일지에 적혀 있어요.</p>'
+    +'<p><b>힌트와 별</b> — 막히면 힌트 버튼을 누르세요. 힌트 없이 풀면 별 3개, 한 번 쓰면 2개, 두 번 이상이면 1개를 받습니다.</p>'
+    +'<p><b>조작</b> — 마우스·터치로 누르고, 상자 밀기는 방향키/WASD도 됩니다. H 힌트, R 다시 시작, Esc 지도.</p></div>'
+    +'<div class="btn-row"><button class="small-btn primary" id="m-close">알겠어요</button></div>');
+  $("m-close").onclick=function(){sndClick();closeModal()};
+});
+$("btn-map").addEventListener("click",function(){sndClick();stopTimer();S.playing=false;renderMap();show("screen-map")});
+$("btn-sound").addEventListener("click",toggleSound);
+$("btn-sound-map").addEventListener("click",toggleSound);
+$("btn-hint").addEventListener("click",useHint);
+$("btn-reset").addEventListener("click",function(){
+  if(S.current<0)return;
+  sndClick();startChapter(S.current,false);
+});
+document.addEventListener("keydown",function(e){
+  if($("modal-root").innerHTML)return;
+  if($("screen-game").classList.contains("hidden"))return;
+  var k=e.key.toLowerCase();
+  if(k==="escape"){$("btn-map").click();return}
+  if(k==="h"){useHint();return}
+  if(k==="r"){$("btn-reset").click();return}
+  if(S.current>=0&&CHAPTERS[S.current].type==="soko"){
+    var map={arrowup:"N",w:"N",arrowdown:"S",s:"S",arrowleft:"W",a:"W",arrowright:"E",d:"E"};
+    if(map[k]){e.preventDefault();PUZZLES.soko.move(map[k])}
+  }
+});
+renderMap();
+</script>
+</body>
+</html>

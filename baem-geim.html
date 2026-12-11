@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>뱀 게임</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <style>
+      button { min-height: 2.75rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #e9f0e4;
+        --bg-dot: #d3dfc8;
+        --surface: #ffffff;
+        --ink: #1c2b1a;
+        --muted: #5c6f58;
+        --line: #cfdec6;
+        --accent: #4d9b1f;
+        --accent-strong: #3c7d14;
+        --accent-soft: #e3f2d4;
+        --gold: #d97706;
+        --danger: #dc2626;
+        --board-shadow: 0 18px 40px rgba(46, 84, 32, .22), 0 4px 12px rgba(46, 84, 32, .14);
+        --btn-bg: #ffffff;
+        --btn-line: #c9dcbc;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d150c;
+          --bg-dot: #1a2917;
+          --surface: #16220f;
+          --ink: #e8f3df;
+          --muted: #9db38f;
+          --line: #2a3d22;
+          --accent: #8fd94f;
+          --accent-strong: #a8e86e;
+          --accent-soft: #22381a;
+          --gold: #fbbf24;
+          --danger: #f87171;
+          --board-shadow: 0 18px 44px rgba(0,0,0,.55), 0 4px 14px rgba(0,0,0,.4);
+          --btn-bg: #1a2a14;
+          --btn-line: #334d28;
+        }
+      }
+
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { margin: 0; }
+      body {
+        font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        background:
+          radial-gradient(circle, var(--bg-dot) 1.4px, transparent 1.5px) 0 0 / 26px 26px,
+          var(--bg);
+        color: var(--ink);
+        min-height: 100dvh;
+      }
+      main {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 18px 16px 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+      }
+
+      /* ---------- stats ---------- */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      .stat {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 8px 6px 7px;
+        text-align: center;
+      }
+      .stat .label { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--muted); }
+      .stat .value { font-size: 22px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+      .stat.score .value { color: var(--accent-strong); }
+      .stat.best .value { color: var(--gold); }
+      .stat .value.pop { animation: pop .28s ease; }
+      @keyframes pop { 40% { transform: scale(1.22); } }
+
+      .levelbar { display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+      .levelbar .track { flex: 1; height: 8px; border-radius: 99px; background: var(--accent-soft); overflow: hidden; }
+      .levelbar .fill { height: 100%; width: 0%; border-radius: 99px; background: var(--accent); transition: width .35s ease; }
+
+      /* ---------- board ---------- */
+      .board-wrap {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: var(--board-shadow);
+        border: 3px solid #2c4a24;
+        background: #1a2e18;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      canvas { display: block; width: 100%; height: 100%; }
+
+      .overlay {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 10px; text-align: center; padding: 24px;
+        background: rgba(13, 24, 10, .62);
+        backdrop-filter: blur(3px);
+        color: #eef7e2;
+        animation: overlayIn .25s ease;
+      }
+      .overlay.hidden { display: none; }
+      @keyframes overlayIn { from { opacity: 0; } }
+      .overlay h1 { margin: 0; font-size: clamp(30px, 8vw, 42px); font-weight: 900; letter-spacing: -.02em; }
+      .overlay p { margin: 0; font-size: 15px; line-height: 1.55; color: #cfe3ba; max-width: 34ch; }
+      .overlay .big-score { font-size: clamp(44px, 13vw, 64px); font-weight: 900; line-height: 1; color: #b9ec7e; font-variant-numeric: tabular-nums; }
+      .overlay .new-best {
+        font-size: 13px; font-weight: 800; color: #1c2b1a; background: #fbbf24;
+        padding: 4px 12px; border-radius: 99px;
+      }
+      .overlay .sub { font-size: 13.5px; color: #b9d19e; }
+      .play-btn {
+        margin-top: 8px;
+        border: 0; cursor: pointer;
+        background: #84cc16; color: #16240c;
+        font: inherit; font-size: 18px; font-weight: 900;
+        padding: 14px 42px; border-radius: 99px;
+        box-shadow: 0 6px 0 #4d7c0f, 0 12px 24px rgba(0,0,0,.35);
+        transition: transform .08s ease, box-shadow .08s ease;
+      }
+      .play-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #4d7c0f, 0 6px 14px rgba(0,0,0,.35); }
+
+      .toast {
+        position: absolute; top: 14px; left: 50%; transform: translate(-50%, -8px);
+        background: rgba(20, 36, 14, .88); color: #d9f2bd;
+        font-size: 14px; font-weight: 800;
+        padding: 8px 16px; border-radius: 99px;
+        opacity: 0; pointer-events: none;
+        transition: opacity .2s ease, transform .2s ease;
+        white-space: nowrap;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+      /* ---------- controls ---------- */
+      .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .seg {
+        display: flex; background: var(--surface);
+        border: 1px solid var(--btn-line); border-radius: 99px; padding: 3px; gap: 2px;
+      }
+      .seg button {
+        border: 0; background: transparent; cursor: pointer;
+        font: inherit; font-size: 13.5px; font-weight: 700; color: var(--muted);
+        padding: 6px 13px; border-radius: 99px; min-height: 36px;
+      }
+      .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .seg button[aria-pressed="true"] { color: #14230c; } }
+
+      .ctl-btn {
+        border: 1px solid var(--btn-line); background: var(--btn-bg); color: var(--ink);
+        font: inherit; font-size: 13.5px; font-weight: 700;
+        padding: 6px 15px; border-radius: 99px; cursor: pointer; min-height: 42px;
+        display: inline-flex; align-items: center; gap: 6px;
+      }
+      .ctl-btn:active { transform: scale(.96); }
+      .ctl-btn svg { width: 15px; height: 15px; flex: none; }
+      .spacer { flex: 1; }
+
+      /* ---------- d-pad ---------- */
+      .dpad {
+        display: grid;
+        grid-template-columns: repeat(3, 68px);
+        grid-template-rows: repeat(3, 60px);
+        gap: 6px;
+        justify-content: center;
+        margin-top: 2px;
+      }
+      .dpad button {
+        border: 1px solid var(--btn-line);
+        background: var(--btn-bg);
+        color: var(--accent-strong);
+        border-radius: 16px;
+        cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        touch-action: manipulation;
+      }
+      .dpad button:active { background: var(--accent-soft); transform: scale(.95); }
+      .dpad svg { width: 26px; height: 26px; }
+      .dpad .up { grid-area: 1 / 2; } .dpad .left { grid-area: 2 / 1; }
+      .dpad .mid { grid-area: 2 / 2; border: 0; background: transparent; cursor: default; }
+      .dpad .right { grid-area: 2 / 3; } .dpad .down { grid-area: 3 / 2; }
+      .dpad .mid .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+
+      .hint { text-align: center; font-size: 12.5px; color: var(--muted); line-height: 1.6; margin: 0; }
+      .hint kbd {
+        font-family: inherit; font-weight: 700; font-size: 11.5px;
+        background: var(--surface); border: 1px solid var(--line); border-bottom-width: 2px;
+        border-radius: 5px; padding: 1px 6px;
+      }
+      @media (min-width: 720px) {
+        main { padding-top: 30px; }
+        .dpad { display: none; }
+      }
+      @media (max-width: 719px) {
+        .hint { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .stat .value.pop { animation: none; }
+        .overlay, .toast { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="stats" aria-label="게임 현황">
+        <div class="stat score"><div class="label">점수</div><div class="value" id="score">0</div></div>
+        <div class="stat best"><div class="label">최고</div><div class="value" id="best">0</div></div>
+        <div class="stat"><div class="label">길이</div><div class="value" id="length">3</div></div>
+        <div class="stat"><div class="label">레벨</div><div class="value" id="level">1</div></div>
+      </section>
+
+      <div class="levelbar">
+        <span>다음 레벨까지</span>
+        <div class="track"><div class="fill" id="levelFill"></div></div>
+        <span id="levelNext">사과 5개</span>
+      </div>
+
+      <div class="board-wrap" id="boardWrap">
+        <canvas id="board" aria-label="뱀 게임 보드"></canvas>
+        <div class="toast" id="toast" role="status"></div>
+
+        <div class="overlay" id="startOverlay">
+          <h1>뱀 게임</h1>
+          <p>사과를 먹고 길어지세요. 가끔 나타나는 <b style="color:#fcd34d">황금 사과</b>는 50점, 하지만 금방 사라져요!</p>
+          <button class="play-btn" id="startBtn">시작하기</button>
+          <p class="sub">방향키 · 스와이프 · 화면 버튼으로 조작</p>
+        </div>
+
+        <div class="overlay hidden" id="overOverlay">
+          <h1 id="overTitle">게임 오버</h1>
+          <div class="new-best" id="newBest" hidden>최고 기록 경신!</div>
+          <div class="big-score" id="finalScore">0</div>
+          <p class="sub" id="finalSub"></p>
+          <button class="play-btn" id="retryBtn">다시 하기</button>
+        </div>
+
+        <div class="overlay hidden" id="pauseOverlay">
+          <h1>일시정지</h1>
+          <button class="play-btn" id="resumeBtn">계속하기</button>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="seg" role="group" aria-label="속도">
+          <button type="button" data-speed="slow" aria-pressed="false">느긋하게</button>
+          <button type="button" data-speed="normal" aria-pressed="true">보통</button>
+          <button type="button" data-speed="fast" aria-pressed="false">빠르게</button>
+        </div>
+        <div class="spacer"></div>
+        <button class="ctl-btn" id="wallBtn" aria-pressed="false" title="벽에 부딪히면 반대편으로 통과">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 4v16M20 4v16M4 12h16"/></svg>
+          <span id="wallLabel">벽 통과 끔</span>
+        </button>
+        <button class="ctl-btn" id="soundBtn" aria-pressed="true" aria-label="소리 켜기 끄기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path id="soundWaves" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>
+          <span id="soundLabel">소리 켬</span>
+        </button>
+        <button class="ctl-btn" id="pauseBtn" aria-label="일시정지">
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+          일시정지
+        </button>
+      </div>
+
+      <div class="dpad" aria-label="방향 버튼">
+        <button class="up" data-dir="up" aria-label="위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></button>
+        <button class="left" data-dir="left" aria-label="왼쪽으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="mid"><div class="dot"></div></div>
+        <button class="right" data-dir="right" aria-label="오른쪽으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button class="down" data-dir="down" aria-label="아래로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button>
+      </div>
+
+      <p class="hint"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 또는 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동 · <kbd>스페이스</kbd> 일시정지 · 사과 10점, 황금 사과 50점</p>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+        var COLS = 20, ROWS = 20;
+        var SPEEDS = { slow: 175, normal: 132, fast: 96 };
+        var DIRS = {
+          up:    { x: 0, y: -1 },
+          down:  { x: 0, y: 1 },
+          left:  { x: -1, y: 0 },
+          right: { x: 1, y: 0 }
+        };
+
+        var canvas = document.getElementById("board");
+        var ctx = canvas.getContext("2d");
+        var wrap = document.getElementById("boardWrap");
+        var els = {
+          score: document.getElementById("score"),
+          best: document.getElementById("best"),
+          length: document.getElementById("length"),
+          level: document.getElementById("level"),
+          levelFill: document.getElementById("levelFill"),
+          levelNext: document.getElementById("levelNext"),
+          toast: document.getElementById("toast"),
+          startOverlay: document.getElementById("startOverlay"),
+          overOverlay: document.getElementById("overOverlay"),
+          pauseOverlay: document.getElementById("pauseOverlay"),
+          overTitle: document.getElementById("overTitle"),
+          finalScore: document.getElementById("finalScore"),
+          finalSub: document.getElementById("finalSub"),
+          newBest: document.getElementById("newBest")
+        };
+
+        var state = "ready"; // ready | playing | paused | over
+        var snake, prevSnake, dir, dirQueue, food, golden, goldenUntil;
+        var score = 0, best = 0, foodsEaten = 0;
+        var speedKey = "normal", wrapWalls = false, soundOn = true;
+        var tickMs = SPEEDS.normal, lastTick = 0, rafId = null;
+        var particles = [], floaters = [];
+        var toastTimer = null;
+        var cell = 20, boardPx = 400;
+
+        /* ---------- sizing ---------- */
+        function resize() {
+          var size = wrap.clientWidth;
+          var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+          canvas.width = Math.round(size * dpr);
+          canvas.height = Math.round(size * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          boardPx = size;
+          cell = size / COLS;
+          draw(performance.now());
+        }
+        if (window.ResizeObserver) new ResizeObserver(resize).observe(wrap);
+        window.addEventListener("resize", resize);
+
+        /* ---------- sound ---------- */
+        var audioCtx = null;
+        function beep(freq, dur, type, vol, slideTo) {
+          if (!soundOn) return;
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var t = audioCtx.currentTime;
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = type || "sine";
+            osc.frequency.setValueAtTime(freq, t);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+            gain.gain.setValueAtTime(vol || 0.12, t);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start(t); osc.stop(t + dur);
+          } catch (e) { /* 소리 없이 진행 */ }
+        }
+        function buzz(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
+
+        /* ---------- game setup ---------- */
+        function level() { return Math.floor(foodsEaten / 5) + 1; }
+        function computeTick() {
+          tickMs = Math.max(62, SPEEDS[speedKey] - (level() - 1) * 7);
+        }
+        function reset() {
+          var cy = Math.floor(ROWS / 2);
+          snake = [{ x: 6, y: cy }, { x: 5, y: cy }, { x: 4, y: cy }];
+          prevSnake = snake.map(function (s) { return { x: s.x, y: s.y }; });
+          dir = DIRS.right;
+          dirQueue = [];
+          score = 0; foodsEaten = 0;
+          golden = null; goldenUntil = 0;
+          particles = []; floaters = [];
+          placeFood();
+          computeTick();
+          updateHud(false);
+        }
+        function occupied(x, y) {
+          for (var i = 0; i < snake.length; i++) if (snake[i].x === x && snake[i].y === y) return true;
+          if (food && food.x === x && food.y === y) return true;
+          if (golden && golden.x === x && golden.y === y) return true;
+          return false;
+        }
+        function randomFree() {
+          for (var tries = 0; tries < 400; tries++) {
+            var x = Math.floor(Math.random() * COLS);
+            var y = Math.floor(Math.random() * ROWS);
+            if (!occupied(x, y)) return { x: x, y: y };
+          }
+          for (var yy = 0; yy < ROWS; yy++)
+            for (var xx = 0; xx < COLS; xx++)
+              if (!occupied(xx, yy)) return { x: xx, y: yy };
+          return null;
+        }
+        function placeFood() { food = randomFree(); }
+
+        function updateHud(popScore) {
+          els.score.textContent = score;
+          els.best.textContent = Math.max(best, score);
+          els.length.textContent = snake ? snake.length : 3;
+          els.level.textContent = level();
+          var inLevel = foodsEaten % 5;
+          els.levelFill.style.width = (inLevel / 5 * 100) + "%";
+          els.levelNext.textContent = "사과 " + (5 - inLevel) + "개";
+          if (popScore) {
+            els.score.classList.remove("pop");
+            void els.score.offsetWidth;
+            els.score.classList.add("pop");
+          }
+        }
+
+        function toast(msg) {
+          els.toast.textContent = msg;
+          els.toast.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { els.toast.classList.remove("show"); }, 1600);
+        }
+
+        /* ---------- flow ---------- */
+        function start() {
+          reset();
+          state = "playing";
+          els.startOverlay.classList.add("hidden");
+          els.overOverlay.classList.add("hidden");
+          els.pauseOverlay.classList.add("hidden");
+          lastTick = performance.now();
+          beep(520, 0.09, "sine", 0.08, 780);
+        }
+        function pause() {
+          if (state !== "playing") return;
+          state = "paused";
+          els.pauseOverlay.classList.remove("hidden");
+        }
+        function resume() {
+          if (state !== "paused") return;
+          state = "playing";
+          els.pauseOverlay.classList.add("hidden");
+          lastTick = performance.now();
+        }
+        function gameOver(won) {
+          state = "over";
+          var isBest = score > best;
+          if (isBest) best = score;
+          updateHud(false);
+          els.overTitle.textContent = won ? "보드를 다 채웠어요!" : "게임 오버";
+          els.finalScore.textContent = score + "점";
+          els.newBest.hidden = !isBest || score === 0;
+          els.finalSub.textContent =
+            "길이 " + snake.length + " · 레벨 " + level() + " · 사과 " + foodsEaten + "개" +
+            (isBest ? "" : " · 최고 " + best + "점");
+          els.overOverlay.classList.remove("hidden");
+          beep(320, 0.35, "triangle", 0.14, 90);
+          buzz([60, 40, 120]);
+          burst(snake[0], "#f87171", 26);
+        }
+
+        /* ---------- step ---------- */
+        function queueDir(name) {
+          var d = DIRS[name];
+          if (!d) return;
+          if (state === "ready" || state === "over") return;
+          if (state === "paused") resume();
+          var last = dirQueue.length ? dirQueue[dirQueue.length - 1] : dir;
+          if (d.x === -last.x && d.y === -last.y) return; // 반대 방향 금지
+          if (d.x === last.x && d.y === last.y) return;
+          if (dirQueue.length < 3) dirQueue.push(d);
+        }
+
+        function step(now) {
+          if (dirQueue.length) dir = dirQueue.shift();
+          prevSnake = snake.map(function (s) { return { x: s.x, y: s.y }; });
+          var head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+
+          if (wrapWalls) {
+            head.x = (head.x + COLS) % COLS;
+            head.y = (head.y + ROWS) % ROWS;
+          } else if (head.x < 0 || head.y < 0 || head.x >= COLS || head.y >= ROWS) {
+            gameOver(false);
+            return;
+          }
+
+          var eatsFood = food && head.x === food.x && head.y === food.y;
+          var eatsGolden = golden && head.x === golden.x && head.y === golden.y;
+          var bodyToCheck = (eatsFood || eatsGolden) ? snake : snake.slice(0, -1);
+          for (var i = 0; i < bodyToCheck.length; i++) {
+            if (bodyToCheck[i].x === head.x && bodyToCheck[i].y === head.y) {
+              gameOver(false);
+              return;
+            }
+          }
+
+          snake.unshift(head);
+          if (eatsFood || eatsGolden) {
+            var prevLevel = level();
+            foodsEaten++;
+            if (eatsGolden) {
+              score += 50;
+              golden = null;
+              floaters.push({ x: head.x, y: head.y, text: "+50", color: "#fcd34d", born: now });
+              burst(head, "#fbbf24", 22);
+              beep(880, 0.16, "sine", 0.13, 1560);
+              buzz(35);
+              toast("황금 사과! +50점");
+            } else {
+              score += 10;
+              floaters.push({ x: head.x, y: head.y, text: "+10", color: "#d9f99d", born: now });
+              burst(head, "#f87171", 12);
+              beep(660, 0.08, "sine", 0.1, 990);
+              buzz(12);
+              placeFood();
+              if (!food) { gameOver(true); return; }
+              // 사과 5개마다 황금 사과 등장
+              if (foodsEaten % 5 === 0 && !golden) {
+                golden = randomFree();
+                goldenUntil = now + 6000;
+                if (golden) toast("황금 사과가 나타났어요!");
+              }
+            }
+            if (level() > prevLevel) {
+              computeTick();
+              toast("레벨 " + level() + "! 조금 빨라져요");
+              beep(523, 0.12, "triangle", 0.11);
+              setTimeout(function () { beep(784, 0.14, "triangle", 0.11); }, 110);
+            }
+            updateHud(true);
+          } else {
+            snake.pop();
+          }
+
+          if (golden && now > goldenUntil) golden = null;
+        }
+
+        /* ---------- effects ---------- */
+        function burst(pos, color, n) {
+          for (var i = 0; i < n; i++) {
+            var a = Math.random() * Math.PI * 2;
+            var sp = 0.6 + Math.random() * 2.4;
+            particles.push({
+              x: (pos.x + 0.5) * cell, y: (pos.y + 0.5) * cell,
+              vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.6,
+              r: 2 + Math.random() * 3.2, color: color,
+              born: performance.now(), life: 420 + Math.random() * 320
+            });
+          }
+        }
+
+        /* ---------- drawing ---------- */
+        function drawApple(pos, now, isGolden) {
+          var cx = (pos.x + 0.5) * cell, cy = (pos.y + 0.5) * cell;
+          var pulse = 1 + Math.sin(now / 220) * 0.07;
+          var r = cell * 0.36 * pulse;
+          ctx.save();
+          ctx.translate(cx, cy);
+          // 그림자
+          ctx.fillStyle = "rgba(0,0,0,.28)";
+          ctx.beginPath(); ctx.ellipse(0, r * 0.95, r * 0.8, r * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+          // 몸통
+          var grad = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.15, 0, 0, r * 1.25);
+          if (isGolden) { grad.addColorStop(0, "#fde68a"); grad.addColorStop(0.55, "#f59e0b"); grad.addColorStop(1, "#b45309"); }
+          else { grad.addColorStop(0, "#fca5a5"); grad.addColorStop(0.5, "#ef4444"); grad.addColorStop(1, "#b91c1c"); }
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.55);
+          ctx.bezierCurveTo(r * 0.9, -r * 1.05, r * 1.15, r * 0.25, r * 0.62, r * 0.82);
+          ctx.bezierCurveTo(r * 0.3, r * 1.12, -r * 0.3, r * 1.12, -r * 0.62, r * 0.82);
+          ctx.bezierCurveTo(-r * 1.15, r * 0.25, -r * 0.9, -r * 1.05, 0, -r * 0.55);
+          ctx.fill();
+          // 꼭지
+          ctx.strokeStyle = "#7c4a1e"; ctx.lineWidth = Math.max(2, cell * 0.07); ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.6); ctx.quadraticCurveTo(r * 0.08, -r * 0.95, r * 0.28, -r * 1.08); ctx.stroke();
+          // 잎
+          ctx.fillStyle = isGolden ? "#a3e635" : "#65a30d";
+          ctx.beginPath();
+          ctx.ellipse(r * 0.48, -r * 0.92, r * 0.42, r * 0.2, -0.5, 0, Math.PI * 2);
+          ctx.fill();
+          // 하이라이트
+          ctx.fillStyle = "rgba(255,255,255,.55)";
+          ctx.beginPath(); ctx.ellipse(-r * 0.38, -r * 0.28, r * 0.2, r * 0.32, 0.4, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          if (isGolden) {
+            var remain = Math.max(0, goldenUntil - now) / 6000;
+            ctx.strokeStyle = "rgba(252,211,77,.9)";
+            ctx.lineWidth = 3; ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.arc(cx, cy, cell * 0.47, -Math.PI / 2, -Math.PI / 2 + remain * Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        function lerpPos(a, b, t) {
+          // 벽 통과로 반대편에 나타난 경우 순간이동
+          if (Math.abs(a.x - b.x) > 1.5 || Math.abs(a.y - b.y) > 1.5) return { x: b.x, y: b.y };
+          return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+        }
+
+        function drawSnake(now, alpha) {
+          if (!snake) return;
+          var pts = [];
+          for (var i = 0; i < snake.length; i++) {
+            var prev = prevSnake[Math.min(i, prevSnake.length - 1)] || snake[i];
+            // 길어진 직후 꼬리는 제자리에서 자라나도록
+            if (i >= prevSnake.length) prev = prevSnake[prevSnake.length - 1];
+            var p = state === "playing" ? lerpPos(prev, snake[i], alpha) : snake[i];
+            pts.push({ x: (p.x + 0.5) * cell, y: (p.y + 0.5) * cell });
+          }
+          // 몸통: 꼬리부터 굵은 선으로
+          ctx.lineCap = "round"; ctx.lineJoin = "round";
+          for (var j = pts.length - 1; j >= 1; j--) {
+            var a = pts[j], b = pts[j - 1];
+            if (Math.hypot(a.x - b.x, a.y - b.y) > cell * 1.6) continue; // 벽 통과 구간
+            var t = j / Math.max(1, pts.length - 1);
+            var w = cell * (0.78 - t * 0.34);
+            var hue = 96 - t * 26;
+            var light = 46 - t * 10;
+            ctx.strokeStyle = "hsl(" + hue + ", 72%, " + light + "%)";
+            ctx.lineWidth = w;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+          // 등 무늬 점
+          ctx.fillStyle = "rgba(220,252,190,.35)";
+          for (var k = 2; k < pts.length; k += 2) {
+            ctx.beginPath();
+            ctx.arc(pts[k].x, pts[k].y, cell * 0.09, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // 머리
+          var head = pts[0];
+          var hr = cell * 0.46;
+          var hg = ctx.createRadialGradient(head.x - hr * 0.3, head.y - hr * 0.35, hr * 0.2, head.x, head.y, hr * 1.3);
+          hg.addColorStop(0, "#bef264"); hg.addColorStop(0.6, "#84cc16"); hg.addColorStop(1, "#4d7c0f");
+          ctx.fillStyle = hg;
+          ctx.beginPath(); ctx.arc(head.x, head.y, hr, 0, Math.PI * 2); ctx.fill();
+
+          // 눈 (진행 방향 기준)
+          var d = dir;
+          var px = -d.y, py = d.x; // 수직 벡터
+          var dead = state === "over";
+          for (var s = -1; s <= 1; s += 2) {
+            var ex = head.x + d.x * hr * 0.34 + px * s * hr * 0.42;
+            var ey = head.y + d.y * hr * 0.34 + py * s * hr * 0.42;
+            if (dead) {
+              ctx.strokeStyle = "#1a2e10"; ctx.lineWidth = Math.max(2, cell * 0.07); ctx.lineCap = "round";
+              var r2 = hr * 0.2;
+              ctx.beginPath();
+              ctx.moveTo(ex - r2, ey - r2); ctx.lineTo(ex + r2, ey + r2);
+              ctx.moveTo(ex + r2, ey - r2); ctx.lineTo(ex - r2, ey + r2);
+              ctx.stroke();
+            } else {
+              ctx.fillStyle = "#ffffff";
+              ctx.beginPath(); ctx.arc(ex, ey, hr * 0.3, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = "#1a2e10";
+              ctx.beginPath();
+              ctx.arc(ex + d.x * hr * 0.12, ey + d.y * hr * 0.12, hr * 0.16, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          // 혀 (가끔 낼름)
+          if (state === "playing" && Math.sin(now / 420) > 0.82) {
+            ctx.strokeStyle = "#f472b6"; ctx.lineWidth = Math.max(2, cell * 0.08); ctx.lineCap = "round";
+            var tx = head.x + d.x * hr, ty = head.y + d.y * hr;
+            var tx2 = tx + d.x * hr * 0.55, ty2 = ty + d.y * hr * 0.55;
+            ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx2, ty2);
+            ctx.moveTo(tx2, ty2); ctx.lineTo(tx2 + (d.x + px * 0.5) * hr * 0.3, ty2 + (d.y + py * 0.5) * hr * 0.3);
+            ctx.moveTo(tx2, ty2); ctx.lineTo(tx2 + (d.x - px * 0.5) * hr * 0.3, ty2 + (d.y - py * 0.5) * hr * 0.3);
+            ctx.stroke();
+          }
+        }
+
+        function draw(now) {
+          // 잔디 체커보드
+          for (var y = 0; y < ROWS; y++) {
+            for (var x = 0; x < COLS; x++) {
+              ctx.fillStyle = (x + y) % 2 === 0 ? "#223d1e" : "#1d351a";
+              ctx.fillRect(x * cell, y * cell, cell + 0.5, cell + 0.5);
+            }
+          }
+          // 가장자리 비네트
+          var vg = ctx.createRadialGradient(boardPx / 2, boardPx / 2, boardPx * 0.42, boardPx / 2, boardPx / 2, boardPx * 0.78);
+          vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.26)");
+          ctx.fillStyle = vg; ctx.fillRect(0, 0, boardPx, boardPx);
+
+          if (food) drawApple(food, now, false);
+          if (golden) drawApple(golden, now, true);
+
+          var alpha = 1;
+          if (state === "playing") alpha = Math.min(1, (now - lastTick) / tickMs);
+          drawSnake(now, alpha);
+
+          // 파티클
+          particles = particles.filter(function (p) { return now - p.born < p.life; });
+          particles.forEach(function (p) {
+            var t = (now - p.born) / p.life;
+            ctx.globalAlpha = 1 - t;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x + p.vx * t * 46, p.y + p.vy * t * 46 + t * t * 26, p.r * (1 - t * 0.5), 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+
+          // 점수 팝업
+          floaters = floaters.filter(function (f) { return now - f.born < 750; });
+          floaters.forEach(function (f) {
+            var t = (now - f.born) / 750;
+            ctx.globalAlpha = 1 - t;
+            ctx.fillStyle = f.color;
+            ctx.font = "900 " + Math.round(cell * 0.72) + "px Pretendard, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(f.text, (f.x + 0.5) * cell, (f.y + 0.2) * cell - t * cell * 1.1);
+          });
+          ctx.globalAlpha = 1;
+        }
+
+        /* ---------- main loop ---------- */
+        function loop(now) {
+          rafId = requestAnimationFrame(loop);
+          if (state === "playing") {
+            var guard = 0;
+            while (now - lastTick >= tickMs && state === "playing" && guard++ < 5) {
+              lastTick += tickMs;
+              step(now);
+            }
+            if (now - lastTick >= tickMs) lastTick = now; // 탭 전환 후 폭주 방지
+          }
+          draw(now);
+        }
+
+        /* ---------- input ---------- */
+        var KEYMAP = {
+          ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right",
+          w: "up", s: "down", a: "left", d: "right",
+          W: "up", S: "down", A: "left", D: "right"
+        };
+        document.addEventListener("keydown", function (e) {
+          if (e.key === " " || e.key === "Spacebar") {
+            e.preventDefault();
+            if (state === "playing") pause();
+            else if (state === "paused") resume();
+            else start();
+            return;
+          }
+          if (e.key === "Enter" && (state === "ready" || state === "over")) { start(); return; }
+          var name = KEYMAP[e.key];
+          if (!name) return;
+          e.preventDefault();
+          if (state === "ready" || state === "over") start();
+          queueDir(name);
+        });
+
+        document.querySelectorAll(".dpad button[data-dir]").forEach(function (btn) {
+          btn.addEventListener("pointerdown", function (e) {
+            e.preventDefault();
+            if (state === "ready" || state === "over") start();
+            queueDir(btn.getAttribute("data-dir"));
+          });
+        });
+
+        // 스와이프
+        var touchStart = null;
+        wrap.addEventListener("pointerdown", function (e) {
+          touchStart = { x: e.clientX, y: e.clientY };
+        });
+        wrap.addEventListener("pointermove", function (e) {
+          if (!touchStart) return;
+          var dx = e.clientX - touchStart.x, dy = e.clientY - touchStart.y;
+          if (Math.hypot(dx, dy) < 24) return;
+          if (state === "ready" || state === "over") return;
+          queueDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
+          touchStart = { x: e.clientX, y: e.clientY }; // 연속 스와이프 허용
+        });
+        ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+          wrap.addEventListener(ev, function () { touchStart = null; });
+        });
+
+        document.getElementById("startBtn").addEventListener("click", start);
+        document.getElementById("retryBtn").addEventListener("click", start);
+        document.getElementById("resumeBtn").addEventListener("click", resume);
+        document.getElementById("pauseBtn").addEventListener("click", function () {
+          if (state === "playing") pause();
+          else if (state === "paused") resume();
+        });
+
+        document.querySelectorAll(".seg button[data-speed]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            speedKey = btn.getAttribute("data-speed");
+            document.querySelectorAll(".seg button[data-speed]").forEach(function (b) {
+              b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+            });
+            computeTick();
+          });
+        });
+
+        var wallBtn = document.getElementById("wallBtn");
+        wallBtn.addEventListener("click", function () {
+          wrapWalls = !wrapWalls;
+          wallBtn.setAttribute("aria-pressed", wrapWalls ? "true" : "false");
+          document.getElementById("wallLabel").textContent = wrapWalls ? "벽 통과 켬" : "벽 통과 끔";
+          toast(wrapWalls ? "벽을 통과할 수 있어요" : "벽에 부딪히면 게임 오버");
+        });
+
+        var soundBtn = document.getElementById("soundBtn");
+        soundBtn.addEventListener("click", function () {
+          soundOn = !soundOn;
+          soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+          document.getElementById("soundLabel").textContent = soundOn ? "소리 켬" : "소리 끔";
+          document.getElementById("soundWaves").style.opacity = soundOn ? "1" : "0.25";
+          if (soundOn) beep(660, 0.08, "sine", 0.1, 990);
+        });
+
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden && state === "playing") pause();
+        });
+
+        /* ---------- init ---------- */
+        reset();
+        resize();
+        rafId = requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>

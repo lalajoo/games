@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>농장 경영 게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#dff3d8; --bg2:#bfe8c0; --card:#fffdf4; --card2:#f4f9e8; --ink:#2c3a22; --muted:#6b7a5e;
+  --line:#d8e6c4; --green:#58a83c; --green-d:#3d7d29; --gold:#f5b921; --gold-d:#c98a0a;
+  --soil:#8a5a33; --soil-d:#6f4525; --red:#e05252; --blue:#3d9bd6; --purple:#8b5cc7;
+  --shadow:0 4px 14px rgba(60,90,40,.16); --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#16241a; --bg2:#1d3323; --card:#22331f; --card2:#2a3f26; --ink:#eef5e2; --muted:#a9bda0;
+    --line:#3a5233; --green:#6fbf4e; --green-d:#4c8a34; --shadow:0 4px 14px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0; font-family:"Noto Sans KR",system-ui,sans-serif; color:var(--ink);
+  background:linear-gradient(180deg,var(--bg),var(--bg2)); min-height:100vh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font-family:inherit; cursor:pointer; min-height:40px; border:none; border-radius:12px;
+  background:var(--card2); color:var(--ink); font-weight:700; padding:8px 14px; font-size:14px;
+  transition:transform .08s, filter .15s;}
+button:hover{filter:brightness(1.05)} button:active{transform:scale(.96)}
+button:disabled{opacity:.45; cursor:not-allowed; transform:none}
+button:focus-visible{outline:3px solid var(--blue); outline-offset:2px}
+.btn-green{background:linear-gradient(180deg,#6fbf4e,#4c9433); color:#fff; box-shadow:0 3px 0 #386e24}
+.btn-gold{background:linear-gradient(180deg,#ffc93c,#f0a51a); color:#5a3d00; box-shadow:0 3px 0 #c98a0a}
+.btn-red{background:linear-gradient(180deg,#f07070,#d94a4a); color:#fff; box-shadow:0 3px 0 #a83232}
+.wrap{max-width:1180px; margin:0 auto; padding:10px 12px 40px}
+
+/* ===== HUD ===== */
+.hud{position:sticky; top:0; z-index:40; display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+  padding:10px 4px; background:linear-gradient(180deg,var(--bg) 82%,transparent);}
+.pill{display:flex; align-items:center; gap:6px; background:var(--card); border:2px solid var(--line);
+  border-radius:999px; padding:5px 14px 5px 8px; font-weight:900; font-size:16px; box-shadow:var(--shadow); min-height:40px}
+.pill .ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:16px}
+.ic-coin{background:radial-gradient(circle at 35% 30%,#ffe98a,#f5b921); color:#8a5d00}
+.ic-gem{background:radial-gradient(circle at 35% 30%,#bdeaff,#3d9bd6)}
+.pill.pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.14)}}
+.levelpill{flex:1 1 170px; max-width:300px; padding-right:14px}
+.levelpill .lv{font-family:Jua,sans-serif; font-size:17px; white-space:nowrap}
+.xpbar{flex:1; height:12px; background:var(--line); border-radius:99px; overflow:hidden; min-width:60px}
+.xpfill{height:100%; background:linear-gradient(90deg,#8ee06a,#58a83c); border-radius:99px; transition:width .4s}
+.hud .spacer{flex:1}
+.iconbtn{width:44px; height:44px; padding:0; border-radius:50%; background:var(--card); border:2px solid var(--line);
+  font-size:18px; box-shadow:var(--shadow); display:grid; place-items:center; font-weight:900}
+.combo{display:none; background:linear-gradient(180deg,#ff9d3c,#f0701a); color:#fff; border-color:#d95f0e}
+.combo.on{display:flex}
+
+/* ===== Scene ===== */
+.scene{position:relative; border-radius:20px; overflow:hidden; box-shadow:var(--shadow);
+  border:3px solid rgba(255,255,255,.5); height:132px;
+  background:linear-gradient(180deg,#8fd8f7 0%,#c8f0fd 55%,#a8dd8e 56%,#7cc45e 100%);}
+.scene.rain{background:linear-gradient(180deg,#7d94a8 0%,#a9bfce 55%,#8fbf7d 56%,#6aa854 100%)}
+.scene.winter{background:linear-gradient(180deg,#b8dcf5 0%,#e6f4fd 55%,#eef7ee 56%,#d9ecd9 100%)}
+.scene.autumn{background:linear-gradient(180deg,#a8dcf7 0%,#fdeec8 55%,#d9b96a 56%,#b8943e 100%)}
+@media (prefers-color-scheme:dark){ .scene{filter:brightness(.82)} }
+.sun{position:absolute; top:10px; right:26px; width:46px; height:46px; border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#fff3b0,#ffd93c); box-shadow:0 0 34px 12px rgba(255,217,60,.55);
+  animation:sunpulse 3s ease-in-out infinite}
+@keyframes sunpulse{50%{transform:scale(1.08)}}
+.cloud{position:absolute; font-size:34px; opacity:.92; animation:drift linear infinite; pointer-events:none}
+@keyframes drift{from{transform:translateX(-70px)}to{transform:translateX(1150px)}}
+.hill{position:absolute; bottom:-46px; border-radius:50%; pointer-events:none}
+.barn{position:absolute; left:16px; bottom:8px; font-size:58px; line-height:1; filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}
+.scene-tree{position:absolute; bottom:10px; font-size:40px; line-height:1}
+.scene-info{position:absolute; z-index:2; left:12px; top:10px; background:rgba(255,253,244,.92); color:#2c3a22;
+  border-radius:14px; padding:7px 12px; box-shadow:var(--shadow); max-width:72%}
+.scene-info .farm-name{font-family:Jua,sans-serif; font-size:19px; line-height:1.15}
+.scene-info .sub{font-size:12.5px; font-weight:700; color:#5c6e4e}
+.daybar{height:7px; background:rgba(0,0,0,.14); border-radius:99px; margin-top:5px; overflow:hidden; width:170px; max-width:52vw}
+.dayfill{height:100%; background:linear-gradient(90deg,#ffd93c,#f58a1a); width:0%}
+.daily-btn{position:absolute; right:12px; bottom:10px; animation:bob 1.2s ease-in-out infinite; z-index:3}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.rain-drop{position:absolute; top:-14px; width:2px; height:13px; background:rgba(200,230,255,.85);
+  border-radius:2px; animation:fall .65s linear infinite; pointer-events:none}
+@keyframes fall{to{transform:translateY(160px)}}
+.petal{position:absolute; top:-12px; font-size:14px; animation:fall2 4.5s linear infinite; pointer-events:none}
+@keyframes fall2{to{transform:translateY(155px) rotate(300deg)}}
+
+/* ===== Tabs ===== */
+.tabs{display:flex; gap:8px; margin:14px 0 12px; flex-wrap:wrap}
+.tab{flex:1 1 0; min-width:70px; font-family:Jua,sans-serif; font-size:17px; padding:11px 6px;
+  background:var(--card); border:2px solid var(--line); border-radius:16px; position:relative}
+.tab.active{background:linear-gradient(180deg,#6fbf4e,#4c9433); color:#fff; border-color:#386e24;
+  box-shadow:0 4px 0 #386e24}
+.badge{position:absolute; top:-7px; right:-4px; background:var(--red); color:#fff; font-size:12px;
+  font-weight:900; min-width:23px; height:23px; border-radius:99px; display:grid; place-items:center;
+  padding:0 6px; border:2px solid #fff; font-family:"Noto Sans KR",sans-serif}
+
+/* ===== Layout ===== */
+.layout{display:grid; grid-template-columns:minmax(0,1fr) 348px; gap:16px; align-items:start}
+@media (max-width:900px){ .layout{grid-template-columns:minmax(0,1fr)} }
+aside{display:flex; flex-direction:column; gap:14px}
+@media (min-width:901px){ aside{position:sticky; top:74px} }
+.panel{display:none} .panel.active{display:block; animation:fadein .25s}
+@keyframes fadein{from{opacity:0; transform:translateY(6px)}}
+.card{background:var(--card); border:2px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:14px}
+.card h2{margin:0 0 10px; font-family:Jua,sans-serif; font-size:20px; font-weight:400;
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.card h2 .right{margin-left:auto; font-family:"Noto Sans KR",sans-serif; font-size:12.5px; color:var(--muted); font-weight:700}
+.hint{background:linear-gradient(90deg,#fff3c4,#ffe9a8); color:#6b4e00; border:2px dashed #e8c34a;
+  border-radius:14px; padding:10px 14px; font-weight:700; font-size:14.5px; margin-bottom:12px}
+@media (prefers-color-scheme:dark){ .hint{background:#3d3418; color:#ffe9a8; border-color:#8a7326} }
+
+/* ===== Seeds & plots ===== */
+.seedbar{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-bottom:12px}
+@media (min-width:640px){ .seedbar{grid-template-columns:repeat(8,minmax(0,1fr))} }
+.seed{background:var(--card); border:3px solid var(--line); border-radius:14px; padding:7px 2px 6px;
+  text-align:center; position:relative; min-height:74px}
+.seed .emo{font-size:27px; line-height:1.15; display:block}
+.seed .nm{font-size:12.5px; font-weight:900; display:block}
+.seed .cost{font-size:11.5px; font-weight:700; color:var(--gold-d); display:block}
+.seed.selected{border-color:var(--green); background:var(--card2); box-shadow:0 0 0 3px rgba(88,168,60,.3)}
+.seed.locked{opacity:.55} .seed.cant .cost{color:var(--red)}
+.seed .hot{position:absolute; top:-8px; right:-4px; font-size:15px}
+.farm-actions{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px}
+.farm-actions button{flex:1 1 auto}
+.plots{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px}
+.plot{position:relative; aspect-ratio:1/1.04; border-radius:16px; border:none; padding:0; overflow:hidden;
+  background:
+    repeating-linear-gradient(180deg,transparent 0 15px,rgba(0,0,0,.13) 15px 19px),
+    linear-gradient(180deg,#9c683c,#7c4f27);
+  box-shadow:inset 0 0 0 3px rgba(0,0,0,.14), var(--shadow); color:#fff}
+.plot .crop-emo{position:absolute; inset:0; display:grid; place-items:center; font-size:clamp(34px,8vw,54px);
+  line-height:1; filter:drop-shadow(0 4px 3px rgba(0,0,0,.3)); transition:transform .3s}
+.plot.ready{animation:readyglow 1s ease-in-out infinite}
+@keyframes readyglow{50%{box-shadow:inset 0 0 0 3px #ffd93c,0 0 20px 4px rgba(255,217,60,.75)}}
+.plot.ready .crop-emo{animation:wiggle .7s ease-in-out infinite}
+@keyframes wiggle{25%{transform:rotate(-6deg) scale(1.07)}75%{transform:rotate(6deg) scale(1.07)}}
+.plot .ready-tag{position:absolute; top:6px; left:50%; transform:translateX(-50%); background:#ffd93c;
+  color:#6b4e00; font-weight:900; font-size:12px; padding:2px 10px; border-radius:99px; white-space:nowrap; z-index:2}
+.plot .gold-tag{position:absolute; top:6px; right:6px; font-size:18px; z-index:2; animation:bob 1s infinite}
+.plot .pbar{position:absolute; left:8px; right:8px; bottom:8px; height:11px; background:rgba(0,0,0,.4);
+  border-radius:99px; overflow:hidden; z-index:2}
+.plot .pfill{height:100%; background:linear-gradient(90deg,#8ee06a,#4c9433); border-radius:99px}
+.plot .ptime{position:absolute; left:0; right:0; bottom:21px; text-align:center; font-size:12px;
+  font-weight:900; text-shadow:0 1px 3px rgba(0,0,0,.7); z-index:2}
+.plot .water-tag{position:absolute; top:6px; left:6px; font-size:16px; z-index:2}
+.plot.empty-plot{background:
+    repeating-linear-gradient(180deg,transparent 0 15px,rgba(0,0,0,.13) 15px 19px),
+    linear-gradient(180deg,#a87444,#86592e)}
+.plot .plus{position:absolute; inset:0; display:grid; place-items:center; font-size:30px; opacity:.5; font-weight:900}
+.plot.locked-plot{background:linear-gradient(180deg,#9db98a,#7ba367); color:#fff}
+.plot .lockinfo{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:2px; font-weight:900; font-size:14px; text-shadow:0 1px 3px rgba(0,0,0,.4); padding:4px}
+.plot .lockinfo .big{font-size:30px}
+.plot.planting .crop-emo{animation:plantpop .35s}
+@keyframes plantpop{40%{transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){ *{animation-duration:.01s !important; animation-iteration-count:1 !important} }
+
+/* ===== Inventory / orders / goal ===== */
+.inv-row{display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px dashed var(--line)}
+.inv-row:last-child{border-bottom:none}
+.inv-row .emo{font-size:26px; width:36px; text-align:center}
+.inv-row .info{flex:1; min-width:0}
+.inv-row .nm{font-weight:900; font-size:14.5px}
+.inv-row .pr{font-size:12px; color:var(--muted); font-weight:700}
+.inv-row .cnt{font-weight:900; font-size:16px; background:var(--card2); border-radius:99px; padding:2px 11px}
+.inv-row button{padding:6px 10px; font-size:12.5px; min-height:36px}
+.empty-note{color:var(--muted); font-weight:700; font-size:14px; text-align:center; padding:12px 4px}
+.capbar{height:10px; background:var(--line); border-radius:99px; overflow:hidden; margin-top:6px}
+.capfill{height:100%; background:linear-gradient(90deg,#f5b921,#f58a1a); transition:width .3s}
+.order{border:2px solid var(--line); border-radius:14px; padding:11px 12px; margin-bottom:10px; background:var(--card2)}
+.order:last-child{margin-bottom:0}
+.order.can{border-color:var(--green); box-shadow:0 0 0 3px rgba(88,168,60,.22)}
+.order-head{display:flex; align-items:center; gap:9px; margin-bottom:8px}
+.order-head .face{font-size:32px; line-height:1}
+.order-head .who{flex:1; min-width:0}
+.order-head .who b{font-size:15px; display:block}
+.order-head .who span{font-size:12px; color:var(--muted); font-weight:700}
+.order .timer{font-weight:900; font-size:13px; color:var(--muted); white-space:nowrap}
+.order .timer.urgent{color:var(--red)}
+.need-chips{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:9px}
+.need{background:var(--card); border:2px solid var(--line); border-radius:99px; padding:3px 11px;
+  font-weight:800; font-size:13px}
+.need.ok{border-color:var(--green); color:var(--green-d)}
+@media (prefers-color-scheme:dark){ .need.ok{color:#8ee06a} }
+.order-foot{display:flex; align-items:center; gap:8px}
+.order-foot .reward{flex:1; font-weight:900; font-size:14.5px}
+.order-foot button{padding:8px 12px; font-size:13.5px}
+.goal-prog{display:flex; align-items:center; gap:10px}
+.goal-prog .bar{flex:1; height:14px; background:var(--line); border-radius:99px; overflow:hidden}
+.goal-prog .fill{height:100%; background:linear-gradient(90deg,#ffc93c,#f58a1a); transition:width .4s}
+.goal-txt{font-weight:800; font-size:15px; margin-bottom:8px}
+.claim-btn{width:100%; margin-top:10px; font-family:Jua,sans-serif; font-size:17px; animation:bob 1s infinite}
+
+/* ===== Animals / recipes / shop ===== */
+.grid2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+@media (max-width:560px){ .grid2{grid-template-columns:minmax(0,1fr)} }
+.animal,.recipe,.upgrade{background:var(--card); border:2px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:14px; position:relative}
+.animal .emo,.recipe .emo{font-size:52px; line-height:1.1; display:inline-block}
+.animal .emo.bounce{animation:abounce 1.6s ease-in-out infinite}
+@keyframes abounce{50%{transform:translateY(-6px) rotate(-3deg)}}
+.animal h3,.recipe h3,.upgrade h3{margin:4px 0 2px; font-family:Jua,sans-serif; font-weight:400; font-size:20px}
+.desc{color:var(--muted); font-size:13px; font-weight:700; margin:0 0 10px}
+.count-tag{position:absolute; top:12px; right:12px; background:var(--green); color:#fff; font-weight:900;
+  border-radius:99px; padding:3px 12px; font-size:14px}
+.prodbar{height:13px; background:var(--line); border-radius:99px; overflow:hidden; margin:8px 0 4px}
+.prodfill{height:100%; background:linear-gradient(90deg,#6ec6f5,#3d9bd6); transition:width .2s linear}
+.prod-label{font-size:12.5px; font-weight:800; color:var(--muted); margin-bottom:10px}
+.btnrow{display:flex; gap:8px; flex-wrap:wrap}
+.btnrow button{flex:1 1 auto; font-size:13.5px; padding:9px 8px}
+.locked-card{opacity:.75}
+.lock-note{font-weight:900; color:var(--muted); font-size:14px}
+.recipe .ing{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; align-items:center; font-weight:800; font-size:13.5px}
+.slots{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px}
+.slot{flex:1 1 150px; background:var(--card); border:2px dashed var(--line); border-radius:14px;
+  padding:11px 13px; font-weight:800; font-size:14px; min-height:76px}
+.slot.busy{border-style:solid; border-color:var(--purple)}
+.slot.done{border-color:var(--gold); box-shadow:0 0 0 3px rgba(245,185,33,.3)}
+.slot .prodbar{margin-bottom:2px}
+.upgrade{display:flex; gap:12px; align-items:flex-start}
+.upgrade .uic{font-size:38px; line-height:1.1}
+.upgrade .uinfo{flex:1; min-width:0}
+.upgrade h3{margin-top:0}
+.pips{display:flex; gap:4px; margin:6px 0}
+.pip{width:20px; height:9px; border-radius:99px; background:var(--line)}
+.pip.on{background:var(--green)}
+.price-list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 16px; font-size:13.5px; font-weight:700}
+@media (max-width:560px){ .price-list{grid-template-columns:minmax(0,1fr)} }
+.price-list .row{display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-bottom:1px dashed var(--line)}
+.up{color:#3d9b2e} .down{color:var(--red)}
+.stats-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; text-align:center}
+.stats-grid .st{background:var(--card2); border-radius:12px; padding:10px 4px}
+.stats-grid .v{font-family:Jua,sans-serif; font-size:21px}
+.stats-grid .k{font-size:12px; color:var(--muted); font-weight:800}
+
+/* ===== FX / toast / modal ===== */
+#fx{position:fixed; inset:0; pointer-events:none; z-index:90; overflow:hidden}
+.float-txt{position:absolute; font-family:Jua,sans-serif; font-size:21px; color:#3d7d29;
+  text-shadow:0 2px 0 #fff,0 0 8px rgba(255,255,255,.8); animation:floatup 1.15s ease-out forwards; white-space:nowrap}
+.float-txt.gold{color:#c98a0a; font-size:24px}
+.float-txt.xp{color:#3d9bd6; font-size:17px}
+@keyframes floatup{to{transform:translateY(-64px); opacity:0}}
+.particle{position:absolute; font-size:19px; animation:burst 1s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(240deg); opacity:0}}
+#toast{position:fixed; left:50%; bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,90px); background:#2c3a22; color:#fff; font-weight:800; font-size:15px;
+  padding:13px 22px; border-radius:99px; z-index:95; transition:transform .35s; box-shadow:0 8px 24px rgba(0,0,0,.35);
+  max-width:92vw; text-align:center}
+#toast.show{transform:translate(-50%,0)}
+.modal-bg{position:fixed; inset:0; background:rgba(20,35,15,.55); z-index:100; display:none;
+  place-items:center; padding:16px}
+.modal-bg.open{display:grid}
+.modal{background:var(--card); border-radius:22px; padding:26px 24px; max-width:440px; width:100%;
+  text-align:center; box-shadow:0 18px 50px rgba(0,0,0,.4); animation:modalpop .3s; max-height:88vh; overflow-y:auto}
+@keyframes modalpop{from{transform:scale(.85); opacity:0}}
+.modal .big-emo{font-size:64px; line-height:1.15}
+.modal h2{font-family:Jua,sans-serif; font-weight:400; font-size:28px; margin:6px 0}
+.modal p{color:var(--muted); font-weight:700; line-height:1.6; margin:8px 0 16px; font-size:15px; text-align:left}
+.modal p.center{text-align:center}
+.modal .btnrow button{font-size:16px; padding:12px}
+.unlock-list{text-align:left; font-weight:800; line-height:1.9; margin:0 0 16px; padding-left:22px}
+footer{text-align:center; color:var(--muted); font-weight:700; font-size:13px; margin-top:26px}
+@media (max-width:600px){
+  .tab{min-width:0; font-size:15px; padding:11px 2px}
+  .pill{font-size:15px; padding:4px 11px 4px 6px}
+  .levelpill{flex-basis:128px}
+  .iconbtn{width:40px; height:40px}
+  .scene{height:118px}
+  .barn{font-size:46px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- HUD -->
+  <div class="hud">
+    <div class="pill" id="coinPill"><span class="ic ic-coin">🪙</span><span id="hudCoins">0</span></div>
+    <div class="pill" id="gemPill"><span class="ic ic-gem">💎</span><span id="hudGems">0</span></div>
+    <div class="pill levelpill"><span class="lv" id="hudLevel">Lv.1</span>
+      <div class="xpbar"><div class="xpfill" id="xpFill"></div></div><span id="hudXp" style="font-size:12px;color:var(--muted)"></span></div>
+    <div class="pill combo" id="comboPill">🔥 <span id="comboTxt">콤보 x2</span></div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="speedBtn" aria-label="게임 속도">▶</button>
+    <button class="iconbtn" id="soundBtn" aria-label="소리 켜기 끄기">🔊</button>
+    <button class="iconbtn" id="helpBtn" aria-label="도움말">?</button>
+  </div>
+
+  <!-- Scene -->
+  <div class="scene" id="scene">
+    <div class="sun"></div>
+    <span class="cloud" style="top:6px;animation-duration:55s">☁️</span>
+    <span class="cloud" style="top:30px;animation-duration:80s;animation-delay:-40s;font-size:24px">☁️</span>
+    <div class="hill" style="left:-60px;width:420px;height:150px;background:rgba(90,160,70,.55)"></div>
+    <div class="hill" style="right:-80px;width:460px;height:160px;background:rgba(70,145,55,.5)"></div>
+    <div class="barn">🏡</div>
+    <div class="scene-tree" id="sceneTree" style="right:96px">🌳</div>
+    <div class="scene-tree" style="right:34px;font-size:30px">🌻</div>
+    <div class="scene-info">
+      <div class="farm-name">🌞 햇살농장 <span id="rankTxt" style="font-size:14px;color:#7a8a68"></span></div>
+      <div class="sub" id="dayTxt">1일차 · 봄 · 맑음</div>
+      <div class="daybar"><div class="dayfill" id="dayFill"></div></div>
+    </div>
+    <button class="btn-gold daily-btn" id="dailyBtn" style="display:none">🎁 오늘의 보너스 받기</button>
+    <div id="weatherFx"></div>
+  </div>
+
+  <!-- Tabs -->
+  <nav class="tabs" aria-label="농장 메뉴">
+    <button class="tab active" data-tab="farm">🌱 밭</button>
+    <button class="tab" data-tab="animal">🐄 동물<span class="badge" id="animalBadge" style="display:none">!</span></button>
+    <button class="tab" data-tab="process">🏭 가공<span class="badge" id="processBadge" style="display:none">!</span></button>
+    <button class="tab" data-tab="shop">🛒 상점</button>
+    <button class="tab" id="orderJump">📋 주문<span class="badge" id="orderBadge" style="display:none">!</span></button>
+  </nav>
+
+  <div class="layout">
+    <main>
+      <!-- FARM -->
+      <section class="panel active" id="panel-farm">
+        <div class="hint" id="hintTxt">씨앗을 고르고 빈 밭을 눌러 심어보세요!</div>
+        <div class="seedbar" id="seedBar"></div>
+        <div class="farm-actions">
+          <button class="btn-green" id="harvestAllBtn">🧺 모두 수확</button>
+          <button id="waterAllBtn">💧 모두 물주기</button>
+          <button class="btn-gold" id="instantBtn">⚡ 즉시 성장 💎1</button>
+        </div>
+        <div class="plots" id="plots"></div>
+      </section>
+
+      <!-- ANIMALS -->
+      <section class="panel" id="panel-animal">
+        <div class="hint">동물을 사면 시간이 지나 생산물을 만들어요. 쌓이면 눌러서 거둬가세요. 먹이를 주면 생산이 빨라져요!</div>
+        <div class="grid2" id="animalGrid"></div>
+      </section>
+
+      <!-- PROCESS -->
+      <section class="panel" id="panel-process">
+        <div class="hint">재료를 가공하면 훨씬 비싸게 팔 수 있어요. 주문에 가공품이 나오면 보상도 커요!</div>
+        <div class="slots" id="slots"></div>
+        <div class="grid2" id="recipeGrid"></div>
+      </section>
+
+      <!-- SHOP -->
+      <section class="panel" id="panel-shop">
+        <div class="card" style="margin-bottom:14px">
+          <h2>⬆️ 농장 업그레이드</h2>
+          <div class="grid2" id="upgradeGrid" style="grid-template-columns:minmax(0,1fr)"></div>
+        </div>
+        <div class="card" style="margin-bottom:14px">
+          <h2>💱 보석 교환소</h2>
+          <div class="btnrow">
+            <button class="btn-gold" id="gemExchangeBtn">💎 5개 → 🪙 <span id="gemExchangeAmt">600</span></button>
+          </div>
+          <p class="desc" style="margin:10px 0 0">보석은 레벨업, 목표 달성, 황금 작물 수확으로 얻을 수 있어요.</p>
+        </div>
+        <div class="card" style="margin-bottom:14px">
+          <h2>📈 오늘의 시장 시세 <span class="right">매일 자정에 변동 · 🔥는 대박 상품</span></h2>
+          <div class="price-list" id="priceList"></div>
+        </div>
+        <div class="card">
+          <h2>🏆 내 농장 기록</h2>
+          <div class="stats-grid" id="statsGrid"></div>
+        </div>
+      </section>
+    </main>
+
+    <aside id="aside">
+      <div class="card" id="goalCard">
+        <h2>🎯 농장 목표</h2>
+        <div id="goalBody"></div>
+      </div>
+      <div class="card" id="orderCard">
+        <h2>📋 손님 주문 <span class="right"><button id="refreshOrdersBtn" style="min-height:36px;padding:5px 11px;font-size:12.5px">🔄 새로고침 💎1</button></span></h2>
+        <div id="orders"></div>
+      </div>
+      <div class="card">
+        <h2>🎒 창고 <span class="right" id="capTxt"></span></h2>
+        <div class="capbar"><div class="capfill" id="capFill"></div></div>
+        <div id="inventory" style="margin-top:8px"></div>
+      </div>
+    </aside>
+  </div>
+  <footer>작물을 심고, 동물을 키우고, 가공해서 팔아 최고의 농장을 만들어보세요 🌾</footer>
+</div>
+
+<div id="fx"></div>
+<div id="toast" role="status"></div>
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalBox"></div></div>
+<script>
+"use strict";
+/* ================= 데이터 ================= */
+var PRODUCTS = {
+  wheat:{name:"밀",emo:"🌾",price:12}, carrot:{name:"당근",emo:"🥕",price:26},
+  tomato:{name:"토마토",emo:"🍅",price:48}, corn:{name:"옥수수",emo:"🌽",price:82},
+  strawberry:{name:"딸기",emo:"🍓",price:140}, pumpkin:{name:"호박",emo:"🎃",price:235},
+  grape:{name:"포도",emo:"🍇",price:400}, watermelon:{name:"수박",emo:"🍉",price:650},
+  egg:{name:"계란",emo:"🥚",price:18}, wool:{name:"양털",emo:"🧶",price:55},
+  milk:{name:"우유",emo:"🥛",price:90}, honey:{name:"꿀",emo:"🍯",price:170},
+  truffle:{name:"송로버섯",emo:"🍄",price:320},
+  flour:{name:"밀가루",emo:"🍚",price:42}, carrotjuice:{name:"당근주스",emo:"🧃",price:78},
+  bread:{name:"빵",emo:"🍞",price:165}, jam:{name:"딸기잼",emo:"🫙",price:380},
+  cheese:{name:"치즈",emo:"🧀",price:290}, pumpkinpie:{name:"호박파이",emo:"🥧",price:580},
+  wine:{name:"포도주스",emo:"🍷",price:1080}, watermelonjuice:{name:"수박주스",emo:"🍹",price:980}
+};
+var CROPS = [
+  {id:"wheat",cost:5,grow:6,xp:2,lv:1},{id:"carrot",cost:10,grow:12,xp:3,lv:1},
+  {id:"tomato",cost:18,grow:20,xp:5,lv:2},{id:"corn",cost:30,grow:30,xp:8,lv:3},
+  {id:"strawberry",cost:50,grow:45,xp:12,lv:4},{id:"pumpkin",cost:80,grow:70,xp:18,lv:6},
+  {id:"grape",cost:130,grow:100,xp:26,lv:8},{id:"watermelon",cost:200,grow:140,xp:36,lv:10}
+];
+var ANIMALS = [
+  {id:"chicken",name:"닭",emo:"🐔",product:"egg",cost:60,cycle:15,xp:3,lv:1,desc:"계란을 낳아요"},
+  {id:"sheep",name:"양",emo:"🐑",product:"wool",cost:180,cycle:35,xp:6,lv:3,desc:"복슬복슬 양털을 줘요"},
+  {id:"cow",name:"소",emo:"🐄",product:"milk",cost:350,cycle:45,xp:9,lv:4,desc:"신선한 우유를 줘요"},
+  {id:"bee",name:"꿀벌",emo:"🐝",product:"honey",cost:600,cycle:60,xp:14,lv:6,desc:"달콤한 꿀을 모아줘요"},
+  {id:"pig",name:"돼지",emo:"🐷",product:"truffle",cost:1000,cycle:90,xp:20,lv:8,desc:"귀한 송로버섯을 찾아줘요"}
+];
+var RECIPES = [
+  {id:"flour",facility:"제분소",build:200,ing:{wheat:2},time:8,xp:6,lv:2},
+  {id:"carrotjuice",facility:"주스기",build:350,ing:{carrot:2},time:12,xp:9,lv:3},
+  {id:"bread",facility:"빵집",build:600,ing:{flour:1,egg:1},time:18,xp:14,lv:4},
+  {id:"cheese",facility:"치즈공장",build:900,ing:{milk:2},time:25,xp:18,lv:5},
+  {id:"jam",facility:"잼공장",build:1200,ing:{strawberry:2},time:20,xp:22,lv:5},
+  {id:"pumpkinpie",facility:"파이공방",build:2000,ing:{pumpkin:1,flour:1},time:30,xp:30,lv:7},
+  {id:"wine",facility:"양조장",build:3500,ing:{grape:2},time:40,xp:42,lv:9},
+  {id:"watermelonjuice",facility:"특급 주스바",build:5000,ing:{watermelon:1},time:25,xp:50,lv:11}
+];
+var UPGRADES = [
+  {id:"fertilizer",name:"좋은 비료",emo:"🧪",max:10,base:150,desc:"작물 성장 속도 +12%"},
+  {id:"sales",name:"판매왕의 비법",emo:"💰",max:10,base:200,desc:"모든 판매 가격 +10%"},
+  {id:"feed",name:"영양 사료",emo:"🌿",max:10,base:180,desc:"동물 생산 속도 +12%"},
+  {id:"storage",name:"창고 확장",emo:"🏠",max:10,base:250,desc:"창고 용량 +40"},
+  {id:"luck",name:"행운의 네잎클로버",emo:"🍀",max:5,base:400,desc:"황금 작물 확률 +3%"},
+  {id:"order",name:"단골 관리",emo:"🤝",max:5,base:350,desc:"주문 보상 +15%"},
+  {id:"slots",name:"가공 시설 확장",emo:"🏭",max:3,base:800,desc:"동시 가공 슬롯 +1"},
+  {id:"worker",name:"일꾼 고용",emo:"🧑‍🌾",max:1,base:2500,desc:"다 자란 작물을 자동으로 수확하고 다시 심어요"}
+];
+var CUSTOMERS = [
+  {name:"마을 이장님",face:"👴",line:"마을 잔치에 쓸 거예요"},
+  {name:"빵집 사장님",face:"👩‍🍳",line:"오늘 장사가 잘돼요!"},
+  {name:"꼬마 손님",face:"🧒",line:"엄마 심부름 왔어요"},
+  {name:"요리사 마르코",face:"👨‍🍳",line:"신선한 재료가 필요해요"},
+  {name:"학교 급식실",face:"🏫",line:"아이들 점심 재료예요"},
+  {name:"캠핑족 지수",face:"🏕️",line:"캠핑 바비큐 준비 중이에요"},
+  {name:"할머니 순자",face:"👵",line:"손주들 오면 먹일 거예요"},
+  {name:"카페 주인",face:"☕",line:"신메뉴 재료로 쓸 거예요"},
+  {name:"축제 위원회",face:"🎪",line:"축제 부스에서 팔 거예요"},
+  {name:"미식가 준호",face:"🤵",line:"최고의 재료만 찾습니다"}
+];
+var WEATHERS = [
+  {id:"sunny",name:"맑음",emo:"☀️",desc:"평온한 하루예요"},
+  {id:"rain",name:"비",emo:"🌧️",desc:"오늘 심는 작물이 30% 빨리 자라요"},
+  {id:"bright",name:"화창함",emo:"🌞",desc:"오늘 판매 가격 +15%"},
+  {id:"festival",name:"축제일",emo:"🎉",desc:"오늘 주문 보상 +50%"},
+  {id:"windy",name:"바람",emo:"💨",desc:"오늘 동물 생산이 25% 빨라요"}
+];
+var SEASONS = [{name:"봄",emo:"🌸",tree:"🌸",cls:""},{name:"여름",emo:"🌻",tree:"🌳",cls:""},
+  {name:"가을",emo:"🍂",tree:"🍁",cls:"autumn"},{name:"겨울",emo:"❄️",tree:"🌲",cls:"winter"}];
+var RANKS = [[1,"새싹 농부"],[3,"열심히 농부"],[5,"소문난 농장주"],[7,"마을 부자"],[9,"농장 경영인"],[12,"농업 재벌"],[15,"전설의 농장왕"]];
+var QUESTS = [
+  {txt:"작물 5개 수확하기",metric:"harvest",target:5,reward:60,gems:0},
+  {txt:"주문 1개 완료하기",metric:"orders",target:1,reward:80,gems:1},
+  {txt:"레벨 2 달성하기",metric:"level",target:2,reward:100,gems:1},
+  {txt:"동물 총 3마리 보유하기",metric:"animals",target:3,reward:150,gems:0},
+  {txt:"가공품 3개 만들기",metric:"process",target:3,reward:200,gems:1},
+  {txt:"밭 10칸 열기",metric:"plots",target:10,reward:250,gems:0},
+  {txt:"주문 10개 완료하기",metric:"orders",target:10,reward:400,gems:2},
+  {txt:"레벨 5 달성하기",metric:"level",target:5,reward:500,gems:2},
+  {txt:"작물 100개 수확하기",metric:"harvest",target:100,reward:700,gems:2},
+  {txt:"동물 총 10마리 보유하기",metric:"animals",target:10,reward:900,gems:3},
+  {txt:"가공품 25개 만들기",metric:"process",target:25,reward:1200,gems:3},
+  {txt:"레벨 8 달성하기",metric:"level",target:8,reward:1600,gems:4},
+  {txt:"밭 16칸 열기",metric:"plots",target:16,reward:2200,gems:4},
+  {txt:"주문 40개 완료하기",metric:"orders",target:40,reward:3000,gems:5},
+  {txt:"레벨 12 달성하기",metric:"level",target:12,reward:5000,gems:8}
+];
+var DAY_LEN = 120, PLOT_COUNT = 20, START_PLOTS = 8;
+
+/* ================= 상태 ================= */
+var S;
+function newState(){
+  var plots=[], i;
+  for(i=0;i<PLOT_COUNT;i++) plots.push({unlocked:i<START_PLOTS,crop:null,start:0,dur:0,watered:false,golden:false,ready:false});
+  var animals={}; ANIMALS.forEach(function(a){animals[a.id]={count:0,start:0,dur:a.cycle,ready:0,fed:false};});
+  animals.chicken.count=1; animals.chicken.dur=8;
+  var upgrades={}; UPGRADES.forEach(function(u){upgrades[u.id]=0;});
+  var built={}; RECIPES.forEach(function(r){built[r.id]=false;});
+  return {
+    coins:150, gems:8, level:1, xp:0, time:0, day:1, dayTime:0,
+    weather:WEATHERS[0], market:{}, hot:null, dailyReady:true,
+    plots:plots, animals:animals, upgrades:upgrades, built:built, jobs:[],
+    inv:{wheat:2, egg:1}, orders:[], orderSeq:0, questIdx:0, questBase:0,
+    selected:"wheat", speed:1, paused:false, sound:true,
+    combo:0, comboAt:-99, stats:{harvest:0,orders:0,process:0,earned:0,sold:0,golden:0,planted:0}
+  };
+}
+function $(id){return document.getElementById(id);}
+function fmt(n){return Math.floor(n).toLocaleString("ko-KR");}
+function cropOf(id){return CROPS.filter(function(c){return c.id===id;})[0];}
+function xpNeed(lv){return 40+(lv-1)*35+(lv-1)*(lv-1)*6;}
+function capacity(){return 60+S.upgrades.storage*40;}
+function invTotal(){var t=0; for(var k in S.inv) t+=S.inv[k]; return t;}
+function sellBonus(){return (1+S.upgrades.sales*0.10)*(S.weather.id==="bright"?1.15:1);}
+function unitPrice(id){return Math.max(1,Math.round(PRODUCTS[id].price*(S.market[id]||1)*sellBonus()));}
+function plotCost(idx){return Math.round(120*Math.pow(1.55,idx-START_PLOTS));}
+function animalCost(a){return Math.round(a.cost*Math.pow(1.38,S.animals[a.id].count));}
+function upgradeCost(u){return Math.round(u.base*Math.pow(1.9,S.upgrades[u.id]));}
+function rankName(){var r=RANKS[0][1]; RANKS.forEach(function(x){if(S.level>=x[0])r=x[1];}); return r;}
+function season(){return SEASONS[Math.floor((S.day-1)/3)%4];}
+function timeTxt(sec){sec=Math.ceil(sec); if(sec<60) return sec+"초"; return Math.floor(sec/60)+"분 "+(sec%60)+"초";}
+
+/* ================= 사운드 ================= */
+var AC=null;
+function beep(freq,dur,type,vol,delay){
+  if(!S.sound) return;
+  try{
+    if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended") AC.resume();
+    var t=AC.currentTime+(delay||0), o=AC.createOscillator(), g=AC.createGain();
+    o.type=type||"sine"; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.12,t); g.gain.exponentialRampToValueAtTime(0.001,t+(dur||0.15));
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+(dur||0.15)+0.02);
+  }catch(e){}
+}
+function snd(name){
+  if(name==="plant"){beep(320,.1,"triangle",.1); beep(480,.12,"triangle",.08,.05);}
+  else if(name==="harvest"){beep(660,.1,"sine",.12); beep(880,.14,"sine",.12,.07); beep(1320,.18,"sine",.09,.14);}
+  else if(name==="coin"){beep(988,.09,"square",.05); beep(1319,.2,"square",.05,.08);}
+  else if(name==="water"){beep(520,.18,"sine",.07); beep(390,.22,"sine",.06,.1);}
+  else if(name==="error"){beep(180,.18,"sawtooth",.06);}
+  else if(name==="level"){ [523,659,784,1047].forEach(function(f,i){beep(f,.22,"triangle",.13,i*.11);}); }
+  else if(name==="order"){ [784,988,1175].forEach(function(f,i){beep(f,.18,"sine",.12,i*.09);}); }
+  else if(name==="pop"){beep(740,.08,"sine",.1);}
+  else if(name==="golden"){ [1047,1319,1568,2093].forEach(function(f,i){beep(f,.2,"sine",.11,i*.07);}); }
+}
+
+/* ================= FX ================= */
+function floatTxt(x,y,txt,cls){
+  var el=document.createElement("div"); el.className="float-txt "+(cls||""); el.textContent=txt;
+  el.style.left=x+"px"; el.style.top=y+"px"; $("fx").appendChild(el);
+  setTimeout(function(){el.remove();},1200);
+}
+function burst(x,y,emos,n){
+  for(var i=0;i<(n||10);i++){
+    var el=document.createElement("div"); el.className="particle";
+    el.textContent=emos[Math.floor(Math.random()*emos.length)];
+    el.style.left=x+"px"; el.style.top=y+"px";
+    el.style.setProperty("--dx",(Math.random()*180-90)+"px");
+    el.style.setProperty("--dy",(-40-Math.random()*110)+"px");
+    $("fx").appendChild(el);
+    (function(e){setTimeout(function(){e.remove();},1050);})(el);
+  }
+}
+function centerOf(el){var r=el.getBoundingClientRect(); return {x:r.left+r.width/2-14,y:r.top+r.height/2-12};}
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},2600);
+}
+function showModal(html){$("modalBox").innerHTML=html; $("modalBg").classList.add("open");}
+function closeModal(){$("modalBg").classList.remove("open");}
+
+/* ================= 핵심 로직 ================= */
+function addCoins(n,el){
+  S.coins+=n; if(n>0) S.stats.earned+=n;
+  $("coinPill").classList.remove("pop"); void $("coinPill").offsetWidth; $("coinPill").classList.add("pop");
+  if(el){var c=centerOf(el); floatTxt(c.x,c.y,(n>=0?"+":"")+fmt(n)+" 🪙","gold");}
+}
+function addXp(n,el){
+  S.xp+=n;
+  if(el){var c=centerOf(el); floatTxt(c.x,c.y+18,"+"+n+" XP","xp");}
+  var leveled=false;
+  while(S.xp>=xpNeed(S.level)){ S.xp-=xpNeed(S.level); S.level++; leveled=true; onLevelUp(); }
+  if(leveled) renderAll();
+}
+function unlocksAt(lv){
+  var out=[];
+  CROPS.forEach(function(c){if(c.lv===lv)out.push(PRODUCTS[c.id].emo+" "+PRODUCTS[c.id].name+" 씨앗");});
+  ANIMALS.forEach(function(a){if(a.lv===lv)out.push(a.emo+" "+a.name+" 키우기");});
+  RECIPES.forEach(function(r){if(r.lv===lv)out.push(PRODUCTS[r.id].emo+" "+r.facility+" ("+PRODUCTS[r.id].name+")");});
+  return out;
+}
+function onLevelUp(){
+  var coinReward=80+S.level*40, gemReward=2;
+  S.coins+=coinReward; S.gems+=gemReward; snd("level");
+  var unl=unlocksAt(S.level);
+  var html='<div class="big-emo">🎉</div><h2>레벨 '+S.level+' 달성!</h2>'+
+    '<p class="center"><b>'+rankName()+'</b>이 되었어요!<br>보상 🪙 '+fmt(coinReward)+' · 💎 '+gemReward+'</p>';
+  if(unl.length) html+='<ul class="unlock-list">'+unl.map(function(u){return "<li>새로 열림: "+u+"</li>";}).join("")+"</ul>";
+  html+='<div class="btnrow"><button class="btn-green" onclick="closeModal()">좋아요!</button></div>';
+  showModal(html);
+  burst(window.innerWidth/2,window.innerHeight/2-60,["🎉","⭐","🌾","✨"],16);
+}
+function growDuration(crop){
+  var d=crop.grow/(1+S.upgrades.fertilizer*0.12);
+  if(S.weather.id==="rain") d*=0.7;
+  return d;
+}
+function plant(idx,el){
+  var p=S.plots[idx], crop=cropOf(S.selected);
+  if(S.level<crop.lv){toast("레벨 "+crop.lv+"부터 심을 수 있어요"); snd("error"); return;}
+  if(S.coins<crop.cost){toast("코인이 부족해요! 창고에서 작물을 팔아보세요"); snd("error"); return;}
+  S.coins-=crop.cost; S.stats.planted++;
+  p.crop=crop.id; p.start=S.time; p.dur=growDuration(crop); p.watered=false; p.ready=false;
+  p.golden=Math.random()<(0.04+S.upgrades.luck*0.03);
+  snd("plant"); renderPlots(); renderHUD(); renderSeeds(); updateHint();
+  var plotEl=document.querySelector('[data-plot="'+idx+'"]');
+  if(plotEl){plotEl.classList.add("planting"); var c=centerOf(plotEl); burst(c.x,c.y,["🌱","💧"],5);}
+}
+function harvest(idx,el,silent){
+  var p=S.plots[idx]; if(!p.crop||!p.ready) return false;
+  var yieldN=p.golden?3:1;
+  if(invTotal()+yieldN>capacity()){ if(!silent){toast("창고가 가득 찼어요! 팔거나 주문을 완료하세요"); snd("error");} return false; }
+  var crop=cropOf(p.crop), wasGolden=p.golden, cropId=p.crop;
+  S.inv[cropId]=(S.inv[cropId]||0)+yieldN;
+  S.stats.harvest+=yieldN;
+  p.crop=null; p.ready=false; p.golden=false;
+  /* 콤보 */
+  if(S.time-S.comboAt<3.5) S.combo++; else S.combo=1;
+  S.comboAt=S.time;
+  var comboBonus=0;
+  if(S.combo>=5){comboBonus=S.combo*2; S.coins+=comboBonus; S.stats.earned+=comboBonus;}
+  if(el){
+    var c=centerOf(el);
+    floatTxt(c.x,c.y,PRODUCTS[cropId].emo+" +"+yieldN, wasGolden?"gold":"");
+    if(comboBonus) floatTxt(c.x,c.y-30,"🔥콤보 +"+comboBonus+"🪙","gold");
+    burst(c.x,c.y,wasGolden?["✨","⭐","💛"]:[PRODUCTS[cropId].emo,"🌿"],wasGolden?14:7);
+  }
+  if(wasGolden){
+    S.stats.golden++; snd("golden");
+    if(Math.random()<0.5){S.gems+=1; toast("✨ 황금 "+PRODUCTS[cropId].name+" 수확! 3개 획득 + 💎1");}
+    else toast("✨ 황금 "+PRODUCTS[cropId].name+" 수확! 3개 획득!");
+  } else snd("harvest");
+  addXp(crop.xp*(wasGolden?2:1),el);
+  renderPlots(); renderHUD(); renderInventory(); renderOrders(); renderGoal(); updateHint(); updateBadges();
+  return true;
+}
+function water(idx,el){
+  var p=S.plots[idx]; if(!p.crop||p.ready||p.watered) return;
+  var remain=(p.start+p.dur)-S.time;
+  p.dur-=remain*0.35; p.watered=true; snd("water");
+  if(el){var c=centerOf(el); floatTxt(c.x,c.y,"💧 쑥쑥!","xp"); burst(c.x,c.y,["💧","💦"],6);}
+  renderPlots();
+}
+function sell(id,qty,el){
+  qty=Math.min(qty,S.inv[id]||0); if(qty<=0) return;
+  var gain=unitPrice(id)*qty;
+  S.inv[id]-=qty; if(S.inv[id]<=0) delete S.inv[id];
+  S.stats.sold+=qty; addCoins(gain,el); snd("coin");
+  renderHUD(); renderInventory(); renderOrders(); renderSeeds();
+}
+function availableProducts(){
+  var out=[];
+  CROPS.forEach(function(c){if(S.level>=c.lv)out.push(c.id);});
+  ANIMALS.forEach(function(a){if(S.level>=a.lv)out.push(a.product);});
+  RECIPES.forEach(function(r){if(S.built[r.id])out.push(r.id);});
+  return out;
+}
+function genOrder(){
+  var pool=availableProducts();
+  var cust=CUSTOMERS[Math.floor(Math.random()*CUSTOMERS.length)];
+  var kinds=S.level>=4&&Math.random()<0.6?2:1;
+  var items={}, value=0, i, id, qty;
+  for(i=0;i<kinds;i++){
+    id=pool[Math.floor(Math.random()*pool.length)];
+    if(items[id]) continue;
+    qty=2+Math.floor(Math.random()*4)+(PRODUCTS[id].price>200? -1:0);
+    qty=Math.max(1,qty);
+    items[id]=qty; value+=PRODUCTS[id].price*qty;
+  }
+  var reward=Math.round(value*1.7*(1+S.upgrades.order*0.15)*(S.weather.id==="festival"?1.5:1));
+  return {seq:++S.orderSeq,cust:cust,items:items,reward:reward,
+    xp:Math.max(4,Math.round(value/14)),expires:S.time+150};
+}
+function canFill(order){
+  for(var id in order.items) if((S.inv[id]||0)<order.items[id]) return false;
+  return true;
+}
+function questMetric(m){
+  if(m==="harvest")return S.stats.harvest;
+  if(m==="orders")return S.stats.orders;
+  if(m==="process")return S.stats.process;
+  if(m==="level")return S.level;
+  if(m==="animals"){var t=0; ANIMALS.forEach(function(a){t+=S.animals[a.id].count;}); return t;}
+  if(m==="plots")return S.plots.filter(function(p){return p.unlocked;}).length;
+  return 0;
+}
+function currentQuest(){
+  if(S.questIdx<QUESTS.length) return QUESTS[S.questIdx];
+  var round=S.questIdx-QUESTS.length+1;
+  return {txt:"주문 "+(round*10)+"개 더 완료하기",metric:"orders",target:S.questBase+round*10,
+    reward:2000+round*1500,gems:3+round,endless:true};
+}
+function rollMarket(){
+  S.market={};
+  var ids=Object.keys(PRODUCTS);
+  ids.forEach(function(id){S.market[id]=0.8+Math.random()*0.7;});
+  var pool=availableProducts();
+  S.hot=pool[Math.floor(Math.random()*pool.length)];
+  S.market[S.hot]=1.8;
+}
+function newDay(first){
+  if(!first){
+    S.day++; S.dailyReady=true;
+    S.weather=WEATHERS[Math.floor(Math.random()*WEATHERS.length)];
+    toast("🌅 "+S.day+"일차 시작! 오늘 날씨: "+S.weather.emo+" "+S.weather.name+" — "+S.weather.desc);
+    snd("order");
+  }
+  rollMarket();
+}
+</script>
+<script>
+/* ================= 렌더링 ================= */
+function renderHUD(){
+  $("hudCoins").textContent=fmt(S.coins);
+  $("hudGems").textContent=fmt(S.gems);
+  $("hudLevel").textContent="Lv."+S.level;
+  $("xpFill").style.width=Math.min(100,S.xp/xpNeed(S.level)*100)+"%";
+  $("hudXp").textContent=S.xp+"/"+xpNeed(S.level);
+  $("rankTxt").textContent="· "+rankName();
+  var comboOn=S.combo>=2 && S.time-S.comboAt<3.5;
+  $("comboPill").classList.toggle("on",comboOn);
+  if(comboOn) $("comboTxt").textContent="콤보 x"+S.combo;
+  $("gemExchangeAmt").textContent=fmt(400+S.level*100);
+}
+function renderScene(){
+  var sc=$("scene"), sea=season();
+  sc.className="scene"+(S.weather.id==="rain"?" rain":sea.cls?" "+sea.cls:"");
+  $("sceneTree").textContent=sea.tree;
+  $("dayTxt").textContent=S.day+"일차 · "+sea.emo+" "+sea.name+" · "+S.weather.emo+" "+S.weather.name+" ("+S.weather.desc+")";
+  $("dailyBtn").style.display=S.dailyReady?"block":"none";
+  var fx="", i;
+  if(S.weather.id==="rain"){ for(i=0;i<26;i++) fx+='<span class="rain-drop" style="left:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*0.65)+'s"></span>'; }
+  else if(sea.name==="봄"){ for(i=0;i<8;i++) fx+='<span class="petal" style="left:'+(Math.random()*100)+'%;animation-delay:'+(-Math.random()*4.5)+'s">🌸</span>'; }
+  else if(sea.name==="가을"){ for(i=0;i<8;i++) fx+='<span class="petal" style="left:'+(Math.random()*100)+'%;animation-delay:'+(-Math.random()*4.5)+'s">🍂</span>'; }
+  else if(sea.name==="겨울"){ for(i=0;i<14;i++) fx+='<span class="petal" style="left:'+(Math.random()*100)+'%;animation-delay:'+(-Math.random()*4.5)+'s">❄️</span>'; }
+  $("weatherFx").innerHTML=fx;
+}
+function renderSeeds(){
+  $("seedBar").innerHTML=CROPS.map(function(c){
+    var p=PRODUCTS[c.id], locked=S.level<c.lv;
+    return '<button class="seed'+(S.selected===c.id?" selected":"")+(locked?" locked":"")+(S.coins<c.cost&&!locked?" cant":"")+
+      '" data-action="seed" data-id="'+c.id+'" aria-label="'+p.name+' 씨앗">'+
+      (S.hot===c.id?'<span class="hot">🔥</span>':"")+
+      '<span class="emo">'+(locked?"🔒":p.emo)+'</span><span class="nm">'+p.name+'</span>'+
+      '<span class="cost">'+(locked?"Lv."+c.lv+" 필요":"🪙"+c.cost+" · "+timeTxt(c.grow))+'</span></button>';
+  }).join("");
+}
+function plotStage(p){
+  if(!p.crop) return 0;
+  var pr=(S.time-p.start)/p.dur;
+  return pr>=1?3:pr>=0.65?2:pr>=0.3?1:0;
+}
+function renderPlots(){
+  var firstLocked=-1;
+  S.plots.forEach(function(p,i){ if(!p.unlocked&&firstLocked<0) firstLocked=i; });
+  $("plots").innerHTML=S.plots.map(function(p,i){
+    if(!p.unlocked){
+      var isNext=i===firstLocked;
+      return '<button class="plot locked-plot" data-action="plot" data-idx="'+i+'" aria-label="잠긴 밭">'+
+        '<span class="lockinfo"><span class="big">'+(isNext?"🪧":"🔒")+'</span>'+
+        (isNext?"<span>밭 확장</span><span>🪙 "+fmt(plotCost(i))+"</span>":"<span>잠김</span>")+"</span></button>";
+    }
+    if(!p.crop){
+      return '<button class="plot empty-plot" data-action="plot" data-idx="'+i+'" aria-label="빈 밭, 심기"><span class="plus">＋</span></button>';
+    }
+    var pr=Math.min(1,(S.time-p.start)/p.dur), stage=plotStage(p);
+    p.stage=stage;
+    var emo=p.ready?PRODUCTS[p.crop].emo:(stage===0?"🌱":stage===1?"🌿":PRODUCTS[p.crop].emo);
+    var scale=p.ready?1:(0.55+pr*0.45);
+    return '<button class="plot'+(p.ready?" ready":"")+'" data-action="plot" data-idx="'+i+'" data-plot="'+i+'" aria-label="'+PRODUCTS[p.crop].name+(p.ready?" 수확하기":" 자라는 중")+'">'+
+      (p.ready?'<span class="ready-tag">수확!</span>':"")+
+      (p.golden?'<span class="gold-tag">✨</span>':"")+
+      (p.watered&&!p.ready?'<span class="water-tag">💧</span>':"")+
+      '<span class="crop-emo" style="transform:scale('+scale+')">'+emo+"</span>"+
+      (p.ready?"":'<span class="ptime" data-ptime="'+i+'">'+timeTxt(p.start+p.dur-S.time)+"</span>"+
+        '<span class="pbar"><span class="pfill" data-pfill="'+i+'" style="display:block;width:'+(pr*100)+'%"></span></span>')+
+      "</button>";
+  }).join("");
+}
+function renderInventory(){
+  var total=invTotal(), cap=capacity();
+  $("capTxt").textContent=total+" / "+cap;
+  $("capFill").style.width=Math.min(100,total/cap*100)+"%";
+  var ids=Object.keys(S.inv).filter(function(id){return S.inv[id]>0;})
+    .sort(function(a,b){return PRODUCTS[b].price-PRODUCTS[a].price;});
+  if(!ids.length){$("inventory").innerHTML='<div class="empty-note">창고가 비어 있어요.<br>작물을 수확해 보세요 🌾</div>'; return;}
+  $("inventory").innerHTML=ids.map(function(id){
+    var p=PRODUCTS[id];
+    return '<div class="inv-row"><span class="emo">'+p.emo+'</span>'+
+      '<div class="info"><div class="nm">'+p.name+(S.hot===id?" 🔥":"")+'</div>'+
+      '<div class="pr">개당 🪙'+fmt(unitPrice(id))+'</div></div>'+
+      '<span class="cnt">'+S.inv[id]+'</span>'+
+      '<button data-action="sell1" data-id="'+id+'">1개 팔기</button>'+
+      '<button class="btn-gold" data-action="sellall" data-id="'+id+'">전부</button></div>';
+  }).join("");
+}
+function renderOrders(){
+  $("orders").innerHTML=S.orders.map(function(o,i){
+    var can=canFill(o), remain=o.expires-S.time;
+    var chips=Object.keys(o.items).map(function(id){
+      var have=S.inv[id]||0, ok=have>=o.items[id];
+      return '<span class="need'+(ok?" ok":"")+'">'+PRODUCTS[id].emo+" "+PRODUCTS[id].name+" "+have+"/"+o.items[id]+"</span>";
+    }).join("");
+    return '<div class="order'+(can?" can":"")+'">'+
+      '<div class="order-head"><span class="face">'+o.cust.face+'</span>'+
+      '<div class="who"><b>'+o.cust.name+'</b><span>“'+o.cust.line+'”</span></div>'+
+      '<span class="timer'+(remain<30?" urgent":"")+'" data-otimer="'+i+'">⏰ '+timeTxt(remain)+"</span></div>"+
+      '<div class="need-chips">'+chips+"</div>"+
+      '<div class="order-foot"><span class="reward">🪙 '+fmt(o.reward)+' · ⭐'+o.xp+" XP</span>"+
+      '<button data-action="order-discard" data-idx="'+i+'" aria-label="주문 거절">거절</button>'+
+      '<button class="btn-green" data-action="order-complete" data-idx="'+i+'" '+(can?"":"disabled")+">납품하기</button></div></div>";
+  }).join("");
+}
+function renderGoal(){
+  var q=currentQuest(), val=questMetric(q.metric), done=val>=q.target;
+  $("goalBody").innerHTML='<div class="goal-txt">'+(done?"✅ ":"")+q.txt+"</div>"+
+    '<div class="goal-prog"><div class="bar"><div class="fill" style="width:'+Math.min(100,val/q.target*100)+'%"></div></div>'+
+    "<b>"+fmt(Math.min(val,q.target))+" / "+fmt(q.target)+"</b></div>"+
+    '<div class="desc" style="margin:8px 0 0">보상 🪙 '+fmt(q.reward)+(q.gems?" · 💎 "+q.gems:"")+"</div>"+
+    (done?'<button class="btn-gold claim-btn" data-action="quest-claim">🎁 보상 받기</button>':"");
+}
+function animalCycleDur(a){
+  var d=a.cycle/(1+S.upgrades.feed*0.12);
+  if(S.weather.id==="windy") d*=0.75;
+  return d;
+}
+function renderAnimals(){
+  $("animalGrid").innerHTML=ANIMALS.map(function(a){
+    var st=S.animals[a.id], locked=S.level<a.lv, prod=PRODUCTS[a.product];
+    if(locked) return '<div class="animal locked-card"><span class="emo">🔒</span><h3>'+a.name+'</h3>'+
+      '<p class="desc">'+a.desc+" ("+prod.emo+" "+prod.name+')</p><div class="lock-note">레벨 '+a.lv+"부터 키울 수 있어요</div></div>";
+    var pr=st.count?Math.min(1,(S.time-st.start)/st.dur):0;
+    var feedCost=10+st.count*8;
+    return '<div class="animal">'+(st.count?'<span class="count-tag">'+st.count+"마리</span>":"")+
+      '<span class="emo'+(st.count?" bounce":"")+'">'+a.emo+"</span><h3>"+a.name+"</h3>"+
+      '<p class="desc">'+a.desc+" · "+prod.emo+" "+prod.name+" (🪙"+fmt(unitPrice(a.product))+")</p>"+
+      (st.count?
+        '<div class="prodbar"><div class="prodfill" data-afill="'+a.id+'" style="width:'+(pr*100)+'%"></div></div>'+
+        '<div class="prod-label" data-alabel="'+a.id+'">'+(st.ready>0?"🎉 "+prod.name+" "+st.ready+"개 쌓였어요!":"다음 "+prod.name+"까지 "+timeTxt(st.start+st.dur-S.time))+"</div>"
+        :'<div class="prod-label">아직 없어요. 한 마리 사볼까요?</div>')+
+      '<div class="btnrow">'+
+      '<button class="btn-green" data-action="animal-buy" data-id="'+a.id+'" '+(S.coins<animalCost(a)?"disabled":"")+">"+a.emo+" 사기 🪙"+fmt(animalCost(a))+"</button>"+
+      (st.count?'<button data-action="animal-feed" data-id="'+a.id+'" '+(st.fed||S.coins<feedCost?"disabled":"")+">🌿 먹이 🪙"+feedCost+"</button>":"")+
+      (st.ready>0?'<button class="btn-gold" data-action="animal-collect" data-id="'+a.id+'">🧺 거두기 ('+st.ready+")</button>":"")+
+      "</div></div>";
+  }).join("");
+}
+function slotCount(){return 2+S.upgrades.slots;}
+function renderProcess(){
+  var slotsHtml="";
+  for(var i=0;i<slotCount();i++){
+    var job=S.jobs[i];
+    if(!job) slotsHtml+='<div class="slot">🏭 빈 가공 슬롯<br><span style="color:var(--muted);font-size:12.5px">아래에서 만들 것을 골라주세요</span></div>';
+    else{
+      var pr=Math.min(1,(S.time-job.start)/job.dur), p=PRODUCTS[job.id];
+      slotsHtml+='<div class="slot '+(job.done?"done":"busy")+'">'+p.emo+" "+p.name+(job.done?" 완성! 🎉":" 만드는 중…")+
+        '<div class="prodbar"><div class="prodfill" data-jfill="'+i+'" style="width:'+(pr*100)+'%"></div></div>'+
+        (job.done?'<button class="btn-gold" data-action="slot-collect" data-idx="'+i+'" style="width:100%">🧺 거두기</button>'
+          :'<span style="color:var(--muted);font-size:12.5px" data-jlabel="'+i+'">'+timeTxt(job.start+job.dur-S.time)+" 남음</span>")+"</div>";
+    }
+  }
+  $("slots").innerHTML=slotsHtml;
+  $("recipeGrid").innerHTML=RECIPES.map(function(r){
+    var p=PRODUCTS[r.id], locked=S.level<r.lv;
+    var ingHtml=Object.keys(r.ing).map(function(id){
+      var have=S.inv[id]||0;
+      return '<span class="need'+(have>=r.ing[id]?" ok":"")+'">'+PRODUCTS[id].emo+" "+PRODUCTS[id].name+" "+have+"/"+r.ing[id]+"</span>";
+    }).join('<span>＋</span>')+'<span>→</span><span class="need">'+p.emo+" "+p.name+"</span>";
+    var canMake=S.built[r.id]&&S.jobs.length<slotCount()&&Object.keys(r.ing).every(function(id){return (S.inv[id]||0)>=r.ing[id];});
+    return '<div class="recipe'+(locked?" locked-card":"")+'"><span class="emo">'+(locked?"🔒":p.emo)+"</span>"+
+      "<h3>"+r.facility+"</h3>"+
+      '<p class="desc">'+p.name+" · 판매가 🪙"+fmt(unitPrice(r.id))+" · "+timeTxt(r.time)+" 소요</p>"+
+      '<div class="ing">'+ingHtml+"</div>"+
+      (locked?'<div class="lock-note">레벨 '+r.lv+"부터 지을 수 있어요</div>"
+        :!S.built[r.id]?'<div class="btnrow"><button class="btn-gold" data-action="recipe-build" data-id="'+r.id+'" '+(S.coins<r.build?"disabled":"")+">🏗️ 시설 짓기 🪙"+fmt(r.build)+"</button></div>"
+        :'<div class="btnrow"><button class="btn-green" data-action="recipe-start" data-id="'+r.id+'" '+(canMake?"":"disabled")+">▶ 만들기 시작</button></div>")+
+      "</div>";
+  }).join("");
+}
+function renderShop(){
+  $("upgradeGrid").innerHTML=UPGRADES.map(function(u){
+    var lv=S.upgrades[u.id], maxed=lv>=u.max, cost=upgradeCost(u);
+    var pips=""; for(var i=0;i<u.max;i++) pips+='<span class="pip'+(i<lv?" on":"")+'"></span>';
+    return '<div class="upgrade"><span class="uic">'+u.emo+'</span><div class="uinfo"><h3>'+u.name+"</h3>"+
+      '<p class="desc" style="margin-bottom:2px">'+u.desc+"</p>"+'<div class="pips">'+pips+"</div></div>"+
+      (maxed?'<button disabled>최대 레벨</button>'
+        :'<button class="btn-green" data-action="upgrade-buy" data-id="'+u.id+'" '+(S.coins<cost?"disabled":"")+">강화<br>🪙"+fmt(cost)+"</button>")+
+      "</div>";
+  }).join("");
+  var ids=availableProducts().sort(function(a,b){return (S.market[b]||1)-(S.market[a]||1);});
+  $("priceList").innerHTML=ids.map(function(id){
+    var m=S.market[id]||1, pct=Math.round((m-1)*100);
+    return '<div class="row"><span>'+PRODUCTS[id].emo+" "+PRODUCTS[id].name+(S.hot===id?" 🔥":"")+"</span>"+
+      "<span>🪙"+fmt(unitPrice(id))+' <span class="'+(pct>=0?"up":"down")+'">('+(pct>=0?"+":"")+pct+"%)</span></span></div>";
+  }).join("");
+  var st=S.stats;
+  $("statsGrid").innerHTML=
+    [["🌾 수확",fmt(st.harvest)],["📋 주문 완료",fmt(st.orders)],["🏭 가공",fmt(st.process)],
+     ["🪙 총 수입",fmt(st.earned)],["✨ 황금 작물",fmt(st.golden)],["📅 농장 일수",S.day+"일"]]
+    .map(function(x){return '<div class="st"><div class="v">'+x[1]+'</div><div class="k">'+x[0]+"</div></div>";}).join("");
+}
+function updateBadges(){
+  var animalReady=0; ANIMALS.forEach(function(a){animalReady+=S.animals[a.id].ready;});
+  $("animalBadge").style.display=animalReady>0?"grid":"none";
+  $("animalBadge").textContent=animalReady;
+  var jobDone=S.jobs.filter(function(j){return j.done;}).length;
+  $("processBadge").style.display=jobDone>0?"grid":"none";
+  $("processBadge").textContent=jobDone;
+  var canOrders=S.orders.filter(canFill).length;
+  $("orderBadge").style.display=canOrders>0?"grid":"none";
+  $("orderBadge").textContent=canOrders;
+}
+function updateHint(){
+  var ready=S.plots.filter(function(p){return p.ready;}).length;
+  var growing=S.plots.filter(function(p){return p.crop&&!p.ready;}).length;
+  var empty=S.plots.filter(function(p){return p.unlocked&&!p.crop;}).length;
+  var canOrders=S.orders.filter(canFill).length;
+  var q=currentQuest(), qDone=questMetric(q.metric)>=q.target;
+  var msg;
+  if(qDone) msg="🎯 목표를 달성했어요! 오른쪽 목표 카드에서 보상을 받으세요.";
+  else if(canOrders>0) msg="📋 납품할 수 있는 주문이 "+canOrders+"개 있어요! 주문 카드에서 납품하면 큰 보상을 받아요.";
+  else if(ready>0) msg="🧺 다 자란 작물이 "+ready+"개 있어요. 눌러서 수확하세요! 빠르게 연속 수확하면 콤보 보너스 🔥";
+  else if(S.hot) msg="🔥 오늘의 대박 상품은 "+PRODUCTS[S.hot].emo+" "+PRODUCTS[S.hot].name+"! 시세가 1.8배예요. "+(cropOf(S.hot)?"많이 심어 파세요.":"많이 모아 파세요.");
+  else if(empty>0&&growing===0) msg="🌱 "+PRODUCTS[S.selected].name+" 씨앗이 선택됐어요. 빈 밭을 눌러 심어보세요!";
+  else if(growing>0) msg="💧 자라는 작물을 누르면 물주기로 성장이 빨라져요. 그동안 주문을 확인해 보세요.";
+  else msg="🌾 농장이 잘 돌아가고 있어요!";
+  if($("hintTxt").textContent!==msg) $("hintTxt").textContent=msg;
+}
+function renderAll(){
+  renderHUD(); renderScene(); renderSeeds(); renderPlots(); renderInventory();
+  renderOrders(); renderGoal(); renderAnimals(); renderProcess(); renderShop();
+  updateBadges(); updateHint();
+}
+</script>
+<script>
+/* ================= 액션 ================= */
+document.addEventListener("click",function(e){
+  var btn=e.target.closest("[data-action]");
+  if(!btn||btn.disabled) return;
+  var act=btn.getAttribute("data-action"), id=btn.getAttribute("data-id"),
+      idx=parseInt(btn.getAttribute("data-idx"),10);
+  if(act==="seed"){
+    var c=cropOf(id);
+    if(S.level<c.lv){toast("🔒 "+PRODUCTS[id].name+"은 레벨 "+c.lv+"부터 심을 수 있어요"); snd("error"); return;}
+    S.selected=id; snd("pop"); renderSeeds(); updateHint();
+  }
+  else if(act==="plot"){
+    var p=S.plots[idx];
+    if(!p.unlocked){
+      var firstLocked=S.plots.findIndex(function(x){return !x.unlocked;});
+      if(idx!==firstLocked){toast("앞 밭부터 순서대로 확장할 수 있어요"); snd("error"); return;}
+      var cost=plotCost(idx);
+      if(S.coins<cost){toast("🪙 "+fmt(cost)+"가 필요해요. 작물을 팔아 코인을 모아보세요"); snd("error"); return;}
+      S.coins-=cost; p.unlocked=true; snd("level");
+      var cc=centerOf(btn); burst(cc.x,cc.y,["🎉","🌱","🪧"],12);
+      toast("🎉 밭이 넓어졌어요! 이제 "+S.plots.filter(function(x){return x.unlocked;}).length+"칸이에요");
+      addXp(10,btn); renderAll();
+    }
+    else if(!p.crop) plant(idx,btn);
+    else if(p.ready) harvest(idx,btn);
+    else if(!p.watered) water(idx,btn);
+    else toast("💧 이미 물을 줬어요. 조금만 기다리세요 ("+timeTxt(p.start+p.dur-S.time)+" 남음)");
+  }
+  else if(act==="sell1") sell(id,1,btn);
+  else if(act==="sellall") sell(id,S.inv[id]||0,btn);
+  else if(act==="order-complete"){
+    var o=S.orders[idx]; if(!o||!canFill(o)) return;
+    Object.keys(o.items).forEach(function(k){S.inv[k]-=o.items[k]; if(S.inv[k]<=0)delete S.inv[k];});
+    S.stats.orders++; addCoins(o.reward,btn); snd("order");
+    var oc=centerOf(btn); burst(oc.x,oc.y,["🪙","⭐","💛","🎉"],14);
+    toast("📋 주문 완료! "+o.cust.name+"이(가) 기뻐해요 (+🪙"+fmt(o.reward)+")");
+    S.orders[idx]=genOrder();
+    addXp(o.xp,btn); renderAll();
+  }
+  else if(act==="order-discard"){
+    S.orders[idx]=genOrder(); snd("pop"); renderOrders(); updateBadges(); updateHint();
+    toast("주문을 거절했어요. 새 손님이 왔어요!");
+  }
+  else if(act==="quest-claim"){
+    var q=currentQuest();
+    if(questMetric(q.metric)<q.target) return;
+    addCoins(q.reward,btn); S.gems+=q.gems||0; snd("level");
+    var qc=centerOf(btn); burst(qc.x,qc.y,["🎁","⭐","🪙","💎"],16);
+    toast("🎯 목표 달성 보상! 🪙"+fmt(q.reward)+(q.gems?" · 💎"+q.gems:""));
+    S.questIdx++;
+    if(S.questIdx===QUESTS.length) S.questBase=S.stats.orders;
+    renderAll();
+  }
+  else if(act==="animal-buy"){
+    var a=ANIMALS.filter(function(x){return x.id===id;})[0], st=S.animals[id], acost=animalCost(a);
+    if(S.coins<acost){toast("코인이 부족해요"); snd("error"); return;}
+    S.coins-=acost;
+    if(st.count===0){st.start=S.time; st.dur=animalCycleDur(a); st.fed=false;}
+    st.count++; snd("pop");
+    var ac=centerOf(btn); burst(ac.x,ac.y,[a.emo,"💛"],8);
+    toast(a.emo+" "+a.name+"이(가) 농장에 왔어요! (총 "+st.count+"마리)");
+    addXp(4,btn); renderAll();
+  }
+  else if(act==="animal-feed"){
+    var a2=ANIMALS.filter(function(x){return x.id===id;})[0], st2=S.animals[id];
+    var fcost=10+st2.count*8;
+    if(st2.fed||S.coins<fcost) return;
+    S.coins-=fcost; st2.fed=true;
+    var remain=(st2.start+st2.dur)-S.time;
+    if(remain>0) st2.dur-=remain*0.5;
+    snd("water"); toast("🌿 "+a2.name+"이(가) 맛있게 먹어요! 생산이 빨라졌어요");
+    renderAll();
+  }
+  else if(act==="animal-collect"){
+    var a3=ANIMALS.filter(function(x){return x.id===id;})[0], st3=S.animals[id];
+    var space=capacity()-invTotal();
+    if(space<=0){toast("창고가 가득 찼어요! 먼저 팔아주세요"); snd("error"); return;}
+    var take=Math.min(st3.ready,space);
+    st3.ready-=take;
+    S.inv[a3.product]=(S.inv[a3.product]||0)+take;
+    snd("harvest");
+    var c3=centerOf(btn); floatTxt(c3.x,c3.y,PRODUCTS[a3.product].emo+" +"+take,"");
+    burst(c3.x,c3.y,[PRODUCTS[a3.product].emo,"✨"],8);
+    addXp(a3.xp,btn); renderAll();
+  }
+  else if(act==="recipe-build"){
+    var r=RECIPES.filter(function(x){return x.id===id;})[0];
+    if(S.coins<r.build){toast("코인이 부족해요"); snd("error"); return;}
+    S.coins-=r.build; S.built[id]=true; snd("level");
+    toast("🏗️ "+r.facility+" 완성! 이제 "+PRODUCTS[id].name+"을(를) 만들 수 있어요");
+    addXp(15,btn); renderAll();
+  }
+  else if(act==="recipe-start"){
+    var r2=RECIPES.filter(function(x){return x.id===id;})[0];
+    if(S.jobs.length>=slotCount()){toast("가공 슬롯이 가득 찼어요"); snd("error"); return;}
+    var ok=Object.keys(r2.ing).every(function(k){return (S.inv[k]||0)>=r2.ing[k];});
+    if(!ok){toast("재료가 부족해요"); snd("error"); return;}
+    Object.keys(r2.ing).forEach(function(k){S.inv[k]-=r2.ing[k]; if(S.inv[k]<=0)delete S.inv[k];});
+    S.jobs.push({id:id,start:S.time,dur:r2.time,done:false});
+    snd("pop"); toast("🏭 "+PRODUCTS[id].name+" 만들기 시작!");
+    renderAll();
+  }
+  else if(act==="slot-collect"){
+    var job=S.jobs[idx]; if(!job||!job.done) return;
+    if(invTotal()+1>capacity()){toast("창고가 가득 찼어요! 먼저 팔아주세요"); snd("error"); return;}
+    S.jobs.splice(idx,1);
+    S.inv[job.id]=(S.inv[job.id]||0)+1; S.stats.process++;
+    var r3=RECIPES.filter(function(x){return x.id===job.id;})[0];
+    snd("harvest");
+    var c4=centerOf(btn); floatTxt(c4.x,c4.y,PRODUCTS[job.id].emo+" +1","gold");
+    burst(c4.x,c4.y,[PRODUCTS[job.id].emo,"⭐"],8);
+    addXp(r3.xp,btn); renderAll();
+  }
+  else if(act==="upgrade-buy"){
+    var u=UPGRADES.filter(function(x){return x.id===id;})[0];
+    var ucost=upgradeCost(u);
+    if(S.upgrades[id]>=u.max||S.coins<ucost){toast("코인이 부족해요"); snd("error"); return;}
+    S.coins-=ucost; S.upgrades[id]++; snd("level");
+    toast("⬆️ "+u.name+" Lv."+S.upgrades[id]+"! "+u.desc);
+    var c5=centerOf(btn); burst(c5.x,c5.y,["⬆️","⭐","✨"],10);
+    renderAll();
+  }
+});
+
+/* 탭 */
+document.querySelectorAll(".tab[data-tab]").forEach(function(tab){
+  tab.addEventListener("click",function(){
+    document.querySelectorAll(".tab[data-tab]").forEach(function(t){t.classList.remove("active");});
+    tab.classList.add("active");
+    document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("active");});
+    $("panel-"+tab.getAttribute("data-tab")).classList.add("active");
+    snd("pop");
+    if(tab.getAttribute("data-tab")==="shop") renderShop();
+    if(tab.getAttribute("data-tab")==="animal") renderAnimals();
+    if(tab.getAttribute("data-tab")==="process") renderProcess();
+  });
+});
+$("orderJump").addEventListener("click",function(){
+  $("orderCard").scrollIntoView({behavior:"smooth",block:"start"});
+  snd("pop");
+});
+/* 농장 액션 */
+$("harvestAllBtn").addEventListener("click",function(){
+  var readyIdx=S.plots.map(function(p,i){return p.ready?i:-1;}).filter(function(i){return i>=0;});
+  if(!readyIdx.length){toast("아직 수확할 작물이 없어요"); snd("error"); return;}
+  var n=0;
+  readyIdx.forEach(function(i){
+    var el=document.querySelector('[data-plot="'+i+'"]');
+    if(harvest(i,el,true)) n++;
+  });
+  if(n<readyIdx.length) toast("창고가 가득 차서 일부만 수확했어요");
+});
+$("waterAllBtn").addEventListener("click",function(){
+  var targets=S.plots.map(function(p,i){return (p.crop&&!p.ready&&!p.watered)?i:-1;}).filter(function(i){return i>=0;});
+  if(!targets.length){toast("물을 줄 작물이 없어요"); snd("error"); return;}
+  targets.forEach(function(i){var p=S.plots[i]; p.dur-=((p.start+p.dur)-S.time)*0.35; p.watered=true;});
+  snd("water"); toast("💧 "+targets.length+"칸에 물을 줬어요! 쑥쑥 자라요");
+  renderPlots();
+});
+$("instantBtn").addEventListener("click",function(){
+  var growing=S.plots.filter(function(p){return p.crop&&!p.ready;});
+  if(!growing.length){toast("자라는 작물이 없어요"); snd("error"); return;}
+  if(S.gems<1){toast("💎 보석이 부족해요. 레벨업이나 목표로 모아보세요"); snd("error"); return;}
+  S.gems-=1;
+  growing.forEach(function(p){p.dur=S.time-p.start; p.ready=true;});
+  snd("golden"); toast("⚡ 마법의 힘으로 모두 다 자랐어요!");
+  burst(window.innerWidth/2,window.innerHeight/2,["⚡","✨","🌾"],16);
+  renderAll();
+});
+$("refreshOrdersBtn").addEventListener("click",function(){
+  if(S.gems<1){toast("💎 보석이 부족해요"); snd("error"); return;}
+  S.gems-=1; S.orders=[genOrder(),genOrder(),genOrder()];
+  snd("pop"); renderAll(); toast("📋 새 손님들이 왔어요!");
+});
+$("dailyBtn").addEventListener("click",function(){
+  if(!S.dailyReady) return;
+  S.dailyReady=false;
+  var coins=100+S.level*50, gems=(S.day%3===0)?2:1;
+  addCoins(coins,this); S.gems+=gems; snd("level");
+  var c=centerOf(this); burst(c.x,c.y,["🎁","🪙","💎","⭐"],16);
+  toast("🎁 오늘의 보너스! 🪙"+fmt(coins)+" · 💎"+gems);
+  renderAll();
+});
+$("gemExchangeBtn").addEventListener("click",function(){
+  if(S.gems<5){toast("💎 보석 5개가 필요해요 (지금 "+S.gems+"개)"); snd("error"); return;}
+  S.gems-=5; addCoins(400+S.level*100,this); snd("coin"); renderAll();
+});
+$("speedBtn").addEventListener("click",function(){
+  if(S.paused){S.paused=false; S.speed=1; this.textContent="▶"; toast("▶ 재생");}
+  else if(S.speed===1){S.speed=2; this.textContent="⏩"; toast("⏩ 2배속으로 진행해요");}
+  else{S.paused=true; this.textContent="⏸"; toast("⏸ 일시정지");}
+  snd("pop");
+});
+$("soundBtn").addEventListener("click",function(){
+  S.sound=!S.sound; this.textContent=S.sound?"🔊":"🔇";
+  if(S.sound) snd("pop");
+});
+$("helpBtn").addEventListener("click",function(){
+  showModal('<div class="big-emo">🌾</div><h2>농장 경영 방법</h2>'+
+  '<p>🌱 <b>심고 수확하기</b> — 씨앗을 고르고 빈 밭을 눌러 심으세요. 자라는 작물을 누르면 물주기로 빨라지고, 다 자라면 눌러서 수확해요. 빠르게 연속 수확하면 콤보 보너스!</p>'+
+  '<p>📋 <b>주문 납품</b> — 그냥 파는 것보다 주문 보상이 훨씬 커요. 🔥 대박 상품은 시세가 1.8배예요.</p>'+
+  '<p>🐄 <b>동물과 가공</b> — 동물이 생산물을 만들고, 가공하면 몇 배로 비싸져요. 레벨이 오르면 새 작물·동물·시설이 열려요.</p>'+
+  '<p>✨ <b>황금 작물</b> — 가끔 반짝이는 황금 작물이 자라요. 수확하면 3개 획득!</p>'+
+  '<p>🌦️ <b>날씨와 계절</b> — 매일 날씨가 바뀌어 성장·판매·주문에 영향을 줘요. 하루는 2분이에요.</p>'+
+  '<div class="btnrow"><button class="btn-red" onclick="resetGame(this)">처음부터 다시</button>'+
+  '<button class="btn-green" onclick="closeModal()">농장으로 돌아가기</button></div>');
+});
+$("modalBg").addEventListener("click",function(e){ if(e.target===this) closeModal(); });
+function resetGame(btn){
+  if(btn.dataset.confirm!=="1"){btn.dataset.confirm="1"; btn.textContent="정말 초기화할까요? 한 번 더 누르기"; return;}
+  closeModal(); init(); toast("🌱 새 농장을 시작했어요!");
+}
+
+/* ================= 게임 루프 ================= */
+var lastTs=Date.now(), hintTick=0;
+setInterval(function(){
+  var now=Date.now(), dt=Math.min(0.5,(now-lastTs)/1000); lastTs=now;
+  if(S.paused) return;
+  dt*=S.speed; S.time+=dt; S.dayTime+=dt;
+  if(S.dayTime>=DAY_LEN){ S.dayTime-=DAY_LEN; newDay(false); renderAll(); }
+  $("dayFill").style.width=(S.dayTime/DAY_LEN*100)+"%";
+
+  /* 작물 */
+  var plotsDirty=false;
+  S.plots.forEach(function(p,i){
+    if(!p.crop||p.ready) return;
+    if(S.time>=p.start+p.dur){ p.ready=true; plotsDirty=true; }
+    else if(plotStage(p)!==p.stage) plotsDirty=true;
+    else{
+      var fill=document.querySelector('[data-pfill="'+i+'"]');
+      if(fill) fill.style.width=(Math.min(1,(S.time-p.start)/p.dur)*100)+"%";
+      var t=document.querySelector('[data-ptime="'+i+'"]');
+      if(t) t.textContent=timeTxt(p.start+p.dur-S.time);
+    }
+  });
+  if(plotsDirty){ renderPlots(); updateHint(); }
+
+  /* 일꾼 자동 수확 */
+  if(S.upgrades.worker>0){
+    S.plots.forEach(function(p,i){
+      if(p.ready){
+        var cropId=p.crop, el=document.querySelector('[data-plot="'+i+'"]');
+        if(harvest(i,el,true)){
+          var crop=cropOf(cropId);
+          if(S.coins>=crop.cost){
+            S.coins-=crop.cost; p.crop=cropId; p.start=S.time;
+            p.dur=growDuration(crop); p.watered=false; p.ready=false;
+            p.golden=Math.random()<(0.04+S.upgrades.luck*0.03);
+            renderPlots(); renderHUD();
+          }
+        }
+      }
+    });
+  }
+
+  /* 동물 */
+  var animalsDirty=false;
+  ANIMALS.forEach(function(a){
+    var st=S.animals[a.id];
+    if(!st.count) return;
+    if(S.time>=st.start+st.dur){
+      if(st.ready<st.count*3){ st.ready+=st.count; animalsDirty=true; }
+      st.start=S.time; st.dur=animalCycleDur(a); st.fed=false; animalsDirty=true;
+    }else{
+      var fill=document.querySelector('[data-afill="'+a.id+'"]');
+      if(fill) fill.style.width=(Math.min(1,(S.time-st.start)/st.dur)*100)+"%";
+      var lb=document.querySelector('[data-alabel="'+a.id+'"]');
+      if(lb&&st.ready===0) lb.textContent="다음 "+PRODUCTS[a.product].name+"까지 "+timeTxt(st.start+st.dur-S.time);
+    }
+  });
+  if(animalsDirty){ renderAnimals(); updateBadges(); }
+
+  /* 가공 */
+  var jobsDirty=false;
+  S.jobs.forEach(function(job,i){
+    if(!job.done&&S.time>=job.start+job.dur){ job.done=true; jobsDirty=true; snd("pop"); }
+    else if(!job.done){
+      var fill=document.querySelector('[data-jfill="'+i+'"]');
+      if(fill) fill.style.width=(Math.min(1,(S.time-job.start)/job.dur)*100)+"%";
+      var lb=document.querySelector('[data-jlabel="'+i+'"]');
+      if(lb) lb.textContent=timeTxt(job.start+job.dur-S.time)+" 남음";
+    }
+  });
+  if(jobsDirty){ renderProcess(); updateBadges(); updateHint(); }
+
+  /* 주문 만료 */
+  var ordersDirty=false;
+  S.orders.forEach(function(o,i){
+    if(S.time>=o.expires){ S.orders[i]=genOrder(); ordersDirty=true; }
+    else{
+      var t=document.querySelector('[data-otimer="'+i+'"]');
+      if(t){ var remain=o.expires-S.time; t.textContent="⏰ "+timeTxt(remain);
+        t.classList.toggle("urgent",remain<30); }
+    }
+  });
+  if(ordersDirty){ renderOrders(); updateBadges(); }
+
+  /* 콤보 만료 + 힌트 갱신 */
+  if(S.combo>=2&&S.time-S.comboAt>=3.5){ S.combo=0; renderHUD(); }
+  if(++hintTick>=20){ hintTick=0; updateHint(); }
+},100);
+
+/* ================= 시작 ================= */
+function init(){
+  S=newState();
+  newDay(true);
+  /* 처음부터 자라고 있는 작물 */
+  function preplant(idx,cropId,elapsed){
+    var p=S.plots[idx], crop=cropOf(cropId);
+    p.crop=cropId; p.dur=crop.grow; p.start=-elapsed; p.watered=false; p.ready=false; p.golden=false;
+  }
+  preplant(0,"wheat",4); preplant(1,"wheat",2); preplant(2,"carrot",6);
+  S.orders=[
+    {seq:++S.orderSeq,cust:CUSTOMERS[0],items:{wheat:3},reward:70,xp:6,expires:170},
+    genOrder(), genOrder()
+  ];
+  renderAll();
+}
+init();
+setTimeout(function(){ toast("🌞 햇살농장에 오신 걸 환영해요! 다 자란 밀부터 수확해 보세요"); },600);
+</script>
+</body>
+</html>
