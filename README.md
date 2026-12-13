@@ -1,6 +1,6 @@
 # 게임 모음
 
-링크만 공유하면 바로 플레이할 수 있는 웹 게임 18개 모음입니다. 각 게임은 하나의 HTML 파일로, GitHub Pages로 서비스됩니다.
+링크만 공유하면 바로 플레이할 수 있는 웹 게임 22개 모음입니다. 각 게임은 하나의 HTML 파일로, GitHub Pages로 서비스됩니다.
 
 ## 플레이하기
 
@@ -10,6 +10,10 @@ https://lalajoo.github.io/games/ 에서 목록을 보고, 원하는 게임을 �
 
 | 게임 | 파일 |
 |---|---|
+| 잿빛 성채 「Ashen Citadel」 | ash-citadel.html |
+| 햇살농장 「우리 마을 농장 경영」 | haetsal-farm.html |
+| 달빛 카페 「카페 타이쿤」 | moonlight-cafe.html |
+| 데드 윈터 「DEAD WINTER」 | dead-winter.html |
 | 뱀파이어 서바이버 생존 게임 | baempaieo-seobaibeo-saengjon-geim.html |
 | 타워 디펜스 게임 | taweo-dipenseu-geim.html |
 | 로그라이크 던전 게임 「심연의 던전」 | rogeuraikeu-deonjeon-geim.html |
