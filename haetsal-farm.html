@@ -158,6 +158,9 @@ background:#fffcec;color:#6e3c1f;white-space:nowrap;font-size:18px;border:2px so
 #counterLabel{display:block;line-height:1;color:#914916;font-size:14px}
 #counter>span:first-child{display:flex}#counter.rich>.counterShop{display:none}
 @media(max-width:370px){#counterLabel{font-size:12px}}
+.stallWallet,.stallBonus{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.stallBonus{background:#e4f4b9;color:#37652c;padding:5px 9px;border-radius:12px;font-size:16px}
+@media(max-width:360px){.stallBonus{font-size:14px;padding:4px 7px}.marketBody>.item.stack>.between{font-size:16px}}
 
 </style></head>
 <body>
@@ -3497,7 +3500,7 @@ function branchPanel(t){
      `<div class="buildProgress">${bar(t.invest,b.price)}</div>`+
      (enabled?row(button('투자 '+coin(amt),'invest',key,'gold',!amt)+(left>amt?button('완납 '+coin(left),'finishShop',key,'btn',S.coins<left):''))+'<small>조금씩 넣어도 돼요. 완납하면 자동으로 문을 열어요.</small>':'<small>조건을 채우면 개점 자금을 모을 수 있어요.</small>'),'stack')
  }
- return line(`누적 ${fmt(t.sold)}개 판매`,coin(S.coins))+
+ return line(`<span>누적 ${fmt(t.sold)}개 판매</span>`,`<span class="stallWallet">${coin(S.coins)}</span>`)+
   `<h3>직원</h3>`+people+
   (c?`<small>${c.name}은 ${c.sales}개 판매 후 ${fmt(c.price)}코인에 고용해요.</small>`:button(`남는 작물 자동 진열　${t.auto?'켜짐':'꺼짐'}`,'porter','','sof expandRow'))+
   `<h3>우리 가게</h3>`+openShops+next+`<small>게임을 닫아도 최대 2시간 동안 지점 수익이 쌓여요. 계산원은 진열해 둔 상품만 팔아요. 진열대에서 한 번에 수금하세요.</small>`+
@@ -3506,7 +3509,7 @@ function branchPanel(t){
 function albumPanel(t){
  const n=t.book.length,extra=stampLevel(t)*5;
  const groups=[['밭에서',CROPS.map(c=>c.id)],['축사에서',ANIMALS.map(c=>c.product)],['가공소에서',RECIPES.map(c=>c.id)]];
- return card(line(`첫 판매 ${n} / ${standItems.length}종`,`기본 보너스 +${25+extra}%`)+
+ return card(line(`<span>첫 판매 ${n} / ${standItems.length}종</span>`,`<span class="stallBonus">판매가 +${25+extra}%</span>`)+
  `<div class="buildProgress">${bar(n,standItems.length)}</div><small>직판장에서 새 상품을 팔면 도장이 찍혀요.<br>5종, 12종, 21종을 모을 때마다 시세의 5%를 더 받아요.</small>`,'stack')+
  groups.map(([title,keys])=>`<h3>${title}</h3><div class="albumGrid">`+
  keys.map(id=>`<div class="albumCell ${t.book.includes(id)?'stamped':''}">${symbol(id,39)}<span>${tileLabel(id)}</span></div>`).join('')+'</div>').join('')
