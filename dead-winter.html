@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8">
+<meta name="application-version" content="1.1.0">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a161e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -180,6 +181,10 @@ footer .cta{height:51px;flex:2;font-size:18px;letter-spacing:0}
 @media(min-width:835px) and (min-height:550px){#buffs{top:205px}}
 @media(max-width:360px){#wave{left:52%;padding-inline:4px}#wave small{font-size:9px}.vitals{width:29vw}.ammoLine{font-size:10px}.health{font-size:15px}#clip{font-size:11px}}
 @media(min-aspect-ratio:1/1) and (max-aspect-ratio:13/10) and (min-height:590px){#cover{object-position:60% 50%}#startPanel{width:41vw;left:6%}}
+
+#wave small{white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:0}
+#note .callout{display:block;font-size:clamp(16px,2.6vw,25px);letter-spacing:.005em;color:#ffd6a2}
+@media(max-width:420px){#wave{padding-inline:4px}}
 </style></head>
 <body>
 <main id="root">
@@ -1301,7 +1306,7 @@ function action(id,name,main=false){return '<button '+(main?'class="cta" ':'')+'
 function help(){
  setScene('help');
  const rows=touch?[['이동','왼쪽 화면을 원하는 방향으로 드래그'],['직접 조준','오른쪽 화면을 누른 채 드래그'],['회피 · 공격','대시로 공격을 피하고 수류탄으로 무리를 제압']]:[['이동','W A S D 또는 방향키'],['직접 조준','마우스 왼쪽 버튼 누르기'],['대시 · 수류탄','Space 또는 Shift · G'],['교체 · 장전','Q 또는 숫자 1~6 · R'],['자동 사격 · 일시정지','F · P 또는 Esc']];
- rows.push(['보급소','웨이브를 마칠 때마다 장비 구매'],['보스','5웨이브마다 등장하는 거대 돌연변이']);
+ rows.push(['방어','45초부터 시작해 웨이브마다 5초씩 늘어납니다. 최대 75초까지 버틴 뒤 남은 적을 처치하세요.'],['보급소','웨이브를 마칠 때마다 장비 구매'],['보스','5웨이브마다 종료 15초 전에 등장합니다.']);
  dialog('FIELD MANUAL','플레이 방법','<p>제7검문소를 지키세요. 자동 사격을 켜면 가장 가까운 적을 공격합니다. 직접 조준해 빨간 드럼통을 터뜨릴 수도 있습니다.</p>'+rows.map(([l,v])=>'<div class="guide"><strong>'+l+'</strong><span>'+v+'</span></div>').join(''),action('back','확인',true));
 }
 function options(inGame){
@@ -1319,7 +1324,7 @@ function defeat(){
 let shopTab=0;
 function shop(){
  setScene('shop');shopTab=0;record();
- dialog('WAVE '+pad(G.wave)+'   /   CLEAR','야전 보급소','<p class="shopSummary">'+G.wkills+'명 처치 &nbsp; · &nbsp; 보상 +'+num(G.earned)+' C &nbsp; · &nbsp; 체력 '+Math.ceil(P.hp)+' / '+P.max+'</p><div class="tabs"><button data-tab="0">무기</button><button data-tab="1">강화</button><button data-tab="2">보급품</button></div><div class="catalog" id="catalog"></div>','<div id="balance"></div>'+action('next',(G.wave+1)%5===0?'보스전 시작':'다음 웨이브',true),'shop',false);
+ dialog('WAVE '+pad(G.wave)+'   /   CLEAR    '+waveTime(Math.floor(G.finishTime)),'야전 보급소','<p class="shopSummary">'+G.wkills+'명 처치 &nbsp; · &nbsp; 보상 +'+num(G.earned)+' C &nbsp; · &nbsp; 체력 '+Math.ceil(P.hp)+' / '+P.max+'</p><div class="tabs"><button data-tab="0">무기</button><button data-tab="1">강화</button><button data-tab="2">보급품</button></div><div class="catalog" id="catalog"></div>','<div id="balance"></div>'+action('next',(G.wave+1)%5===0?'보스전 시작':'다음 웨이브',true),'shop',false);
  shopShow();
 }
 function shopShow(){
@@ -1336,12 +1341,13 @@ function order(idx){
  if(G.cash<item.cost){toast('크레딧이 '+(item.cost-G.cash)+' C 부족합니다');return}
  G.cash-=item.cost;item.use();Sound.fx('buy');toast(item.title+' · '+(shopTab===0?'장착 완료':'적용 완료'));shopShow();
 }
+function waveTime(seconds){const t=Math.max(0,Math.ceil(seconds));return pad(Math.floor(t/60))+':'+pad(t%60)}
 function hud(){
  const n=G.wave,slot=weapons[P.gun],clip=P.ammo[P.gun];
  const put=(i,v)=>{if($(i).textContent!==String(v))$(i).textContent=v};
- put('waveN',pad(n));put('left','남은 적 '+(G.queue.length+G.z.length));put('hp',Math.ceil(P.hp));put('maxhp',' / '+P.max);
+ put('waveN',pad(n));const remain=G.duration-G.tk;put('left',remain>0?waveTime(remain)+' · '+G.wkills+'킬':G.clear?'방어 성공':'남은 적 '+G.z.length);$('left').style.color=remain<=10?'#ffae77':'';put('hp',Math.ceil(P.hp));put('maxhp',' / '+P.max);
  $('hpfill').style.width=(100*P.hp/P.max)+'%';$('hpfill').style.background=P.hp>P.max*.3?'#67e8c0':'#ff4a36';
- $('prog').style.width=(100*clamp(G.wkills/G.count))+'%';
+ $('prog').style.width=(100*clamp(G.tk/G.duration))+'%';
  put('cash',num(G.cash));put('gun',slot.name);
  const h=P.reload>0?'장전 '+P.reload.toFixed(1):clip+'<small> / '+slot.mag+'</small>';
  if($('clip').innerHTML!==h)$('clip').innerHTML=h;
@@ -1383,7 +1389,7 @@ function environmentalArt(){
 }
 environmentalArt();
 function resetGame(){
- G={wave:0,t:0,tk:0,spawn:0,kills:0,score:0,combo:0,comboT:0,cash:115,queue:[],z:[],particles:[],rays:[],fly:[],decals:[],items:[],blast:[],pops:[],dots:[],delay:[],dead:[],bar:[],turrets:[],shake:0,hit:0,slow:0,flash:0,groan:1,note:0};
+ G={wave:0,t:0,tk:0,spawn:0,kills:0,score:0,combo:0,comboT:0,cash:115,z:[],particles:[],rays:[],fly:[],decals:[],items:[],blast:[],pops:[],dots:[],delay:[],dead:[],bar:[],turrets:[],shake:0,hit:0,slow:0,flash:0,groan:1,note:0};
  P={...MID,r:16,hp:100,max:100,gun:'pistol',ammo:{pistol:12},nades:3,dash:0,dashCd:0,immune:0,reload:0,fire:0,a:-1.4,anim:0,moving:0,step:0,flash:0,kick:0,rapid:0,rage:0,frost:0,crit:.09,armor:0,boost:1,rate:1,load:1,speed:226,regen:0,up:{}};
  camera={...MID};nextWave()
 }
@@ -1391,23 +1397,56 @@ function record(){
  const d=prefs.diff;prefs.records[d]=Math.max(prefs.records[d],G.score);prefs.waves[d]=Math.max(prefs.waves[d],G.wave);save()
 }
 function showNote(big,small,duration=1.7){
- G.note=duration;$('note').innerHTML='<strong>'+big+'</strong><small>'+small+'</small>';$('note').style.opacity=1;
+ G.note=duration;$('note').innerHTML='<strong class="'+(big.startsWith('WAVE')||big==='CLEAR'?'':'callout')+'">'+big+'</strong><small>'+small+'</small>';$('note').style.opacity=1;
 }
 function nextWave(){
  const n=++G.wave,boss=n%5===0;
- G.wkills=0;G.earned=0;G.tk=0;G.clear=0;G.queue=[];G.spawn=.15;G.combo=0;G.comboT=0;
+ G.wkills=0;G.earned=0;G.tk=0;G.clear=0;G.spawn=0;G.combo=0;G.comboT=0;
  G.bar=barrels.map(([x,y])=>({x,y,r:17,hp:30,kind:'barrel',v:0})).filter(b=>dist(P,b)>70);
  G.z=[];G.fly=[];G.delay=[];G.items=[];G.rays=[];G.pops=[];G.shake=G.hit=G.flash=G.slow=0;
  P.ammo[P.gun]=weapons[P.gun].mag;P.reload=P.dash=P.dashCd=P.fire=0;P.immune=1.1;P.rapid=P.rage=P.frost=0;
- let amount=Math.round((16+5*n)*(boss?.55:1));
- if(boss)G.queue.push('boss');
- for(let j=0;j<amount;j++){
-  const r=Math.random();
-  G.queue.push(n>=6&&r<.08?'brute':n>=4&&r<.155?'spitter':n>=3&&r<.255?'exploder':n>=2&&r<.39?'crawler':n>=2&&r<.57?'runner':'normal');
+ G.duration=Math.min(75,40+n*5);G.bossDue=boss;G.phase=0;G.packs=0;
+ G.gate=n===1?-PI/2:Math.random()*TAU;
+ setScene('play');Sound.fx('start');
+ const signal=boss?'후반에 거대 돌연변이 출현':(['','제7검문소를 사수하라','러너와 크롤러 출현','폭발 감염자 접근','맹독 주의','','중장갑 감염자 출현'][n]||'감염자 무리 접근 중');
+ showNote('WAVE '+pad(n),G.duration+'초 방어  ·  '+signal,1.65);
+}
+function enemyKind(n){
+ const r=Math.random();
+ return n>=6&&r<.052?'brute':n>=4&&r<.135?'spitter':n>=3&&r<.226?'exploder':n>=2&&r<.365?'crawler':n>=2&&r<.55?'runner':'normal'
+}
+function waveStep(s){
+ const n=G.wave,remaining=G.duration-G.tk,alive=G.z.length;
+ if(remaining<=0){
+  if(G.phase!==3){G.phase=3;if(alive)showNote('남은 적을 처치하세요','추가 공격이 멈췄습니다',1.15)}
+  return
  }
- G.count=G.queue.length;G.gate=n===1?-PI/2:Math.random()*TAU;
- setScene('play');Sound.fx(boss?'boss':'start');
- showNote('WAVE '+pad(n),boss?'거대 돌연변이 출현':(['','제7검문소를 사수하라','러너와 크롤러 출현','폭발 감염자 접근','맹독 주의','','중장갑 감염자 출현'][n]||'감염자 무리 접근 중'),1.65);
+ if(G.phase===0&&G.tk>=G.duration*.5){
+  G.phase=1;Sound.fx('pickup');P.nades++;
+  showNote('양쪽에서 접근 중','수류탄 1개 보급',1.2)
+ }
+ if(G.bossDue&&remaining<=15){
+  G.bossDue=false;spawn('boss',G.gate);G.spawn=2.2;
+  Sound.fx('boss');showNote('거대 돌연변이 출현','붉은 돌진 경로를 피하세요',1.32)
+ }
+ if(G.phase<2&&remaining<=10){
+  G.phase=2;G.spawn=.01;Sound.fx('warning');
+  showNote('마지막 공세','10초간 전방위 공격',1.15)
+ }
+ const boss=G.z.some(z=>z.kind==='boss'),cap=Math.min(45,6+n*3)+(G.phase===2?3:0);
+ G.spawn-=s;
+ if(alive>=cap||(G.spawn>0&&(alive>1||!G.packs)))return;
+ if(G.packs>0&&G.tk-G.lastPack<.95)return;
+ // Stagger reinforcements while the previous group closes in.
+ const rush=G.phase===2,split=G.phase>=1;
+ const base=n===1?4:Math.min(10,5+Math.floor((n-1)*.55));
+ const size=Math.min(cap-alive,Math.max(2,base+(rush?(n===1?1:2):0)+(Math.random()<.38?1:0)-(boss?3:0)));
+ for(let i=0;i<size;i++){
+  const offset=rush?(i%3)*TAU/3:split&&i>=Math.ceil(size*.62)?PI:0;
+  spawn(enemyKind(n),G.gate+offset)
+ }
+ G.lastPack=G.tk;G.packs++;G.gate+=rand(1.67,3.58);
+ G.spawn=(n===1?4.13:Math.max(1.68,3.12-.11*n))*(rush?.79:split?.94:1)*(boss?1.28:1);
 }
 function shopList(){
  const upgrades=[['boost','화력 강화','피해량 +22%',280,'bolt',()=>P.boost+=.22,15],['rate','속사 훈련','공격 속도 +15%',270,'ammo',()=>P.rate+=.15,6],['load','빠른 장전','장전 시간 −15%',235,'reload',()=>P.load*=.85,5],['max','체력 강화','최대 체력 +25 · 즉시 회복 25',250,'plus',()=>{P.max+=25;P.hp+=25},8],['armor','방한 장갑','받는 피해 −8%',350,'shield',()=>P.armor+=.08,6],['speed','스노 부츠','이동 속도 +8%',230,'dash',()=>P.speed+=18,4],['crit','정밀 조준','치명타 확률 +9%',245,'target',()=>P.crit+=.09,7],['regen','자가 회복','초당 체력 +0.7',430,'plus',()=>P.regen+=.7,4]];
@@ -1458,7 +1497,7 @@ function pathToPlayer(e){
 function spawn(kind,dir,nearBoss){
  const [hp,speed,dmg,r,pay,pts,sc]=enemies[kind],n=G.wave;
  const big=kind==='boss',mul=big?1+(n-5)*.14:1+(n-1)*.122+Math.max(n-9,0)**1.23*.04;
- const max=Math.ceil(hp*(kind==="normal"?rand(.96,1.102):1)*mul*[.72,1,1.24][prefs.diff]);let loc;
+ const max=Math.ceil(hp*(kind==="normal"?rand(.96,n===1?1.044:1.102):1)*mul*[.72,1,1.24][prefs.diff]);let loc;
  for(let k=0;k<24;k++){
   const a=dir+(k<4?rand(-.38,.38):rand(-PI,PI)),d=nearBoss?rand(70,132):rand(334,465);
   const center=nearBoss||P;
@@ -1546,19 +1585,19 @@ function damage(e,amt,a,kb=90,canCrit=true){
  burst(e.x,e.y,30,crit?8:4,150,['#ff832c','#ffcf7e','#a3222b','#852833'],'chip');Sound.fx('hit',pan(e.x),.79);
  if(e.hp>0)return;
  e.dead=true;G.kills++;G.wkills++;G.combo++;G.comboT=2.65;
- const cash=Math.round(e.pay*(prefs.diff===2?1.4:1));G.cash+=cash;G.earned+=cash;
+ const cash=Math.round(e.pay*(e.kind==='boss'?1:G.wave===1?.36:.25)*(prefs.diff===2?1.4:1));G.cash+=cash;G.earned+=cash;
  G.score+=Math.round(e.pts*(1+.065*Math.min(30,G.combo)));
  Sound.fx('kill',pan(e.x));G.dead.push({...e,t:0,dir:cos(a)>0?1:-1});
  burst(e.x,e.y,20,10,165,['#693338','#942933','#bd4146','#b2ddeb'],'chip');
  G.decals.push({x:e.x,y:e.y,r:rand(16,26)*e.sc,v:rand(0,3),kind:'stain'});
  if(e.kind==='exploder')G.delay.push({x:e.x,y:e.y,t:.12,r:117,dmg:137,danger:e.dmg});
  if(e.kind==='boss'){G.slow=.45;G.delay.push({x:e.x,y:e.y,t:.1,r:185,dmg:250,danger:0});drop(e,'heal');showNote('보스 처치','거대 돌연변이가 쓰러졌다',1.3)}
- else if(Math.random()<.105||G.wkills===6)drop(e);
+ else if(Math.random()<.075||G.wkills===6)drop(e);
 }
 function drop(e,force){G.items.push({x:e.x,y:e.y,kind:force||pick(['heal','nade','rage','rapid','frost','heal']),t:0})}
 function loot(o){
  let label={heal:'체력 +30',nade:'수류탄 +1',rage:'화력 2배',rapid:'속사',frost:'빙결'}[o.kind];
- if(o.kind==='heal'){if(P.hp>=P.max){label='+50 C';G.cash+=50;G.earned+=50}else P.hp=Math.min(P.max,P.hp+30)}
+ if(o.kind==='heal'){if(P.hp>=P.max){label='+25 C';G.cash+=25;G.earned+=25}else P.hp=Math.min(P.max,P.hp+30)}
  else if(o.kind==='nade')P.nades++;
  else P[o.kind]=o.kind==='frost'?4:8;
  Sound.fx(o.kind==='frost'?'ice':'pickup');pop(P.x,P.y,label,'#98ffda',17,70);o.t=99
@@ -1630,8 +1669,8 @@ function enemyStep(e,s){
  e.atk-=step;e.spit-=step;e.special-=step;e.call-=step;e.stun-=step;
  let speed=e.speed*step,canMove=e.stun<=0;
  if(boss){
-  if(e.call<=0&&G.z.length<25){
-   e.call=6.5;for(let j=0;j<3;j++){spawn(pick(['normal','runner']),j*TAU/3,e);G.count++}Sound.fx('groan',pan(e.x))
+  if(G.tk<G.duration&&e.call<=0&&G.z.length<25){
+   e.call=6.5;for(let j=0;j<3;j++){spawn(pick(['normal','runner']),j*TAU/3,e)}Sound.fx('groan',pan(e.x))
   }
   if(e.charge>0){
    e.charge-=step;move(e,cos(e.a)*step*535,sin(e.a)*step*535);e.anim+=step*27;canMove=false;
@@ -1690,10 +1729,7 @@ function tick(seconds){
   effectsStep(s);G.clear-=s;if(G.clear<=0){G.clear=0;shop()}return
  }
  if((G.comboT-=s)<0)G.combo=0;
- if((G.spawn-=s)<=0&&G.queue.length&&G.z.length<59){
-  const amount=G.wave%5===0&&G.tk<1?1:Math.min(G.queue.length,5+Math.floor(Math.random()*3)+Math.floor(G.wave*.12));
-  for(let j=0;j<amount;j++)spawn(G.queue.shift(),G.gate+(j===4&&G.tk>1?2.13:0));G.gate+=rand(1.67,3.58);G.spawn=clamp(2.34-G.wave*.078,.61,2.4)
- }
+ waveStep(s);
  if((G.groan-=s)<0&&G.z.length){G.groan=rand(1.76,3.53);Sound.fx('groan',pan(pick(G.z).x))}
  playerStep(s);
  for(let t of G.turrets){
@@ -1711,10 +1747,10 @@ function tick(seconds){
    move(z,dx*f,dy*f);move(q,-dx*f,-dy*f)
   }
  }
- effectsStep(s);Sound.tick(clamp(.17+G.z.length*.033+close*.081+G.combo*.014),G.wave%5===0,P.hp/P.max);
+ effectsStep(s);Sound.tick(clamp(.16+(G.phase===2?.26:G.phase===1?.08:0)+G.z.length*.033+close*.081+G.combo*.014),G.z.some(z=>z.kind==='boss'),P.hp/P.max);
  if(P.hp<=0){defeat();return}
- if(!G.queue.length&&!G.z.length&&!G.delay.length){
-  G.clear=1.37;const bonus=85+G.wave*18;G.earned+=bonus;G.cash+=bonus;G.score+=350*G.wave;
+ if(G.tk>=G.duration&&!G.z.length&&!G.delay.length){
+  G.clear=1.37;G.finishTime=G.tk;const bonus=95+G.wave*18;G.earned+=bonus;G.cash+=bonus;G.score+=350*G.wave;
   P.hp=Math.min(P.max,P.hp+12);if(G.wave%2===0)P.nades++;
   Sound.fx('clear');showNote('CLEAR','검문소 방어 성공   ·   +'+num(G.earned)+' C',1.39)
  }
