@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8">
-<meta name="application-version" content="2.4.1">
+<meta name="application-version" content="2.5.0">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a161e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -279,6 +279,336 @@ footer .cta{height:51px;flex:2;font-size:18px;letter-spacing:0}
 #box.ops .op4 .op-actions button{min-height:40px}
 #box.ops #body>.op-actions button{min-width:29%}
 @media(max-width:520px){#box.ops #body>.op-actions button{min-width:43%}}
+
+/* The joystick is a resting cue. The player can still start dragging anywhere
+   on the left half. Reserve the camera cutout separately on either side. */
+@media (orientation:landscape) and (max-height:590px) {
+  #root.touch {
+    --field-l:max(12px,calc(env(safe-area-inset-left) + 6px));
+    --field-r:max(12px,calc(env(safe-area-inset-right) + 6px));
+    --field-t:max(8px,calc(env(safe-area-inset-top) + 4px));
+    --grip-b:max(17px,calc(env(safe-area-inset-bottom) + 8px));
+    --tool:clamp(44px,12vh,52px);
+    --skill:clamp(62px,17vh,76px);
+    --pad-gap:clamp(7px,2vh,10px);
+  }
+
+  /* Two full-size actions under the thumb, three utility buttons above.
+     Use actual layout size, not a scaled-down portrait control surface. */
+  #root.touch #actions {
+    transform:none;
+    right:max(19px,var(--field-r));
+    bottom:var(--grip-b);
+    width:calc(3 * var(--tool) + 2 * var(--pad-gap));
+    height:calc(var(--skill) + var(--tool) + var(--pad-gap) + 6px);
+  }
+  #root.touch #actions button {
+    width:var(--tool);
+    height:var(--tool);
+    min-height:var(--tool);
+    bottom:auto;
+    top:0;
+    flex-direction:column;
+    gap:2px;
+    border-radius:34%;
+    font-size:10px;
+    line-height:1;
+    background:linear-gradient(#203245d9,#06121fdf);
+    border:1px solid #c0dbe87d;
+    box-shadow:0 2px 5px #010a133d,inset 0 1px 2px #def9ff1f;
+    color:#e6f3ff;
+    touch-action:none;
+  }
+  #root.touch #actions button:active { transform:scale(.94);filter:brightness(1.4) }
+  #root.touch #actions button i { font-size:19px }
+  #root.touch #actions #auto { left:0;right:auto }
+  #root.touch #actions #auto.on {
+    background:linear-gradient(#0b423ce6,#09251fe0);
+    color:#8dffdb;
+    border-color:#68e3be;
+  }
+  #root.touch #actions #swap { right:calc(var(--tool) + var(--pad-gap)) }
+  #root.touch #actions #reload { right:0 }
+  #root.touch #actions :is(#dash,#nade) {
+    top:auto;
+    bottom:0;
+    width:var(--skill);
+    height:var(--skill);
+    border-radius:50%;
+    border-width:2px;
+    padding:7px 0 2px;
+    font-size:11px;
+    font-weight:800;
+    gap:1px;
+    box-shadow:inset 0 0 0 3px #04112561,inset 0 2px 12px #ffffff17,0 3px 9px #0005;
+  }
+  #root.touch #actions #dash {
+    right:3px;
+    color:#cefbff;
+    background:radial-gradient(ellipse at 50% 18%,#216184dc,#062237e8 78%);
+    border-color:#8ee6ff;
+  }
+  #root.touch #actions #nade {
+    right:calc(3px + var(--skill) + var(--pad-gap));
+    color:#ffe8c9;
+    background:radial-gradient(ellipse at 50% 18%,#884026df,#36170ee6 78%);
+    border-color:#ffa75d;
+  }
+  #root.touch #actions :is(#dash,#nade) i { font-size:clamp(26px,7vh,32px) }
+  #root.touch #actions b {
+    display:grid;
+    place-items:center;
+    top:-7px;
+    right:-2px;
+    min-width:22px;
+    height:19px;
+    border-radius:6px;
+    border:1px solid #ffb068;
+    padding:0 4px;
+    background:#a0330e;
+    font:bold 12px/1 Arial,sans-serif;
+    font-variant-numeric:tabular-nums;
+    pointer-events:none;
+  }
+  #root.touch #actions #cool { background:#062635;border-color:#95eaff }
+  #root.touch #actions #dash:has(#cool:not([hidden])) { opacity:1!important;border-color:#82b3c7ab }
+  #root.touch #dash:has(#cool:not([hidden])) :is(i,span) { opacity:.55 }
+
+  #root.touch :is(#stick,#aimStick) {
+    width:90px;
+    height:90px;
+    background:radial-gradient(#05192c1c 35%,#0616255e 65%,#08132280);
+    border:1px solid #bee9ff77;
+    box-shadow:inset 0 0 0 4px #c2e4ff10,0 2px 6px #0002;
+    pointer-events:none;
+  }
+  #root.touch #stick {
+    left:max(87px,calc(var(--field-l) + 56px));
+    top:calc(100% - var(--grip-b) - 64px);
+  }
+  #root.touch :is(#stick,#aimStick) div {
+    width:38px;
+    height:38px;
+    left:calc(50% - 19px);
+    top:calc(50% - 19px);
+    background:linear-gradient(#def8ff91,#8db6cc70);
+    box-shadow:0 2px 6px #01101f55,inset 0 2px 7px #d0f1ff30;
+    border:1px solid #d0f7ffad;
+  }
+  #root.touch #stick::before {
+    content:"";
+    position:absolute;
+    inset:3px;
+    background:#ecfaff9c;
+    clip-path:polygon(50% 50%,50% 0,56% 7%,44% 7%,50% 0,
+      50% 50%,100% 50%,93% 56%,93% 44%,100% 50%,
+      50% 50%,50% 100%,44% 93%,56% 93%,50% 100%,
+      50% 50%,0 50%,7% 44%,7% 56%,0 50%);
+  }
+
+  /* Keep the fighting area clear. Time and wave share one line. */
+  #root.touch #condition {
+    top:var(--field-t);
+    left:var(--field-l);
+    padding:5px 9px;
+    background:linear-gradient(115deg,#071520ef,#08121bad);
+  }
+  #root.touch #portrait { display:none }
+  #root.touch .vitals { width:clamp(110px,18vw,146px) }
+  #root.touch .health { font-size:15px;gap:4px }
+  #root.touch .health i,#root.touch #clip { font-size:13px }
+  #root.touch .health span,#root.touch #clip small { font-size:10px }
+  #root.touch #hpbar { margin:3px 0;height:4px }
+  #root.touch .ammoLine { font-size:11px;line-height:1.1 }
+  #root.touch #wave {
+    display:grid;
+    grid-template-columns:auto auto;
+    align-items:center;
+    justify-content:space-around;
+    left:50%;
+    top:var(--field-t);
+    min-width:0;
+    width:clamp(169px,30vw,196px);
+    max-width:none;
+    font-size:13px;
+    letter-spacing:0;
+    padding:5px 10px 3px;
+    white-space:nowrap;
+  }
+  #root.touch #wave strong { font-size:15px;letter-spacing:0 }
+  #root.touch #waveLabel,#root.touch #wave small { font-size:11px }
+  #root.touch #track { grid-column:1/-1;margin:4px 0 0 }
+  #root.touch #bossBar {
+    top:calc(var(--field-t) + 37px);
+    padding-top:1px;
+    width:clamp(177px,30vw,240px);
+    max-width:none;
+    font-size:11px;
+    line-height:1.25;
+    letter-spacing:0;
+  }
+  #root.touch #bossBar>div+div { margin:3px 0 0;height:5px }
+  #root.touch.running #top { right:var(--field-r);top:var(--field-t);gap:6px }
+  #root.touch.running #top button { width:44px;height:44px;min-height:44px;font-size:18px }
+  #root.touch #money {
+    top:calc(var(--field-t) + 5px);
+    right:calc(var(--field-r) + 102px);
+    padding:0 8px;
+    height:32px;
+    gap:4px;
+    font-size:14px;
+  }
+  #root.touch #money i { font-size:15px }
+  #root.touch #buffs {
+    left:var(--field-l);
+    top:calc(var(--field-t) + 57px);
+    gap:3px;
+    font-size:10px;
+  }
+  #root.touch #buffs span { padding:3px 5px }
+  #root.touch #streak { right:var(--field-r);top:calc(var(--field-t) + 49px);font-size:16px }
+  #root.touch #streak small { font-size:10px }
+  #root.touch #note {
+    top:calc(var(--field-t) + 57px);
+    width:max-content;
+    max-width:52vw;
+    padding:4px 9px;
+    line-height:1.1;
+    border-radius:3px;
+    background:#03121fd6;
+    font-size:13px;
+  }
+  #root.touch #bossBar:not([hidden])~#note { top:calc(var(--field-t) + 66px) }
+  #root.touch #note strong,#root.touch #note .callout {
+    font-size:13px;
+    line-height:1.3;
+    display:inline;
+  }
+  #root.touch #note small {
+    padding:0;
+    margin-left:6px;
+    display:inline;
+    color:#e3eef6;
+    background:none;
+    font-size:11px;
+    letter-spacing:0;
+    line-height:1.4;
+  }
+  #root.touch #hud:not([hidden])~#toast {
+    top:auto;
+    bottom:var(--grip-b);
+    transform:translateX(-50%);
+    padding:7px 10px;
+    font-size:12px;
+    max-width:36vw;
+    text-align:center;
+    white-space:normal;
+    word-break:keep-all;
+  }
+}
+@media (orientation:landscape) and (max-height:590px) and (max-width:739px) {
+  #root.touch #money { right:var(--field-r);top:calc(var(--field-t) + 49px);height:24px }
+  #root.touch #streak { top:calc(var(--field-t) + 78px) }
+  #root.touch #wave { width:min(36vw,171px);padding-inline:7px }
+  #root.touch #note strong,#root.touch #note .callout { font-size:12px }
+  #root.touch #hud:not([hidden])~#toast { max-width:31vw }
+}
+@media (orientation:landscape) and (min-width:835px) and (min-height:550px) and (max-height:590px) {
+  #root.touch #buffs { top:204px }
+}
+
+#briefing{gap:7px}
+#briefing button{min-width:0;min-height:43px;gap:4px}
+#briefing #store{color:#ffdc9a;border-color:#ffc26566;background:linear-gradient(115deg,#412c1bea,#151d26ee)}
+#briefing #store i{color:#ffbe58}
+#offer:empty{display:none}
+#offer .bonus{display:flex;color:#ffda8a;width:100%;min-height:60px;text-align:left;justify-content:flex-start;gap:12px;padding:8px 13px;border:1px solid #d99340cc;background:linear-gradient(115deg,#4b321c,#291e16 52%,#241e19);box-shadow:inset 3px 0 #ffae4e;white-space:normal;margin:3px 0}
+#offer .life{color:#9effdb;border-color:#4ee4beab;background:linear-gradient(110deg,#0c443e,#092428);box-shadow:inset 3px 0 #5ff4bc}
+#offer i{font-size:29px;flex-shrink:0}
+#offer span{display:block;flex:1;min-width:0}
+#offer strong{font-size:16px;font-weight:850;line-height:1.25;display:block}
+#offer small{display:block;font-size:12px;line-height:1.45;font-weight:550;color:#eef5fe;margin-top:2px;font-variant-numeric:tabular-nums;word-break:keep-all}
+#offer b{font-size:11px;background:#06142070;border:1px solid #dec99f46;padding:6px 7px;border-radius:4px;flex-shrink:0}
+.benefit-done{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:#78efd2;min-height:34px;background:#0b3236;border:1px solid #4198845c;margin:4px 0;border-radius:3px}
+#box.store{width:min(760px,100%);border-top-color:#ecac58}
+#box.store .kicker{color:#f6bc71}
+#storeState{font-size:13px;color:#8aeedb;margin-top:6px}
+#storeState:empty{display:none}
+#bundles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.supplyCard{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:11px;padding:14px 10px;min-height:94px;text-align:left;position:relative;overflow:hidden;background:linear-gradient(105deg,#243d4f,#0c1d2c 75%);border-color:#374e61}
+.supplyCard:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--accent)}
+.supplyCard:disabled{opacity:1;filter:none;cursor:default}
+.supplyCard i{width:42px;height:46px;position:relative;color:var(--accent);font-size:29px;background:linear-gradient(0deg,#0a1623,#23303c);border:1px solid currentColor;border-radius:7px 7px 14px 14px;box-shadow:0 8px 18px #0003}
+.supplyCard i b{position:absolute;background:var(--accent);color:#101c29;bottom:-5px;right:-5px;font:bold 12px Arial;border-radius:3px;padding:2px 4px}
+.supplyCard strong{font-size:16px;font-weight:850;display:block;color:white}
+.supplyCard small{display:block;font-size:12px;font-weight:550;line-height:1.45;color:#c1d7e3;margin-top:4px;word-break:keep-all}
+.supplyCard em{font-size:13px;font-weight:800;color:#ffe5a0;white-space:nowrap;border-radius:4px;background:#47311f;padding:7px 6px;border:1px solid #b7824e80}
+.supplyCard.mine em{color:#71eaca;background:#123a38;border-color:#51f8d34d}
+#body #storeNote{font-size:13px;color:#b8d2dd;margin-top:0}
+#box.store footer .cta{flex:1.45}
+#box.store footer button{min-width:0}
+.viewRow{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #accde529;padding:9px 0;font-size:14px}
+.viewRow div{display:flex;gap:5px}
+.viewRow button{min-width:52px;min-height:39px;font-size:13px}
+#adPrivacy{width:100%;font-size:13px;margin-top:8px}
+#toast{max-width:92%;white-space:normal;word-break:keep-all;text-align:center;z-index:15;line-height:1.45}
+#promo{position:absolute;inset:0;background:#030913;z-index:17}
+#promoFilm{display:block;width:100%;height:100%}
+.promoHead{position:absolute;left:var(--lr);right:var(--lr);top:var(--top);display:flex;gap:6px;justify-content:space-between;align-items:center;font-size:13px}
+.promoHead button,.promoHead b{font-size:13px;background:#050d19e3;padding:7px 13px;border-radius:5px}
+.promoHead b{color:#f5dcb1}
+#promoBar{position:absolute;bottom:0;left:0;width:0;border-top:4px solid #ff693e}
+@media(max-width:680px){
+ #bundles{grid-template-columns:1fr}
+ .supplyCard{min-height:75px;padding:10px;gap:9px}
+ .supplyCard strong{font-size:15px}
+ #box.store footer button{font-size:14px}
+ #box.store footer .cta{font-size:15px}
+ #offer .bonus{padding:9px 10px;gap:9px}
+ #offer small{font-size:11px}
+ #offer b{font-size:10px;padding:5px}
+ #offer i{font-size:22px}
+ #offer strong{font-size:15px}
+ #box.loss footer button.cta{font-size:16px}
+}
+@media(max-height:590px) and (orientation:landscape){
+ #box:is(.store,.shop,.loss,.result) header{padding:8px 14px 6px}
+ #box:is(.store,.shop,.loss,.result) h2{font-size:20px;margin:0}
+ #box:is(.store,.shop,.loss,.result) #body{padding:0 14px}
+ #box:is(.store,.shop,.loss,.result) footer{padding:8px 14px 10px}
+ #box:is(.store,.shop,.loss,.result) footer button{min-height:40px;height:42px;font-size:15px}
+ #box.store #body #storeNote{font-size:12px;margin-bottom:6px}
+ #bundles{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .supplyCard{grid-template-columns:34px minmax(0,1fr) auto;gap:8px;min-height:63px;padding:7px 9px}
+ .supplyCard i{width:33px;height:37px;font-size:23px}
+ .supplyCard strong{font-size:14px}
+ .supplyCard em,.supplyCard small{font-size:11px;line-height:1.3}
+ .supplyCard small{margin-top:2px}
+ #offer .bonus{padding:5px 12px;margin:2px 0 6px;min-height:48px}
+ #offer i{font-size:23px}
+ #offer small{font-size:11px}
+ #offer strong{font-size:15px}
+ #box.shop #offer span{display:flex;align-items:center;gap:13px}
+ #box.shop #body .shopSummary{display:block;font-size:12px;margin:3px 0 6px}
+ #box.shop #body .saved{display:inline;margin-left:6px}
+ #box.shop .tabs{margin-bottom:6px}
+ #box.shop .catalog{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #box.shop .catalog button{padding:6px 9px;min-height:58px;gap:7px}
+ #box.shop .catalog button>i{font-size:22px}
+ #box.shop .item strong,#box.shop .price{font-size:13px}
+ #box.shop .item small{font-size:11px}
+ #box .stats{margin:2px 0 6px}
+ #box .stat{padding:6px 2px}
+ #box .stat strong{font-size:16px}
+ #box.loss #body p,#box.result #body p{font-size:12px;margin:4px 0 7px}
+ #briefing button{min-height:40px;font-size:12px}
+ #briefing{gap:5px;margin-top:5px}
+}
+@media(max-height:375px) and (orientation:landscape),(max-width:350px){
+ #briefing i{display:none!important}
+ #briefing button{font-size:11px}
+ #offer .bonus b{max-width:66px;line-height:1.3;text-align:center}
+}
 </style></head>
 <body>
 <main id="root">
@@ -297,6 +627,7 @@ footer .cta{height:51px;flex:2;font-size:18px;letter-spacing:0}
   <button class="cta" id="start"><span id="startText">생존 시작</span><i data-i="forward"></i></button>
   <nav id="briefing">
    <button id="missions"><i data-i="map"></i>작전 선택</button>
+   <button id="store"><i data-i="coin"></i>특별 보급</button>
    <button id="how"><i data-i="help"></i>도움말</button>
   </nav>
  </div>
@@ -335,6 +666,11 @@ footer .cta{height:51px;flex:2;font-size:18px;letter-spacing:0}
  <div class="cin-info"><span id="cinSector"></span><button id="skip">건너뛰기 <i data-i="forward"></i></button></div>
  <div id="cinCaption" aria-live="polite"></div><div id="cinProgress"></div>
 </div>
+<section id="promo" role="dialog" aria-modal="true" aria-label="데드윈터 홍보 영상" hidden>
+ <canvas id="promoFilm"></canvas>
+ <div class="promoHead"><b>자체 홍보 · <span id="promoLeft">12초</span></b><button data-a="stopPromo">보상 없이 닫기 <i data-i="close"></i></button></div>
+ <div id="promoBar"></div>
+</section>
 <div id="toast" role="status"></div>
 </main>
 <script>
@@ -2205,13 +2541,13 @@ function action(id,name,main=false){return '<button '+(main?'class="cta" ':'')+'
 function help(){
 setScene('help');
 const rows=touch?[['이동','왼쪽 화면을 원하는 방향으로 드래그'],['직접 조준','오른쪽 화면을 누른 채 드래그'],['회피 · 공격','대시로 공격을 피하고 수류탄으로 무리를 제압']]:[['이동','W A S D 또는 방향키'],['직접 조준','마우스 왼쪽 버튼 누르기'],['대시 · 수류탄','Space 또는 Shift · G'],['교체 · 장전','Q 또는 숫자 1~6 · R'],['자동 사격 · 일시정지','F · P 또는 Esc']];
-rows.push(['방어','45초부터 시작해 웨이브마다 5초씩 늘어납니다. 최대 75초까지 버틴 뒤 남은 적을 처치하세요.'],['보급소','웨이브를 마칠 때마다 장비 구매'],['보스','다섯 구역에 서로 다른 보스가 6종씩 있습니다. 5웨이브마다 종료 15초 전에 등장하며, 시간이 끝나도 보스를 쓰러뜨려야 합니다.'],['탈출','각 구역에서 30웨이브를 버티세요. 서울에서 헬기로 인천항에 도착한 뒤 구조정으로 제주에 건너갑니다. 제주를 탈출하면 수송기를 타고 오사카로 향합니다. 마지막 신칸센으로 도쿄까지 이동하세요.'],['자동 저장','작전 중 매 보급소에서 장비와 진행 상황을 이 기기에 저장합니다. 무한 생존은 저장되지 않습니다.']);
+rows.push(['구조','사망 시 웨이브마다 한 번, 이어하기를 선택하면 체력과 탄창을 채우고 4초간 무적이 됩니다.'],['추가 보상','보급소에서 이번 웨이브의 크레딧을 한 번 더 받을 수 있습니다. 구역 마지막 보상은 다음 보급소로 이월됩니다.'],['방어','45초부터 시작해 웨이브마다 5초씩 늘어납니다. 최대 75초까지 버틴 뒤 남은 적을 처치하세요.'],['보급소','웨이브를 마칠 때마다 장비 구매'],['보스','다섯 구역에 서로 다른 보스가 6종씩 있습니다. 5웨이브마다 종료 15초 전에 등장하며, 시간이 끝나도 보스를 쓰러뜨려야 합니다.'],['탈출','각 구역에서 30웨이브를 버티세요. 서울에서 헬기로 인천항에 도착한 뒤 구조정으로 제주에 건너갑니다. 제주를 탈출하면 수송기를 타고 오사카로 향합니다. 마지막 신칸센으로 도쿄까지 이동하세요.'],['자동 저장','작전 중 매 보급소에서 장비와 진행 상황을 이 기기에 저장합니다. 무한 생존은 저장되지 않습니다.']);
 dialog('FIELD MANUAL','플레이 방법','<p>서울 제7검문소, 인천 오염항, 제주 화산지대, 오사카 수몰역, 도쿄 시부야 교차로를 지키세요. 자동 사격을 켜면 가장 가까운 적을 공격합니다. 직접 조준해 빨간 드럼통을 터뜨릴 수도 있습니다.</p>'+rows.map(([l,v])=>'<div class="guide"><strong>'+l+'</strong><span>'+v+'</span></div>').join(''),action('back','확인',true));
 }
 function options(inGame){
 if(inGame)setScene('pause');else setScene('help');
 const sliders=[['music','배경음악'],['fx','효과음']].map(([key,name])=>'<label>'+name+'<input type="range" id="s'+key+'" min="0" max="100" value="'+Math.round(prefs[key]*100)+'"></label>').join('');
-dialog(inGame?missionTitle(G)+'  /  WAVE '+pad(G.wave)+'   /   '+num(G.score)+' PTS':'AUDIO & DISPLAY',inGame?'일시정지':'설정',sliders+[['auto','자동 사격'],['shake','화면 흔들림']].map(([key,label])=>'<div class="opts">'+label+'<button data-pref="'+key+'" class="'+(prefs[key]?'on':'')+'">'+(prefs[key]?'켜짐':'꺼짐')+'</button></div>').join(''),(inGame?action('quit','나가기'):'')+action('back',inGame?'계속하기':'확인',true));
+dialog(inGame?missionTitle(G)+'  /  WAVE '+pad(G.wave)+'   /   '+num(G.score)+' PTS':'AUDIO & DISPLAY',inGame?'일시정지':'설정',Supply.orientationUI()+sliders+[['auto','자동 사격'],['shake','화면 흔들림']].map(([key,label])=>'<div class="opts">'+label+'<button data-pref="'+key+'" class="'+(prefs[key]?'on':'')+'">'+(prefs[key]?'켜짐':'꺼짐')+'</button></div>').join(''),(inGame?action('quit','나가기'):'')+action('back',inGame?'계속하기':'확인',true));
 for(const key of ['music','fx'])$('s'+key).oninput=e=>{prefs[key]=e.target.value/100;prefs.mute=false;setSound();save()};
 $('sfx').onchange=()=>Sound.fx('click');
 }
@@ -2219,20 +2555,22 @@ function stats(rows){return '<div class="stats">'+rows.map(([k,v])=>'<div class=
 function defeat(){
 setScene('over');Sound.fx('over');record();
 const resume=G.mode==='story'&&getCp(G.zone);
-dialog('SIGNAL LOST','생존 실패',stats([['도달 웨이브',pad(G.wave)],['처치',G.kills],['최종 점수',num(G.score)]])+'<p>생존 시간 '+Math.floor(G.t/60)+'분 '+Math.floor(G.t%60)+'초 &nbsp; · &nbsp; 최고 점수 '+num(prefs.records[HARD])+'점</p>',action('menu','메인으로')+action('restart',resume?'보급소에서 재개':'다시 도전',true),'',false);
+dialog('SIGNAL LOST','생존 실패',stats([['도달 웨이브',pad(G.wave)],['처치',G.kills],['최종 점수',num(G.score)]])+'<p>생존 시간 '+Math.floor(G.t/60)+'분 '+Math.floor(G.t%60)+'초 &nbsp; · &nbsp; 최고 점수 '+num(prefs.records[HARD])+'점</p><div id="offer"></div>',action('menu','메인으로')+action('restart',resume?'보급소에서 재개':'다시 도전',true),'loss',false);
+Supply.drawOffer();
 }
 let shopTab=0;
 function shop(){
-setScene('shop');shopTab=0;saveCheckpoint();record();
-dialog(missionTitle(G)+'   /   WAVE '+pad(G.wave)+' CLEAR','야전 보급소','<p class="shopSummary">'+G.wkills+'명 처치 &nbsp; · &nbsp; 보상 +'+num(G.earned)+' C &nbsp; · &nbsp; 체력 '+Math.ceil(P.hp)+' / '+P.max+'</p><div class="tabs"><button data-tab="0">무기</button><button data-tab="1">강화</button><button data-tab="2">보급품</button></div><div class="catalog" id="catalog"></div>','<div id="balance"></div>'+action('toHome','메인')+action('next',(G.wave+1)%5===0?'보스전 시작':'다음 웨이브',true),'shop',false);
+setScene('shop');shopTab=0;Supply.collectReserve();saveCheckpoint();record();
+dialog(missionTitle(G)+'   /   WAVE '+pad(G.wave)+' CLEAR','야전 보급소','<div id="offer"></div><p class="shopSummary">'+G.wkills+'명 처치 &nbsp; · &nbsp; 보상 +'+num(G.earned)+' C &nbsp; · &nbsp; 체력 '+Math.ceil(P.hp)+' / '+P.max+'</p><div class="tabs"><button data-tab="0">무기</button><button data-tab="1">강화</button><button data-tab="2">보급품</button></div><div class="catalog" id="catalog"></div>','<div id="balance"></div>'+action('toHome','메인')+action('next',(G.wave+1)%5===0?'보스전 시작':'다음 웨이브',true),'shop',false);
 shopShow();
 }
 function shopShow(){
+Supply.drawOffer();
 $('balance').innerHTML=ico('coin')+num(G.cash);
 D.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',+b.dataset.tab===shopTab));
 const items=shopList()[shopTab];
 $('catalog').innerHTML=items.map((it,i)=>'<button data-buy="'+i+'" class="'+(it.active?'active':it.cost>G.cash?'poor':'')+'"><i>'+ico(it.ico)+'</i><div class="item"><strong>'+it.title+'</strong><small>'+it.desc+'</small></div><span class="price">'+(it.label||ico('coin')+it.cost)+'</span></button>').join('');
-D.querySelector('.shopSummary').innerHTML=G.wkills+'명 처치 &nbsp; · &nbsp; 보상 +'+num(G.earned)+' C &nbsp; · &nbsp; 체력 '+Math.ceil(P.hp)+' / '+P.max+
+D.querySelector('.shopSummary').innerHTML=G.wkills+'명 처치 &nbsp; · &nbsp; 보상 +'+num(G.earned*(G.doubled?2:1))+' C'+(G.transferred?' · 이월 +'+num(G.transferred)+' C':'')+' &nbsp; · &nbsp; 체력 '+Math.ceil(P.hp)+' / '+P.max+
 (G.mode==='story'?'<span class="saved">'+(savedLocally?'자동 저장됨':'저장할 수 없음')+'</span>':'');
 }
 function order(idx){
@@ -2307,6 +2645,7 @@ if(zone){P.ammo.smg=weapons.smg.mag;P.gun='smg';P.nades++;G.cash=420}
 if(zone>=2){P.gun='rifle';P.ammo.rifle=30;P.nades=3+zone;G.cash=zone===4?720:zone===3?640:510}
 if(zone>=3)P.ammo.shotgun=7;
 }
+Supply.kit(!checkpoint);
 camera={x:P.x,y:P.y};boundView();
 if(checkpoint){shop();render()}else nextWave()
 }
@@ -2318,6 +2657,8 @@ G.note=duration;$('note').innerHTML='<strong class="'+(big.startsWith('WAVE')||b
 }
 function nextWave(){
 const n=++G.wave,boss=n%5===0;
+G.revived=G.doubled=false;G.transferred=0;
+if(boss&&Supply.owns('grenade'))P.nades+=2;
 G.wkills=0;G.earned=0;G.tk=0;G.clear=0;G.spawn=0;G.combo=0;G.comboT=0;
 G.bar=barrels.map(([x,y])=>({x,y,r:17,hp:30,kind:'barrel',v:0})).filter(b=>dist(P,b)>70);
 G.z=[];G.web=0;G.hazards=[];G.slick=[];G.fly=[];G.delay=[];G.items=[];G.rays=[];G.pops=[];G.shake=G.hit=G.flash=G.slow=0;
@@ -2436,7 +2777,7 @@ return z;
 function dash(){
 if(state!=='play'||P.dashCd>0||G.clear)return;
 let v=motion(),a=hyp(v.x,v.y)>.1?Math.atan2(v.y,v.x):P.a+PI;
-P.dx=cos(a);P.dy=sin(a);P.dash=.16;P.immune=.35;P.dashCd=2.45;Sound.fx('dash')
+P.dx=cos(a);P.dy=sin(a);P.dash=.16;P.immune=Math.max(P.immune,.35);P.dashCd=2.45;Sound.fx('dash')
 }
 function reload(){
 if(state!=='play'||P.reload>0||P.ammo[P.gun]===weapons[P.gun].mag)return;
@@ -2661,7 +3002,7 @@ hazardsStep(s);if(G.zone)portFloorStep(s);effectsStep(s);Sound.tick(clamp(.16+(G
 if(P.hp<=0){defeat();return}
 if(G.tk>=G.duration&&!G.z.length&&!G.delay.length&&!G.bossDue){
 G.clear=1.37;G.finishTime=G.tk;const bonus=95+G.wave*18;G.earned+=bonus;G.cash+=bonus;G.score+=350*G.wave;
-P.hp=Math.min(P.max,P.hp+12);if(G.wave%2===0)P.nades++;
+P.hp=Math.min(P.max,P.hp+12+(Supply.owns('medic')?10:0));if(G.wave%2===0)P.nades++;
 Sound.fx('clear');showNote('CLEAR',G.wave===30&&G.mode==='story'?(G.zone===1?'구조정 접안 중 · 제주로 이동합니다':G.zone===2?'수송기 도착 · 오사카로 이동합니다':G.zone===3?'신칸센 도착 · 도쿄로 이동합니다':'구조 헬기 접근 중'):['검문소','항만','관측소','수몰역','교차로'][G.zone]+' 방어 성공   ·   +'+num(G.earned)+' C',1.39)
 }
 }
@@ -12639,7 +12980,7 @@ function getCp(zone){return prefs.checkpoints[slotKey(zone)]}
 function saveCheckpoint(){
 if(G.mode!=='story'||G.wave>=30||state!=='shop')return;
 const cp={};
-for(const k of ['wave','t','kills','score','cash','wkills','earned','finishTime','turrets'])cp[k]=G[k];
+for(const k of ['wave','t','kills','score','cash','wkills','earned','doubled','transferred','finishTime','turrets'])cp[k]=G[k];
 cp.player={...P,flash:0,kick:0,dash:0,fire:0,reload:0,moving:0,immune:0,rapid:0,rage:0,frost:0};
 prefs.checkpoints[slotKey(G.zone)]=JSON.parse(JSON.stringify(cp));
 save()
@@ -12697,7 +13038,7 @@ delete prefs.checkpoints[slotKey(G.zone)];
 prefs.unlocked=Math.max(prefs.unlocked,G.zone+1);prefs.zone=Math.min(G.zone+1,areas.length-1);
 prefs.victories=prefs.victories||{};
 prefs.victories[G.zone]={kills:G.kills,score:G.score,t:G.t,diff:HARD};
-save();beginFilm()
+Supply.finishZone();save();beginFilm()
 }
 let filmTime=0,filmLine=-1,filmReplay=false;
 function replayEnding(zone){
@@ -12749,7 +13090,8 @@ z===2?'일본 오사카에 도착했습니다. 돌격소총과 산탄총, 수류
 z===1?'구조정이 제주에 도착했습니다. 돌격소총과 수류탄 5개를 챙겨 한라산 관측소로 올라가세요.':'인천 오염항에서 구조 신호가 잡혔습니다. 기관단총과 수류탄 4개를 챙겨 부두로 출동하세요.';
 const go=z===4?opButton('infinite',4,'무한 생존','cta'):opButton('select',next,dest+(cp?' 이어하기':' 출동'),'cta');
 const foot=preview?action('menu','메인으로')+action('missions','작전 선택',true):action(filmReplay?'missions':'menu',filmReplay?'작전 선택':'메인으로')+go;
-dialog((preview?'PREVIEW':'EVACUATED')+'    /    '+areas[z],['서울 탈출 성공','제주 상륙','오사카 도착','도쿄 도착','구조 작전 완료'][z],report+'<p>'+story+'</p>'+(z===4||filmReplay?'':'<div class="unlocks">'+ico('check')+' '+areas[next]+' · 무한 생존 해금</div>'),foot,'result',false)
+dialog((preview?'PREVIEW':'EVACUATED')+'    /    '+areas[z],['서울 탈출 성공','제주 상륙','오사카 도착','도쿄 도착','구조 작전 완료'][z],report+'<p>'+story+'</p>'+(!filmReplay?'<div id="offer"></div>':'')+(z===4||filmReplay?'':'<div class="unlocks">'+ico('check')+' '+areas[next]+' · 무한 생존 해금</div>'),foot,'result',false);
+if(!filmReplay)Supply.drawOffer()
 }
 
 const portKinds=['normal','runner','crawler','exploder','spitter','brute'];
@@ -12833,6 +13175,346 @@ ctx.restore()
 }
 
 ;
+function drawHouseFilm(c,w,h,t){
+if(!(w>0&&h>0))return;
+t=Math.max(0,Math.min(12,t));
+const wide=w/h>1.22,unit=Math.min(wide?w*.46:w,h*(wide?.91:.71)),cx=w*(wide?.72:.5);
+const chapter=Math.floor((t-2)/1.5),intro=t<2,outro=t>=9.5,card=!intro&&!outro;
+const u=intro?t/2:outro?(t-9.5)/2.5:(t-2-chapter*1.5)/1.5;
+const z=card?chapter:0,ink=['#76dcff','#53ffd6','#ff8b46','#fc7eb8','#ff6041'][z];
+const ramp=(v)=>Math.max(0,Math.min(v,1)),ease=1-(1-ramp(u*3.7))**3;
+const noise=i=>{const v=Math.sin(i*27.317+2)*4193;return v-Math.floor(v)};
+function block(x,y,a,b,color){c.fillStyle=color;c.fillRect(x,y,a,b)}
+function circle(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
+function glow(x,y,r,hex){
+const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,hex);g.addColorStop(1,hex.slice(0,7)+'00');
+block(x-r,y-r,r*2,r*2,g)
+}
+function fade(up=false){
+const g=c.createLinearGradient(0,0,up?0:w,up?h:0);
+g.addColorStop(0,up?'#02091658':'#020c18fc');
+g.addColorStop(up?.44:.33,up?'#02091600':'#031323d9');
+g.addColorStop(up?.74:.67,up?'#030e1ada':'#030d1900');
+g.addColorStop(1,up?'#020a15ff':'#030d1900');block(0,0,w,h,g)
+}
+const anchor=wide?w*.085:w*.5,base=wide?h*.545:h*.728;
+function type(s,y,px,color,x=anchor,weight=900,align=wide?'left':'center',max=w*(wide?.435:.92)){
+c.save();c.fillStyle=color;c.textBaseline='middle';c.textAlign=align;
+c.font=weight+' '+px+'px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+c.shadowColor='#010810ef';c.shadowBlur=px*.3;c.shadowOffsetY=px*.07;
+c.fillText(s,x,y,max);c.restore()
+}
+c.save();
+block(0,0,w,h,'#030b18');
+if(!card){
+const art=$('cover');
+if(art?.naturalWidth){
+const scale=Math.max(w/art.naturalWidth,h/art.naturalHeight)*(intro?1.6-.31*u:1.02+.11*u);
+const dw=art.naturalWidth*scale,dh=art.naturalHeight*scale;
+const x=Math.max(w-dw,Math.min(0,cx-.756*dw)),y=Math.max(h-dh,Math.min(0,h*(wide?.37:.325)-dh*.21));
+c.drawImage(art,x,y,dw,dh)
+}
+fade(!wide);
+if(wide)glow(w*.43,h*.75,h*.44,'#e7531e49');
+}else{
+const foot=wide?h*.805:Math.min(h*.566,h*.43+unit*.35),cy=wide?h*.514:h*.407;
+const sky=c.createLinearGradient(0,0,0,h);
+sky.addColorStop(0,'#030714');sky.addColorStop(.5,ink+'4a');sky.addColorStop(1,'#030b1a');
+block(0,0,w,h,sky);
+glow(cx,cy,unit*.78,ink+'b0');
+circle(cx,cy,unit*.34,ink+'62');
+for(let i=0;i<16;i++)block(cx-unit*.34,cy+unit*(i*.021-.17),unit*.68,unit*.003,'#03112026');
+for(let k=0;k<2;k++){
+const d=unit*(k?.115:.064);
+for(let i=-2;i<w/d+4;i++){
+const v=i+91+51*k+13*z,x=d*(i-u*(k?1.6:.7)),y=foot-unit*(.10+noise(v)*(k?.33:.52));
+block(x,y,d*.95,h-y,k?'#081325':'#0a1b3099');
+if(noise(v+13)>.56){
+block(x+d*.5,y-d*.52,1,d*.55,'#132036');circle(x+d*.5,y-d*.52,unit*.003,'#ff4f38')
+}
+for(let j=0;j<8;j++)if(noise(v+j*18)>.6)block(x+d*.2,y+d*(.18+j*.165),d*.48,d*.044,j%3?ink+'61':'#ffac695e')
+}
+}
+const floor=c.createLinearGradient(0,foot-unit*.10,0,h);
+floor.addColorStop(0,'#172943');floor.addColorStop(1,'#020712');block(0,foot-unit*.1,w,h,floor);
+for(let i=-9;i<10;i++){
+c.strokeStyle=ink+'33';c.lineWidth=unit*.003;
+c.beginPath();c.moveTo(cx+i*unit*.067,foot-unit*.10);c.lineTo(cx+i*unit*.6,h);c.stroke()
+}
+glow(cx,cy,unit*.58,ink+'91');
+c.save();c.translate(cx,foot);c.scale(1,.19);
+for(let i=0;i<3;i++){
+const v=(u*1.4+i/3)%1;
+c.globalAlpha=(1-v)*.74;c.lineWidth=unit*.006;c.strokeStyle=ink;
+c.beginPath();c.arc(0,0,unit*(.21+v*.51),0,2*Math.PI);c.stroke()
+}
+c.globalAlpha=1;glow(0,0,unit*.49,'#010311ff');c.restore();
+fade(!wide);
+const id=[5,30,30,15,30][z],b=bossInfo(id,z);
+const sc=Math.min(unit*[.0123,.0077,.0069,.0076,.00665][z],(foot-h*(wide?.222:.212))/[69,81,91,86,95][z]);
+const lift=[Math.abs(Math.sin(t*7))*.011,.067+.022*Math.sin(t*5),.045+.03*Math.sin(t*7),Math.abs(Math.sin(t*7))*.025,0][z];
+const s=sc*(.98+.10*u-.18*(1-ease));
+c.save();c.translate(cx+unit*(.17*(1-ease)-.02*u),foot-unit*lift);c.scale(s,s);
+const actor={kind:'boss',zone:z,bossId:b.id,cityBoss:z===4,railBoss:z===3,fireBoss:z===2,portBoss:z===1,
+power:.52+.38*Math.sin(t*5),strike:0,dive:0,beamAngle:1.22,a:1.8+.27*Math.cos(u*4),anim:t*8,time:t,flash:0,sc:1,stun:0,special:0,stage:2,twin:0,v:0,charge:0,warn:0};
+drawBossArt(c,actor,0,0,t);c.restore();
+const x=anchor+(wide?-unit*.1*(1-ease):0),y=base+unit*.09*(1-ease);
+const zone=['서울 제7검문소','인천 오염항','제주 화산지대','오사카 수몰역','도쿄 시부야 교차로'][z];
+type('0'+(z+1)+'   /   '+zone,y-.142*unit,unit*.048,ink,x);
+type(b.name,y-.012*unit,unit*.119,'#f0f8ff',x);
+type(['돌진을 피해 반격하라','해일의 틈을 찾아라','화염을 뚫고 탈출하라','여우불을 피하라','송신탑을 파괴하라'][z],y+.111*unit,unit*.058,'#d6e7f6',x,700);
+for(let i=0;i<5;i++){
+const dx=x+unit*(i*.092-(wide?0:.224));
+block(dx,y+.204*unit,unit*.078,unit*.009,i===z?ink:i<z?'#ffffffb0':'#bccbdf44')
+}
+}
+for(let i=0;i<83;i++){
+const d=noise(i)**2+.08,x=((noise(i+93)+3-t*d*.148)%1)*w,y=((noise(i+172)+3+t*d*(z>=2?-.23:.18))%1)*h;
+if(card&&(wide?x<w*.5:y>h*.60))continue;
+const a=unit*.006*d;
+c.save();c.translate(x,y);c.rotate(z>=2?.9:-.68);
+block(0,0,a*(1+2*d),a*.62,i%4===0?'#ff8247ba':ink+'9a');c.restore()
+}
+if(!card){
+const y=base+.07*unit*(1-ease);
+if(intro){
+type('S E O U L    /    - 2 3 ° C',y-unit*.197,unit*.044,ink);
+type('눈보라 속에서',y-unit*.056,unit*.126,'#f1faff');
+type('살아남아라',y+unit*.093,unit*.139,'#ff6635')
+}else{
+const a=unit*.78;
+c.drawImage($('logo'),wide?anchor:anchor-a*.5,y-a*.318,a,a*.483);
+type('5개 구역   /   150웨이브   /   보스 30종',y+unit*.206,unit*.047,'#e2effa')
+}
+}
+if(u<.075&&t>1.9)block(0,0,w,h,'rgba(168,226,255,'+(.35*(1-u/.075))+')');
+c.restore()
+}
+
+;
+const Supply=(()=>{
+const skus=[
+['rescue','구조 패스','웨이브마다 한 번, 광고 없이 부활','plus','#ff795a'],
+['double','보급 패스','광고 없이 웨이브 크레딧 2배 수령','coin','#ffbf55'],
+['fund','작전 지원금','새 작전마다 시작 자금 +600 C','ammo','#ffd38a'],
+['vest','방탄 조끼','최대 체력 +30','shield','#60d4ff'],
+['grenade','폭파 키트','작전 시작과 매 5웨이브에 수류탄 +2','nade','#ff9253'],
+['medic','야전 의무관','웨이브 완료 시 체력 10 추가 회복','plus','#6af0bb']
+];
+const native=()=>window.webkit?.messageHandlers?.winter;
+const owns=key=>!!native()&&owned.has(key);
+const safe=n=>String(n).replace(/[<>&"']/g,'');
+let owned=new Set(),prices={},ads=new Set(),testing=false,privacy=false,busy='',revision=-1,verified=false;
+let clip=null;
+const storeOpen=()=>state==='help'&&$('box').className==='store';
+function refreshUI(){
+if(storeOpen())drawStore();
+if(state==='over'||state==='shop'||state==='ending')drawOffer();
+const policy=$('adPrivacy');if(policy)policy.hidden=!privacy;
+}
+function update(data){
+if(!native()||!data||typeof data!=='object')return;
+if(data.revision!=null){
+if(data.revision<revision)return;
+revision=data.revision;
+}
+if(Array.isArray(data.owned)&&data.verified!==false){
+owned=new Set(data.owned);verified=true;
+if(G&&P&&['play','pause','shop','over'].includes(state)){
+const before=P.max;
+kit(false);
+if(state==='shop'&&P.max!==before){saveCheckpoint();shopShow()}
+}
+}
+if(data.prices)prices=data.prices;
+if(Array.isArray(data.ads))ads=new Set(data.ads);
+if(typeof data.testing==='boolean')testing=data.testing;
+if(typeof data.privacy==='boolean')privacy=data.privacy;
+refreshUI()
+}
+async function send(action,key=''){
+if(!native())return 'unavailable';
+try{const data=await native().postMessage({action,key});update(data);return data?.status||'failed'}
+catch{return 'failed'}
+}
+function kit(fresh){
+if(fresh)G.openingKit=true;
+if(!verified)return;
+const vest=owns('vest');
+if(!!P.hasVest!==vest){
+const change=vest?30:-30;
+P.max+=change;P.hasVest=vest;
+P.hp=P.hp<=0?0:clamp(P.hp+Math.max(0,change),1,P.max);
+}
+if(G.openingKit){
+if(owns('grenade'))P.nades+=2;
+if(owns('fund'))G.cash+=600;
+G.openingKit=false;
+}
+}
+function collectReserve(){
+const credit=prefs.reserve;
+if(!Number.isSafeInteger(credit)||credit<=0)return;
+G.cash+=credit;G.transferred=credit;prefs.reserve=0;
+}
+function finishZone(){
+prefs.reserve=(prefs.reserve||0)+G.earned;
+}
+function eligible(which){
+if(!G||!P)return false;
+if(which==='revive')return state==='over'&&!G.revived&&P.hp<=0;
+return which==='double'&&G.earned>0&&!G.doubled&&
+(state==='shop'||(state==='ending'&&!filmReplay&&G.mode==='story'&&G.wave===30))
+}
+function drawOffer(){
+const el=$('offer');if(!el||!G)return;
+const rev=state==='over',last=state==='ending';
+if(last&&filmReplay){el.innerHTML='';return}
+const which=rev?'revive':'double',pass=owns(rev?'rescue':'double');
+if(!eligible(which)){
+el.innerHTML=rev&&G.revived?'<div class="benefit-done">이번 웨이브에서 이미 부활했습니다</div>':
+!rev&&G.doubled?'<div class="benefit-done">'+ico('check')+' 2배 지급 완료 · 총 '+num(G.earned*2)+' C'+(last?' 이월':'')+'</div>':'';
+return
+}
+const web=!native(),ready=web||pass||ads.has(which);
+const tag=pass?(rev?'구조 패스':'보급 패스'):web?'홍보 영상 · 12초':testing?'테스트 광고':'광고';
+const title=rev?'이어서 전투':'보상 2배';
+const detail=rev?'체력 100% · 4초 무적 · 웨이브당 1회':last?'다음 보급소로 이월 · '+num(G.earned)+' → '+num(G.earned*2)+' C':'이번 웨이브 · '+num(G.earned)+' → '+num(G.earned*2)+' C';
+el.innerHTML='<button class="bonus '+(rev?'life':'pay')+'" data-a="'+which+'" '+(busy?'disabled':'')+'><i>'+ico(rev?'plus':'coin')+'</i><span><strong>'+
+(busy===which?'확인 중…':pass?(rev?'광고 없이 부활':'광고 없이 2배 받기'):ready?(web?'영상':'광고')+' 보고 '+(rev?'이어하기':title):title+' · 광고 다시 불러오기')+
+'</strong><small>'+detail+'</small></span><b>'+(ready?tag:'준비 중')+'</b></button>'
+}
+function revive(){
+G.revived=true;
+P.hp=P.max;P.immune=4;P.dash=P.dashCd=P.fire=P.reload=P.flash=P.kick=0;
+P.ammo[P.gun]=weapons[P.gun].mag;G.web=G.shake=G.hit=G.slow=0;
+setScene('play');Sound.fx('start');showNote('구조 성공','체력 완전 회복 · 4초간 무적',1.55);
+if(D.hidden)options(true)
+}
+function pay(){
+G.doubled=true;G.cash+=G.earned;
+if(state==='ending'){prefs.reserve=(prefs.reserve||0)+G.earned;save()}
+else{saveCheckpoint();shopShow()}
+Sound.fx('buy');toast('추가 보급 +'+num(G.earned)+' C')
+}
+async function redeem(which){
+if(busy||!eligible(which))return;
+const pass=owns(which==='revive'?'rescue':'double'),ios=!!native();
+if(ios&&!pass&&!ads.has(which)){
+void send('retryAds');toast('광고 준비 중입니다. 잠시 뒤 다시 눌러주세요.');return
+}
+const run=G,wave=G.wave,scene=state;
+busy=which;drawOffer();
+if(!pass&&ios)Sound.set(0,0);
+let status='failed';
+try{status=pass?'earned':ios?await send('ad',which):await promo()}
+catch{}finally{
+busy='';if(!pass){setSound();Sound.unlock();Sound.scene(state)}
+}
+if(run!==G||wave!==G.wave||state!==scene||!eligible(which)){refreshUI();return}
+if(status==='earned'){
+if(which==='revive')revive();else pay()
+}else toast(status==='cancelled'?'시청을 끝까지 완료해야 보상을 받습니다.':'광고를 불러오지 못했습니다. 다시 시도해 주세요.');
+refreshUI()
+}
+function promo(){
+return new Promise(resolve=>{
+const cover=$('promo'),canvas=$('promoFilm'),c=canvas.getContext('2d');
+let time=0,last=performance.now(),cue=-1,done=false;
+const finish=status=>{
+if(done)return;done=true;clip=null;cover.hidden=true;
+canvas.width=canvas.height=1;resolve(status)
+};
+function frame(now){
+if(done)return;
+if(!D.hidden)time+=clamp((now-last)*.001,0,.1);
+last=now;
+if(time>=12){finish('earned');return}
+if(!D.hidden){
+try{
+const w=Math.round(W*pixel),h=Math.round(H*pixel);
+if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+c.setTransform(pixel,0,0,pixel,0,0);
+drawHouseFilm(c,W,H,time);
+const n=Math.floor((time-2)/1.5);
+if(n!==cue&&n>=0){cue=n;Sound.fx(n===5?'clear':'dash',0,.5)}
+$('promoLeft').textContent=Math.ceil(12-time)+'초';
+$('promoBar').style.width=(100*time/12)+'%';
+}catch{finish('failed');return}
+}
+requestAnimationFrame(frame)
+}
+clip=()=>finish('cancelled');cover.hidden=false;Sound.scene('menu');requestAnimationFrame(frame)
+})
+}
+function drawStore(){
+const web=!native(),cards=$('bundles');
+if(!cards)return;
+const label=web?'아이폰 앱 전용 · 웹에서는 상품 정보만 볼 수 있습니다.':testing?'테스트 상점 · 실결제 없음 · 한 번 구매하면 계속 적용':'한 번 구매하면 계속 적용 · 구독 없음';
+$('storeNote').textContent=label;
+cards.innerHTML=skus.map(([key,title,info,icon,color])=>{
+const have=owns(key),price=prices[key],c=have?'보유 중':web?'앱 전용':busy===key?'확인 중…':price?safe(price):'가격 확인 중';
+return '<button class="supplyCard '+(have?'mine':'')+'" style="--accent:'+color+'" data-a="buySku" data-key="'+key+'" '+
+(web||have||busy||!price?'disabled':'')+'><i>'+ico(key==='fund'?'coin':icon)+(key==='double'?'<b>×2</b>':key==='rescue'?'<b>↻</b>':'')+'</i><span><strong>'+title+'</strong><small>'+info+'</small></span><em>'+c+'</em></button>'
+}).join('');
+const retry=$('refreshPrice');if(retry)retry.hidden=web||Object.keys(prices).length===skus.length;
+const recover=$('recover');if(recover)recover.disabled=!!busy;
+}
+function openStore(){
+setScene('help');
+dialog('QUARTERMASTER','특별 보급','<p id="storeNote"></p><div id="bundles"></div><div id="storeState" role="status"></div>',
+(native()?'<button id="recover" data-a="restore">구매 복원</button><button id="refreshPrice" data-a="refresh">새로고침</button>':'')+action('back','메인으로',true),'store');
+drawStore();if(native()&&Object.keys(prices).length<6)void send('refresh')
+}
+async function transact(which,key=''){
+if(busy||!storeOpen()||!native())return;
+if(which==='buy'&&(!skus.some(a=>a[0]===key)||owns(key)||!prices[key]))return;
+busy=key||which;drawStore();
+const note=$('storeState');
+note.textContent=which==='buy'?'결제를 확인하고 있습니다.':which==='restore'?'기존 구매 내역을 확인합니다.':'상품 정보를 불러오고 있습니다.';
+const status=await send(which,key);
+busy='';if(!storeOpen())return;
+const report={pending:'승인 대기 중입니다. 승인되면 자동으로 적용됩니다.',cancelled:'요청을 취소했습니다.',restored:owned.size?'구매 복원 완료 · 보유 상품 '+owned.size+'종':'복원할 상품이 없습니다.',purchased:owns(key)?'구매 완료 · '+skus.find(a=>a[0]===key)[1]+' 적용':'구매 내역을 확인해 주세요.',refreshed:Object.keys(prices).length===6?'가격 정보를 갱신했습니다.':'상점 연결을 확인해 주세요.',unavailable:'현재 구매할 수 없습니다.',busy:'앞선 요청이 끝나면 다시 눌러주세요.'};
+note.textContent=report[status]||'처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
+if(status==='purchased'&&owns(key))Sound.fx('buy');drawStore()
+}
+function orientationUI(){
+if(!native())return touch?'<p class="turnHint">휴대폰을 가로로 돌리면 양손 조작 배치로 바뀝니다.</p>':'';
+return '<div class="viewRow">화면 방향<div>'+[['auto','자동'],['landscape','가로'],['portrait','세로']].map(([key,label])=>'<button data-a="rotate" data-key="'+key+'" class="'+((prefs.view||'auto')===key?'on':'')+'">'+label+'</button>').join('')+'</div></div>'+
+'<button id="adPrivacy" data-a="privacy" '+(privacy?'':'hidden')+'>광고 개인정보 설정</button>'
+}
+async function rotate(key,initial=false){
+if(!native()||busy||!['auto','landscape','portrait'].includes(key))return;
+const status=await send('rotate',key);
+if(status==='rotated'){
+prefs.view=key;save();
+D.querySelectorAll('[data-a="rotate"]').forEach(b=>b.classList.toggle('on',b.dataset.key===key))
+}else if(!initial)toast('회전할 수 없습니다. 화면 방향 잠금을 확인하세요.')
+}
+function handle(id,d){
+if(busy){if(id==='stopPromo'&&clip)clip();return true}
+switch(id){
+case 'store':openStore();break;
+case 'buySku':void transact('buy',d.key);break;
+case 'restore':case 'refresh':void transact(id);break;
+case 'double':case 'revive':void redeem(id);break;
+case 'rotate':void rotate(d.key);break;
+case 'privacy':if(privacy)void send('privacy');break;
+default:return false
+}
+return true
+}
+function init(){
+window.winterUpdate=update;
+if(native()){
+void send('state');
+if(prefs.view&&prefs.view!=='auto')void rotate(prefs.view,true)
+}
+}
+return {init,handle,kit,owns,drawOffer,finishZone,collectReserve,orientationUI,locked:()=>!!busy,stop:()=>clip?.()}
+})();
+
+;
 const keys=new Set(),mouse={x:0,y:0,down:false,moved:false},stickL={id:null,x:0,y:0},stickR={id:null,x:0,y:0};
 let touch=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
 function resetInput(){
@@ -12856,8 +13538,9 @@ function point(e){
 const x=e.clientX,y=e.clientY;
 if(e.pointerType==='mouse'){mouse.x=x;mouse.y=y;mouse.moved=true;return}
 const j=stickL.id===e.pointerId?stickL:stickR.id===e.pointerId?stickR:null;if(!j)return;
-const d=Math.max(37,hyp(x-j.ox,y-j.oy));j.x=(x-j.ox)/d;j.y=(y-j.oy)/d;
-$(j===stickL?'stick':'aimStick').firstElementChild.style.transform='translate('+j.x*34+'px,'+j.y*34+'px)'
+const wide=W>H&&H<=590,radius=wide?(j===stickL?24:30):37,travel=wide?24:34;
+const d=Math.max(radius,hyp(x-j.ox,y-j.oy));j.x=(x-j.ox)/d;j.y=(y-j.oy)/d;
+$(j===stickL?'stick':'aimStick').firstElementChild.style.transform='translate('+j.x*travel+'px,'+j.y*travel+'px)'
 }
 stage.addEventListener('pointerdown',e=>{
 if(state!=='play')return;e.preventDefault();Sound.unlock();
@@ -12878,6 +13561,7 @@ for(let j of [stickL,stickR])if(j.id===e.pointerId){j.id=null;j.x=j.y=0;const el
 for(const k of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(k,pointerEnd);
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 function back(){
+if(Supply.locked()){Supply.stop();return}
 if(state==='extract')endFilm();
 else if(state==='pause')setScene('play');
 else if(state==='help')setScene('menu');
@@ -12891,8 +13575,10 @@ $(key).onclick=ev=>{if(ev.detail===0&&state==='play')apply()}
 }
 D.addEventListener('click',e=>{
 const b=e.target.closest('button');if(!b||b.disabled||actions[b.id])return;
+if(Supply.locked()){if(b.dataset.a==='stopPromo')Supply.stop();return}
 Sound.unlock();if(b.id!=='sound')Sound.fx('click');
 const d=b.dataset;
+if(Supply.handle(d.a||b.id,d))return;
 if(d.tab!=null&&state==='shop'){shopTab=+d.tab;shopShow();$('body').scrollTop=0;return}
 if(d.buy!=null&&state==='shop'){order(+d.buy);return}
 if(d.pref){let v=prefs[d.pref]=!prefs[d.pref];b.classList.toggle('on',v);b.textContent=v?'켜짐':'꺼짐';save();return}
@@ -12923,6 +13609,7 @@ case 'next':if(state==='shop')nextWave();break
 window.addEventListener('keydown',e=>{
 if(e.metaKey||e.altKey||e.ctrlKey)return;
 const k=e.code;
+if(Supply.locked()){if(k==='Escape')Supply.stop();return}
 if(state==='play'&&['Space','ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(k))e.preventDefault();
 if(e.repeat)return;
 Sound.unlock();
@@ -12937,7 +13624,7 @@ if(/^Digit[1-6]$/.test(k))swap(gunIds[+k.slice(-1)-1])
 window.addEventListener('keyup',e=>keys.delete(e.code));
 function suspend(){resetInput();if(state==='play')options(true)}
 window.addEventListener('blur',suspend);D.addEventListener('visibilitychange',()=>{if(D.hidden)suspend()});
-window.addEventListener('resize',()=>{resize();render()});
+window.addEventListener('resize',()=>{if((W>H)!==(innerWidth>innerHeight))resetInput();resize();render()});
 function boot(){
 upgradeCheckpoints();
 root.classList.toggle('touch',touch);resize();setSound();setScene('menu');aimUI();
@@ -12961,7 +13648,7 @@ requestAnimationFrame(frame)
 }
 render();requestAnimationFrame(frame);
 }
-boot();
+boot();Supply.init();
 if(typeof location!=='undefined'){
 const q=new URLSearchParams(location.search);
 if(q.get('preview')==='shinkansen'){
