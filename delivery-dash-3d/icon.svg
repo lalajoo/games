@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6fc3f0"/>
+      <stop offset="0.62" stop-color="#bfe6fb"/>
+      <stop offset="1" stop-color="#ffe9cf"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#aab3c0"/>
+      <stop offset="1" stop-color="#848e9d"/>
+    </linearGradient>
+    <linearGradient id="box" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb066"/>
+      <stop offset="1" stop-color="#ff7a2b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#sky)"/>
+  <circle cx="404" cy="104" r="46" fill="#fff1b8"/>
+  <circle cx="404" cy="104" r="70" fill="#fff1b8" opacity="0.25"/>
+  <g fill="#ffffff" opacity="0.92">
+    <ellipse cx="118" cy="104" rx="44" ry="19"/><ellipse cx="152" cy="96" rx="28" ry="16"/>
+    <ellipse cx="300" cy="150" rx="34" ry="14"/><ellipse cx="326" cy="144" rx="20" ry="12"/>
+  </g>
+  <!-- 원근 도로 -->
+  <path d="M150 512 L214 250 L298 250 L362 512 Z" fill="url(#road)"/>
+  <path d="M250 512 L253 250 L259 250 L262 512 Z" fill="#f8f8f2" opacity="0.9"/>
+  <path d="M196 512 L228 250 L236 250 L212 512 Z" fill="#f8f8f2" opacity="0.85"/>
+  <path d="M316 512 L284 250 L276 250 L300 512 Z" fill="#f8f8f2" opacity="0.85"/>
+  <!-- 건물 -->
+  <g>
+    <rect x="26" y="196" width="92" height="188" rx="12" fill="#ffd6a5"/>
+    <rect x="26" y="196" width="92" height="22" rx="10" fill="#f4efe3"/>
+    <rect x="44" y="232" width="22" height="24" rx="4" fill="#bfe2f5"/><rect x="80" y="232" width="22" height="24" rx="4" fill="#fff2c0"/>
+    <rect x="44" y="276" width="22" height="24" rx="4" fill="#fff2c0"/><rect x="80" y="276" width="22" height="24" rx="4" fill="#bfe2f5"/>
+    <rect x="42" y="336" width="60" height="48" rx="8" fill="#ff8a5c"/>
+    <rect x="394" y="160" width="96" height="224" rx="12" fill="#c7e9ff"/>
+    <rect x="394" y="160" width="96" height="22" rx="10" fill="#f4efe3"/>
+    <rect x="412" y="200" width="22" height="24" rx="4" fill="#fff2c0"/><rect x="450" y="200" width="22" height="24" rx="4" fill="#bfe2f5"/>
+    <rect x="412" y="244" width="22" height="24" rx="4" fill="#bfe2f5"/><rect x="450" y="244" width="22" height="24" rx="4" fill="#fff2c0"/>
+    <rect x="410" y="336" width="64" height="48" rx="8" fill="#5cbfe8"/>
+  </g>
+  <!-- 나무 -->
+  <g>
+    <rect x="132" y="330" width="12" height="42" rx="4" fill="#9c7a54"/>
+    <rect x="112" y="282" width="52" height="56" rx="10" fill="#67c27a"/>
+    <rect x="372" y="330" width="12" height="42" rx="4" fill="#9c7a54"/>
+    <rect x="350" y="282" width="52" height="56" rx="10" fill="#4fb36a"/>
+  </g>
+  <!-- 스쿠터 + 라이더 (뒤에서 본 모습) -->
+  <g>
+    <ellipse cx="256" cy="452" rx="104" ry="20" fill="#1f2d3d" opacity="0.22"/>
+    <rect x="150" y="424" width="36" height="22" rx="9" fill="#2c3440"/>
+    <rect x="326" y="424" width="36" height="22" rx="9" fill="#2c3440"/>
+    <rect x="176" y="392" width="160" height="36" rx="14" fill="#f6f2ea"/>
+    <rect x="226" y="398" width="60" height="20" rx="8" fill="#ff7a2f"/>
+    <!-- 배달 박스 -->
+    <rect x="176" y="262" width="160" height="146" rx="20" fill="url(#box)"/>
+    <rect x="170" y="252" width="172" height="26" rx="13" fill="#ffc07a"/>
+    <rect x="222" y="318" width="68" height="46" rx="10" fill="#fff7e8"/>
+    <path d="M236 342h40" stroke="#ff7a2b" stroke-width="8" stroke-linecap="round"/>
+    <!-- 라이더 -->
+    <rect x="214" y="196" width="84" height="74" rx="20" fill="#2eae86"/>
+    <rect x="228" y="132" width="56" height="56" rx="18" fill="#fff6e6"/>
+    <rect x="234" y="150" width="44" height="14" rx="6" fill="#2c3440"/>
+    <rect x="232" y="122" width="48" height="14" rx="7" fill="#ff8a2b"/>
+  </g>
+</svg>

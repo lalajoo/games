@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#8fd3f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="질주 배달 3D — 오후 햇살 도심 대로를 3D 스쿠터로 질주하는 추격 카메라 배달 게임. 40초 안에 픽업 게이트와 배달 게이트를 차선에 맞춰 통과하라!">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>질주 배달 3D · DELIVERY DASH 3D</title>
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============================================================ 3D 화면 ==== -->
+  <canvas id="gl" aria-label="질주 배달 3D 도심 도로"></canvas>
+  <div id="gl-fallback" class="fallback is-off">
+    <div class="fallback__card">
+      <h2>3D 그래픽을 켤 수 없어요</h2>
+      <p>이 브라우저는 WebGL을 지원하지 않아 3D 도로를 그릴 수 없습니다.<br>Chrome · Safari 최신 버전에서 열어 주세요.</p>
+    </div>
+  </div>
+
+  <!-- ============================================================ 플레이 HUD ==== -->
+  <div id="hud" class="hud is-off" aria-live="off">
+    <div class="hud__top">
+      <div id="time-card" class="card time-card">
+        <div class="time-card__row">
+          <span class="time-card__label">남은 시간</span>
+          <span class="time-card__value"><b id="time-text">40.0</b><small>초</small></span>
+        </div>
+        <div id="time-bar" class="time-bar"><div id="time-fill" class="time-bar__fill"></div></div>
+      </div>
+
+      <div id="hearts" class="card hearts" aria-label="남은 하트">
+        <span class="heart is-on">♥</span>
+        <span class="heart is-on">♥</span>
+        <span class="heart is-on">♥</span>
+      </div>
+
+      <button id="btn-sound" class="icon-btn" aria-label="소리 켜기/끄기" aria-pressed="false">🔊</button>
+    </div>
+
+    <div id="order-card" class="card order-card">
+      <span id="order-phase" class="chip chip--pickup">픽업</span>
+      <span id="order-icon" class="order-card__icon">🍗</span>
+      <span id="order-name" class="order-card__name">치킨집</span>
+      <span class="order-card__lane">
+        <span id="lane-guide" class="lane-guide"><i></i><i></i><i></i><i></i></span>
+        <b id="order-lane">2번 차로</b>
+      </span>
+    </div>
+
+    <div class="hud__stats">
+      <span class="stat"><small>배달</small><b id="stat-deliver">0건</b></span>
+      <span class="stat"><small>점수</small><b id="stat-score">0</b></span>
+      <span class="stat" id="stat-combo-wrap"><small>콤보</small><b id="stat-combo">×0</b></span>
+    </div>
+
+    <div id="gate-label" class="gate-label is-off"><span id="gate-label-icon">🍗</span><span id="gate-label-text">치킨집</span></div>
+    <div id="toast" class="toast" role="status"></div>
+  </div>
+
+  <!-- ============================================================ 조작 ==== -->
+  <div id="controls" class="controls is-off">
+    <div id="zone-left" class="zone zone--left" aria-label="왼쪽으로 조향">
+      <span class="zone__hint" aria-hidden="true">◀</span>
+    </div>
+    <div id="zone-right" class="zone zone--right" aria-label="오른쪽으로 조향">
+      <span class="zone__hint" aria-hidden="true">▶</span>
+    </div>
+    <button id="btn-brake" class="brake" aria-label="브레이크">브레이크<small>누르고 있기</small></button>
+  </div>
+
+  <!-- ============================================================ 홈 ==== -->
+  <section id="screen-home" class="screen">
+    <div class="home">
+      <header class="home__top">
+        <div class="brand">
+          <span class="brand__badge" aria-hidden="true">3D</span>
+          <div class="brand__text">
+            <h1>질주 배달 3D</h1>
+            <p>DELIVERY DASH 3D</p>
+          </div>
+        </div>
+        <button id="btn-sound-home" class="icon-btn" aria-label="소리 켜기/끄기" aria-pressed="false">🔊</button>
+      </header>
+
+      <p class="home__lead">오후 햇살 도심 대로, 오렌지 박스를 얹은 스쿠터로<br>40초 동안 음식을 질주 배달!</p>
+
+      <div class="home__card">
+        <div class="diff-pill">
+          <b>난이도: 어려움 (고정)</b>
+          <span>40초 · 하트 3 · 놓치면 −4초 · 사고 −3초 · 배달할수록 빨라짐</span>
+        </div>
+
+        <div class="best">
+          <span class="best__label">최고 기록</span>
+          <strong id="home-best">0점</strong>
+          <span id="home-best-sub" class="best__sub">아직 기록이 없어요</span>
+        </div>
+
+        <button id="btn-start" class="btn btn--primary">🛵 출발!</button>
+
+        <ul class="howto">
+          <li><kbd>◀</kbd><kbd>▶</kbd> 화면 왼쪽·오른쪽을 누르고 있으면 조향</li>
+          <li><kbd>브레이크</kbd> 아래 동그란 버튼을 누르고 있으면 감속</li>
+          <li><kbd>←</kbd><kbd>→</kbd><kbd>A</kbd><kbd>D</kbd> 조향 · <kbd>↓</kbd><kbd>S</kbd><kbd>Space</kbd> 브레이크</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 결과 ==== -->
+  <section id="screen-over" class="screen screen--over is-off">
+    <div class="over">
+      <div class="over__card">
+        <p class="over__kicker">배달 결과</p>
+        <h2 id="over-title">시간 초과</h2>
+        <p id="over-sub" class="over__sub">제한 시간이 끝났어요</p>
+
+        <div class="over__stats">
+          <div><small>배달</small><b id="over-deliver">0건</b></div>
+          <div><small>점수</small><b id="over-score">0</b></div>
+          <div><small>최고</small><b id="over-best">0</b></div>
+        </div>
+        <p id="over-new" class="over__new is-off">🏆 새 최고 기록!</p>
+
+        <button id="btn-retry" class="btn btn--primary">다시 도전</button>
+        <button id="btn-home" class="btn btn--ghost">처음으로</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 일시정지 ==== -->
+  <div id="screen-pause" class="pause is-off">
+    <div class="pause__card">
+      <p class="pause__title">일시정지</p>
+      <p class="pause__sub">잠시 멈췄어요. 계속 달려볼까요?</p>
+      <button id="btn-resume" class="btn btn--primary">계속하기</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="core.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
