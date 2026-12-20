@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8">
-<meta name="application-version" content="2.4.0">
+<meta name="application-version" content="2.4.1">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a161e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -35,17 +35,17 @@ em{font-style:normal;color:var(--fire)}
 h1{margin:0}#logo{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 12px #00121a99)}
 .subtitle{margin:clamp(12px,2vh,21px) 0 clamp(30px,6.9vh,85px);font-size:clamp(15px,1.45vw,23px);letter-spacing:.38em;text-indent:.38em;line-height:1.25;text-align:center;display:flex;align-items:center;gap:10px;text-shadow:0 2px 6px #011}
 .subtitle:before,.subtitle:after{content:"";height:1px;background:#aac3cb91;flex:1}
-.choose{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;color:var(--pale);font-size:13px;letter-spacing:.08em}
+.mission-progress{display:flex;justify-content:center;text-shadow:0 1px 4px #000;align-items:center;margin:0 0 10px;color:var(--pale);font-size:13px;letter-spacing:.08em}
 #personal{letter-spacing:.015em;font-weight:600;font-size:12px;display:flex;align-items:center;gap:6px}
-#personal i{color:#ffb26e;font-size:15px}
-#diff{display:flex;gap:6px;margin-bottom:12px}
-#diff button{flex:1;min-height:clamp(44px,5.9vh,58px);font-size:16px;position:relative;background:#091b29d6;color:#bbced9}
-#diff .on,.on{color:#fff;background:linear-gradient(160deg,#93371fcc,#4c201cbf);border-color:#ff653f;box-shadow:inset 0 0 14px #ff431529}
-#diff .on:before{content:"";width:6px;height:6px;transform:rotate(45deg);background:#ff6536;margin-right:2px}
+#personal svg{color:#ffb26e;font-size:15px}
+
+
+.on{color:#fff;background:linear-gradient(160deg,#93371fcc,#4c201cbf);border-color:#ff653f;box-shadow:inset 0 0 14px #ff431529}
+
 .cta{isolation:isolate;position:relative;overflow:hidden;width:100%;height:clamp(58px,8.4vh,82px);background:linear-gradient(110deg,#fc441f,#ff612a);color:#fff;text-shadow:0 2px 3px #97221670;border:0;box-shadow:inset 0 2px #ff9c67b0,inset 0 -4px #c3331b90;font-size:clamp(21px,2.7vh,30px);font-weight:950;letter-spacing:.09em;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
 .cta:before{content:"";position:absolute;inset:0 0 0 67%;background:repeating-linear-gradient(-60deg,#951a071c 0 8px,transparent 8px 17px);mask-image:linear-gradient(to left,black,transparent);z-index:-1}
 .cta i{position:absolute;right:6%;font-size:1.15em}
-#how{background:none;border:none;display:flex;margin:10px auto 0;font-size:14px;gap:7px;color:#dceaf0;text-shadow:0 2px 5px #020b11}
+
 #how i{font-size:17px}
 #weather{right:var(--lr);bottom:calc(var(--bottom) + 1vh);gap:11px;font:700 11px ui-monospace,monospace;color:#c5d8e0;letter-spacing:.09em}
 #weather i{font-size:20px}#weather span{height:10px;width:1px;background:#fff6}
@@ -163,18 +163,18 @@ footer .cta{height:51px;flex:2;font-size:18px;letter-spacing:0}
 }
 @media(max-height:590px) and (orientation:landscape){
  #startPanel{width:min(44vw,65vh);top:53%;left:max(7.8vw,env(safe-area-inset-left))}
- #loc,#weather,.choose{display:none}#logo{width:85%}
+ #loc,#weather,.mission-progress{display:none}#logo{width:85%}
  .subtitle{margin:7px 0 4vh;font-size:12px}
- #diff{margin-bottom:8px}#diff button{min-height:34px;font-size:13px}.cta{height:43px;font-size:18px}
+ .cta{height:43px;font-size:18px}
  #how{font-size:12px;margin:3px auto 0;min-height:32px}
  #note{top:32%}.touch #actions{transform:scale(.85);transform-origin:bottom right}
  header,footer{padding:8px 15px}footer button,footer .cta{height:42px}h2{font-size:19px}
  #body .shopSummary{display:none}
 }
 @media(max-height:710px) and (orientation:portrait){
- #startPanel{bottom:var(--bottom);width:min(83vw,43vh)}#diff{margin-bottom:8px}
- .choose{margin-bottom:6px}.subtitle{margin:9px 0 18px;font-size:13px}
- #diff button{min-height:38px;font-size:14px}
+ #startPanel{bottom:var(--bottom);width:min(83vw,43vh)}
+ .mission-progress{margin-bottom:6px}.subtitle{margin:9px 0 18px;font-size:13px}
+ 
  #how{min-height:31px;font-size:13px}#start{height:48px;min-height:46px;font-size:20px}
 }
 
@@ -186,8 +186,8 @@ footer .cta{height:51px;flex:2;font-size:18px;letter-spacing:0}
 #note .callout{display:block;font-size:clamp(16px,2.6vw,25px);letter-spacing:.005em;color:#ffd6a2}
 @media(max-width:420px){#wave{padding-inline:4px}}
 /* Campaign interface */
-#briefing{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
-#briefing button{min-height:42px;border:0;background:transparent;color:#dceaf0;font-size:clamp(12px,1.2vw,15px);margin:0;text-shadow:0 2px 4px #030d17;gap:5px;white-space:nowrap}
+#briefing{display:flex;justify-content:center;gap:10px;align-items:center;margin-top:8px}
+#briefing button{flex:1;min-height:44px;border:1px solid #c1ddeb40;background:#071926c7;color:#dceaf0;font-size:clamp(12px,1.2vw,15px);margin:0;text-shadow:0 2px 4px #030d17;gap:5px;white-space:nowrap}
 #briefing i{color:#cceaf4;font-size:1.17em}
 #briefing button:hover{color:#ffba95}
 #briefing button:hover i{color:#ff8b5e}
@@ -199,7 +199,7 @@ footer .cta{height:51px;flex:2;font-size:18px;letter-spacing:0}
 #note small{display:inline-block;padding:3px 8px;background:#051321bb;border-radius:3px}
 #note:empty{display:none}
 .saved{color:#69dfc1;font-weight:700;float:right;font-size:12px;padding:2px 0}
-#box.ops{width:min(510px,100%)}#box.training{width:min(776px,100%)}
+#box.ops{width:min(510px,100%)}
 #body .operation{position:relative;padding:15px;margin-bottom:10px;border:1px solid #80c8ee40;border-left:3px solid #83dfff;background:radial-gradient(circle at 95% 4%,#225578ad,transparent 55%),linear-gradient(100deg,#0c2639,#0a1625)}
 #body .operation.op1{border-left-color:#62e1c2;background:radial-gradient(circle at 95% 4%,#20615ba8,transparent 53%),linear-gradient(100deg,#09272a,#0b1921)}
 .op-head{display:flex;align-items:center;gap:14px}
@@ -214,18 +214,6 @@ footer .cta{height:51px;flex:2;font-size:18px;letter-spacing:0}
 .op-actions button{background:#07162388;font-size:13px;flex:1;white-space:nowrap;min-width:72px;padding:3px 7px}
 .op-actions .hot{background:#d94a27;flex:1.4}
 #body .op-lock{font-size:12px;margin:0;text-align:center}
-#intel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-bottom:2px}
-#intel button{text-align:left;min-height:123px;gap:10px;padding:8px 12px 8px 0;background:linear-gradient(105deg,#1a3544,#0b1c28 62%);overflow:hidden}
-#intel button:hover{border-color:#ff8754}
-#intel canvas{width:30%;max-width:106px;flex-shrink:0;display:block;background:radial-gradient(closest-side,#6aadb958,transparent)}
-#intel small{font:900 10px/1.4 Arial;letter-spacing:.13em;color:#ff8e6b}
-#intel strong{display:block;font-size:16px;color:white}
-#intel span{display:block;color:#aac0ce;font-size:12px;line-height:1.48;margin-top:4px;word-break:keep-all;font-weight:500}
-#intel svg{margin-left:auto;color:#b9dceb;flex-shrink:0;font-size:13px}
-#intel.pierIntel button{background:linear-gradient(112deg,#163e4d,#0c2432 47%,#091c2b);border-color:#275262}
-#intel.pierIntel button:is(:hover,:focus-visible){border-color:#51e2d1;background:linear-gradient(112deg,#155568,#0c303d 53%,#0c2535)}
-#intel.pierIntel small,#intel.pierIntel svg{color:#73e5da}
-#intel.pierIntel button:last-child small{color:#ffba82}
 #cinema{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#020d15ce,transparent 16%,transparent 75%,#030d18dd)}
 .cin-info{position:absolute;top:var(--top);left:var(--lr);right:var(--lr);display:flex;align-items:center;justify-content:space-between}
 #cinSector{font:850 12px Arial,sans-serif;letter-spacing:.22em;color:#fff;text-shadow:0 2px 3px #000}
@@ -234,11 +222,9 @@ footer .cta{height:51px;flex:2;font-size:18px;letter-spacing:0}
 #cinProgress{position:absolute;bottom:0;left:0;height:3px;background:#ff784a}
 .unlocks{font-size:14px;color:#7cf0d2;display:flex;gap:7px;align-items:center;padding:9px 0 3px;border-top:1px solid #8ebed344}
 @media(max-width:675px){
- #intel{grid-template-columns:1fr;gap:6px}#intel button{min-height:91px;gap:7px;padding:3px 10px 5px 2px}
- #intel canvas{width:27%;max-width:89px}#intel strong{font-size:15px}#intel span{font-size:11px}
  .saved{float:none;display:block}
  #box.shop footer button{min-width:47px;font-size:14px}#box.shop footer .cta{min-width:105px;flex:1.7}
- #box.ops footer button,#box.training footer button{font-size:14px}
+ #box.ops footer button{font-size:14px}
  .operation{padding:10px}#body .operation p{font-size:12px}
 }
 @media(max-width:780px),(max-height:550px){
@@ -248,7 +234,7 @@ footer .cta{height:51px;flex:2;font-size:18px;letter-spacing:0}
 }
 @media(max-height:590px) and (orientation:landscape){
  #briefing{margin-top:2px}#briefing button{font-size:11px;min-height:33px}
- #briefing i{display:none}#briefing #bosses i{display:block}
+ #briefing i{display:inline-flex}
  .subtitle{letter-spacing:.22em}#startPanel{min-width:200px}
  #note{top:35%}#note .callout{font-size:15px}
 }
@@ -273,22 +259,11 @@ footer .cta{height:51px;flex:2;font-size:18px;letter-spacing:0}
 }
 #body .operation.op2{border-left-color:#ff8742;background:radial-gradient(circle at 94% 15%,#aa453393,transparent 59%),linear-gradient(105deg,#342031,#161725)}
 .op2 .op-head>span,.op2 .op-head svg{color:#ffab6b}
-#intel.fireIntel button{background:radial-gradient(ellipse at 11% 60%,#66283799,transparent 52%),linear-gradient(106deg,#382131,#161b29 75%);border-color:#784343}
-#intel.fireIntel button:is(:hover,:focus-visible){border-color:#ff995a;background:linear-gradient(112deg,#683736,#2a1c27 60%,#191b2a)}
-#intel.fireIntel small,#intel.fireIntel svg{color:#ffb578}
-#intel.fireIntel canvas{background:radial-gradient(closest-side,#ff914739,transparent)}
-#intel.fireIntel button:last-child{border-color:#cf6e3d;background:linear-gradient(103deg,#742c1d,#401f29 48%,#241927)}
-#box.training .tabs button{padding:3px 5px;white-space:nowrap}
+
 #box.ops .op-actions button{min-height:36px}
 @media(max-width:540px){#box.ops .op-actions button{font-size:12px;padding:3px 5px}#body .operation{padding:10px}#box.ops .operation p{margin:6px 0}#cinSector{letter-spacing:.1em;font-size:11px}}
 #body .operation.op3{border-left-color:#e285ff;background:radial-gradient(circle at 94% 10%,#aa20704d,transparent 48%),linear-gradient(110deg,#172140,#251a34)}
 .op3 .op-head>span,.op3 .op-head svg{color:#ff9ad2}
-#intel.railIntel button{background:radial-gradient(ellipse at 12% 60%,#404a9766,transparent 55%),linear-gradient(110deg,#222245,#101729 86%);border-color:#424d80}
-#intel.railIntel button:is(:hover,:focus-visible){border-color:#58e3fc;background:linear-gradient(112deg,#263f6e,#282750 50%,#121c31)}
-#intel.railIntel small,#intel.railIntel svg{color:#78eaff}
-#intel.railIntel canvas{background:radial-gradient(closest-side,#8f58ff62,transparent)}
-#intel.railIntel button:last-child{background:linear-gradient(103deg,#6f233c,#431f3a 48%,#281833);border-color:#c05884}
-#intel.railIntel button:last-child small{color:#ffc77f}
 #box.ops{width:min(850px,100%)}
 #box.ops .routeCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
 #box.ops .routeCards article{display:flex;flex-direction:column}
@@ -297,21 +272,13 @@ footer .cta{height:51px;flex:2;font-size:18px;letter-spacing:0}
 #box.ops #body>.op-actions button{min-width:43%}
 #box.ops .routeCards .op-actions button{min-width:80px}
 @media(max-width:740px){#box.ops .routeCards{grid-template-columns:1fr}#box.ops{width:min(490px,100%)}#box.ops .routeCards .op-actions button{min-width:72px}}
-@media(max-width:410px){#box.training .tabs{gap:4px}#box.training .tabs button{min-width:0;font-size:12px}}
 
 #body .operation.op4{border-left-color:#ffa053;background:radial-gradient(ellipse at 77% -42%,#823939a8,transparent 65%),linear-gradient(115deg,#30202c,#201d38)}
 .op4 .op-head>span,.op4 .op-head svg{color:#ffc86d}
 #box.ops .routeCards .op4{grid-column:1/-1}
 #box.ops .op4 .op-actions button{min-height:40px}
 #box.ops #body>.op-actions button{min-width:29%}
-#intel.cityIntel button{background:radial-gradient(ellipse at 10% 70%,#ff633633,transparent 54%),linear-gradient(109deg,#30203b,#16182e);border-color:#725164}
-#intel.cityIntel button:is(:hover,:focus-visible){border-color:#ffb859;background:linear-gradient(109deg,#682d42,#25233e)}
-#intel.cityIntel small,#intel.cityIntel svg{color:#ffbc6c}
-#intel.cityIntel canvas{background:radial-gradient(closest-side,#ff96582e,transparent)}
-#intel.cityIntel button:last-child{background:linear-gradient(105deg,#892d25,#49202f 53%,#281c2a);border-color:#eb7845}
-#intel.cityIntel button:last-child small{color:#ffe89f}
-@media(max-width:520px){#box.ops #body>.op-actions button{min-width:43%}#box.training .tabs button{padding:2px;min-width:0;font-size:12px}}
-@media(max-width:365px){#box.training .tabs button{font-size:11px;letter-spacing:-.04em}}
+@media(max-width:520px){#box.ops #body>.op-actions button{min-width:43%}}
 </style></head>
 <body>
 <main id="root">
@@ -326,12 +293,10 @@ footer .cta{height:51px;flex:2;font-size:18px;letter-spacing:0}
  <div id="startPanel">
   <h1 aria-label="DEAD WINTER"><canvas id="logo" width="1130" height="546"></canvas></h1>
   <div class="subtitle">좀비 웨이브 서바이벌</div>
-  <div class="choose"><span>난이도</span><span id="personal"></span></div>
-  <div id="diff"><button data-d="0">쉬움</button><button data-d="1" class="on">보통</button><button data-d="2">어려움</button></div>
+  <div class="mission-progress"><span id="personal"></span></div>
   <button class="cta" id="start"><span id="startText">생존 시작</span><i data-i="forward"></i></button>
   <nav id="briefing">
    <button id="missions"><i data-i="map"></i>작전 선택</button>
-   <button id="bosses"><i data-i="target"></i>보스 모의전</button>
    <button id="how"><i data-i="help"></i>도움말</button>
   </nav>
  </div>
@@ -2186,7 +2151,8 @@ g.restore()
 titleArt();
 const portrait=()=>{const cv=$('cover');if(cv.naturalWidth)$('portrait').getContext('2d').drawImage(cv,cv.naturalWidth*.661,0,cv.naturalWidth*.217,cv.naturalWidth*.217,0,0,114,114)};
 $('cover').addEventListener('load',portrait);portrait();
-const prefs={music:.69,fx:.89,mute:false,shake:true,auto:true,diff:1,zone:0,unlocked:0,checkpoints:{},records:[0,0,0],waves:[0,0,0]};
+const HARD=2;
+const prefs={music:.69,fx:.89,mute:false,shake:true,auto:true,diff:HARD,zone:0,unlocked:0,checkpoints:{},records:[0,0,0],waves:[0,0,0]};
 const storeKey='dead_winter_campaign_v2';
 try{
 const old=JSON.parse(localStorage.getItem('dead_winter_07_v1')||'{}');
@@ -2196,11 +2162,26 @@ for(const k of ['records','waves'])prefs[k]=[0,1,2].map(i=>Math.max(0,prefs[k]?.
 }catch{}
 let savedLocally=true;
 function save(){try{localStorage.setItem(storeKey,JSON.stringify(prefs));savedLocally=true}catch{savedLocally=false}}
+prefs.diff=HARD;
+if(!prefs.checkpoints || typeof prefs.checkpoints!=='object' || Array.isArray(prefs.checkpoints))prefs.checkpoints={};
+function upgradeCheckpoints(){
+if(prefs.singleDifficulty===1)return;
+const valid=cp=>Number.isInteger(cp?.wave)&&cp.wave>=1&&cp.wave<30&&!!cp.player?.ammo;
+for(let z=0;z<areas.length;z++){
+const slots=prefs.checkpoints,active=slotKey(z);
+if(valid(slots[active]))continue;
+const cp=[slots[z+'-1'],slots[z+'-0']].filter(valid).sort((a,b)=>b.wave-a.wave)[0];
+if(cp)slots[active]=cp;
+else delete slots[active];
+}
+prefs.singleDifficulty=1;
+save()
+}
 function setSound(){Sound.set(prefs.mute?0:prefs.music,prefs.mute?0:prefs.fx);$('sound').innerHTML=ico(prefs.mute?'mute':'sound')}
 function updateMenu(){
-D.querySelectorAll('[data-d]').forEach(el=>{el.classList.toggle('on',+el.dataset.d===prefs.diff);el.setAttribute('aria-pressed',''+(+el.dataset.d===prefs.diff))});
 updateMissionMenu();
-const d=prefs.diff;$('personal').innerHTML=prefs.records[d]?ico('trophy')+' 최고 '+pad(prefs.waves[d])+' WAVE &nbsp; '+num(prefs.records[d])+'점':['적 체력 −28%','구역당 30웨이브','적 체력 +24% · 보상 +40%'][d];
+const high=prefs.records[HARD];
+$('personal').innerHTML=high?ico('trophy')+' 최고 '+pad(prefs.waves[HARD])+' WAVE &nbsp; '+num(high)+'점':ico('map')+' 5개 구역 &nbsp; · &nbsp; 구역당 30웨이브';
 }
 function toggleAuto(){prefs.auto=!prefs.auto;save();aimUI();Sound.fx('click');toast(prefs.auto?'자동 사격 켜짐':touch?'오른쪽을 드래그해 사격':'마우스를 누르고 조준하세요')}
 function aimUI(){$('auto').classList.toggle('on',prefs.auto);$('aimMode').textContent=prefs.auto?'자동':'수동'}
@@ -2224,22 +2205,21 @@ function action(id,name,main=false){return '<button '+(main?'class="cta" ':'')+'
 function help(){
 setScene('help');
 const rows=touch?[['이동','왼쪽 화면을 원하는 방향으로 드래그'],['직접 조준','오른쪽 화면을 누른 채 드래그'],['회피 · 공격','대시로 공격을 피하고 수류탄으로 무리를 제압']]:[['이동','W A S D 또는 방향키'],['직접 조준','마우스 왼쪽 버튼 누르기'],['대시 · 수류탄','Space 또는 Shift · G'],['교체 · 장전','Q 또는 숫자 1~6 · R'],['자동 사격 · 일시정지','F · P 또는 Esc']];
-rows.push(['방어','45초부터 시작해 웨이브마다 5초씩 늘어납니다. 최대 75초까지 버틴 뒤 남은 적을 처치하세요.'],['보급소','웨이브를 마칠 때마다 장비 구매'],['보스','다섯 구역에 서로 다른 보스가 6종씩 있습니다. 5웨이브마다 종료 15초 전에 등장하며, 시간이 끝나도 보스를 쓰러뜨려야 합니다.'],['탈출','각 구역에서 30웨이브를 버티세요. 서울에서 헬기로 인천항에 도착한 뒤 구조정으로 제주에 건너갑니다. 제주를 탈출하면 수송기를 타고 오사카로 향합니다. 마지막 신칸센으로 도쿄까지 이동하세요.'],['자동 저장','작전 중 매 보급소에서 장비와 진행 상황을 이 브라우저에 저장합니다. 모의전과 무한 생존은 저장되지 않습니다.']);
+rows.push(['방어','45초부터 시작해 웨이브마다 5초씩 늘어납니다. 최대 75초까지 버틴 뒤 남은 적을 처치하세요.'],['보급소','웨이브를 마칠 때마다 장비 구매'],['보스','다섯 구역에 서로 다른 보스가 6종씩 있습니다. 5웨이브마다 종료 15초 전에 등장하며, 시간이 끝나도 보스를 쓰러뜨려야 합니다.'],['탈출','각 구역에서 30웨이브를 버티세요. 서울에서 헬기로 인천항에 도착한 뒤 구조정으로 제주에 건너갑니다. 제주를 탈출하면 수송기를 타고 오사카로 향합니다. 마지막 신칸센으로 도쿄까지 이동하세요.'],['자동 저장','작전 중 매 보급소에서 장비와 진행 상황을 이 기기에 저장합니다. 무한 생존은 저장되지 않습니다.']);
 dialog('FIELD MANUAL','플레이 방법','<p>서울 제7검문소, 인천 오염항, 제주 화산지대, 오사카 수몰역, 도쿄 시부야 교차로를 지키세요. 자동 사격을 켜면 가장 가까운 적을 공격합니다. 직접 조준해 빨간 드럼통을 터뜨릴 수도 있습니다.</p>'+rows.map(([l,v])=>'<div class="guide"><strong>'+l+'</strong><span>'+v+'</span></div>').join(''),action('back','확인',true));
 }
 function options(inGame){
 if(inGame)setScene('pause');else setScene('help');
 const sliders=[['music','배경음악'],['fx','효과음']].map(([key,name])=>'<label>'+name+'<input type="range" id="s'+key+'" min="0" max="100" value="'+Math.round(prefs[key]*100)+'"></label>').join('');
-dialog(inGame?missionTitle(G)+(G.mode==='scout'?'':'  /  WAVE '+pad(G.wave))+'   /   '+num(G.score)+' PTS':'AUDIO & DISPLAY',inGame?'일시정지':'설정',sliders+[['auto','자동 사격'],['shake','화면 흔들림']].map(([key,label])=>'<div class="opts">'+label+'<button data-pref="'+key+'" class="'+(prefs[key]?'on':'')+'">'+(prefs[key]?'켜짐':'꺼짐')+'</button></div>').join(''),(inGame?action('quit','나가기'):'')+action('back',inGame?'계속하기':'확인',true));
+dialog(inGame?missionTitle(G)+'  /  WAVE '+pad(G.wave)+'   /   '+num(G.score)+' PTS':'AUDIO & DISPLAY',inGame?'일시정지':'설정',sliders+[['auto','자동 사격'],['shake','화면 흔들림']].map(([key,label])=>'<div class="opts">'+label+'<button data-pref="'+key+'" class="'+(prefs[key]?'on':'')+'">'+(prefs[key]?'켜짐':'꺼짐')+'</button></div>').join(''),(inGame?action('quit','나가기'):'')+action('back',inGame?'계속하기':'확인',true));
 for(const key of ['music','fx'])$('s'+key).oninput=e=>{prefs[key]=e.target.value/100;prefs.mute=false;setSound();save()};
 $('sfx').onchange=()=>Sound.fx('click');
 }
 function stats(rows){return '<div class="stats">'+rows.map(([k,v])=>'<div class="stat">'+k+'<strong>'+v+'</strong></div>').join('')+'</div>'}
 function defeat(){
 setScene('over');Sound.fx('over');record();
-if(isDrill()){drillResult(false);return}
 const resume=G.mode==='story'&&getCp(G.zone);
-dialog('SIGNAL LOST','생존 실패',stats([['도달 웨이브',pad(G.wave)],['처치',G.kills],['최종 점수',num(G.score)]])+'<p>생존 시간 '+Math.floor(G.t/60)+'분 '+Math.floor(G.t%60)+'초 &nbsp; · &nbsp; 최고 점수 '+num(prefs.records[prefs.diff])+'점</p>',action('menu','메인으로')+action('restart',resume?'보급소에서 재개':'다시 도전',true),'',false);
+dialog('SIGNAL LOST','생존 실패',stats([['도달 웨이브',pad(G.wave)],['처치',G.kills],['최종 점수',num(G.score)]])+'<p>생존 시간 '+Math.floor(G.t/60)+'분 '+Math.floor(G.t%60)+'초 &nbsp; · &nbsp; 최고 점수 '+num(prefs.records[HARD])+'점</p>',action('menu','메인으로')+action('restart',resume?'보급소에서 재개':'다시 도전',true),'',false);
 }
 let shopTab=0;
 function shop(){
@@ -2253,7 +2233,7 @@ D.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',+b.dataset.t
 const items=shopList()[shopTab];
 $('catalog').innerHTML=items.map((it,i)=>'<button data-buy="'+i+'" class="'+(it.active?'active':it.cost>G.cash?'poor':'')+'"><i>'+ico(it.ico)+'</i><div class="item"><strong>'+it.title+'</strong><small>'+it.desc+'</small></div><span class="price">'+(it.label||ico('coin')+it.cost)+'</span></button>').join('');
 D.querySelector('.shopSummary').innerHTML=G.wkills+'명 처치 &nbsp; · &nbsp; 보상 +'+num(G.earned)+' C &nbsp; · &nbsp; 체력 '+Math.ceil(P.hp)+' / '+P.max+
-(G.mode==='story'?'<span class="saved">'+(savedLocally?'자동 저장됨':'저장 불가 · 브라우저 설정 확인')+'</span>':'');
+(G.mode==='story'?'<span class="saved">'+(savedLocally?'자동 저장됨':'저장할 수 없음')+'</span>':'');
 }
 function order(idx){
 const item=shopList()[shopTab][idx];
@@ -2266,7 +2246,7 @@ function waveTime(seconds){const t=Math.max(0,Math.ceil(seconds));return pad(Mat
 function hud(){
 const n=G.wave,slot=weapons[P.gun],clip=P.ammo[P.gun];
 const put=(i,v)=>{if($(i).textContent!==String(v))$(i).textContent=v};
-put('waveLabel',G.mode==='practice'?'훈련':G.mode==='endless'?'∞':['서울','항만','제주','오사카','도쿄'][G.zone]);put('waveN',G.mode==='scout'?'정찰':pad(n)+(G.mode==='story'?'/30':''));const remain=G.duration-G.tk;put('left',G.mode==='practice'?'보스 모의전':remain>0?waveTime(remain)+' · '+G.wkills+'킬':G.clear?'방어 성공':'남은 적 '+G.z.length);$('left').style.color=remain<=10?'#ffae77':'';put('hp',Math.ceil(P.hp));put('maxhp',' / '+P.max);
+put('waveLabel',G.mode==='endless'?'∞':['서울','항만','제주','오사카','도쿄'][G.zone]);put('waveN',pad(n)+(G.mode==='story'?'/30':''));const remain=G.duration-G.tk;put('left',remain>0?waveTime(remain)+' · '+G.wkills+'킬':G.clear?'방어 성공':'남은 적 '+G.z.length);$('left').style.color=remain<=10?'#ffae77':'';put('hp',Math.ceil(P.hp));put('maxhp',' / '+P.max);
 $('hpfill').style.width=(100*P.hp/P.max)+'%';$('hpfill').style.background=P.hp>P.max*.3?'#67e8c0':'#ff4a36';
 $('prog').style.width=(100*clamp(G.tk/G.duration))+'%';
 put('cash',num(G.cash));put('gun',slot.name);
@@ -2316,6 +2296,7 @@ for(let i=-3;i<14;i++){add('pine',j?WORLD.w+rand(70,220):rand(-213,-65),i*118+ra
 environmentalArt();
 const originalMap=[obstacles,barrels,decor].map(a=>a.slice());
 function resetGame(zone=0,mode='story',wave=0,checkpoint=null){
+if(mode!=='story'&&mode!=='endless')return;
 if(!zone)[obstacles,barrels,decor].forEach((a,i)=>a.splice(0,a.length,...originalMap[i]));
 G={zone,mode,wave,t:0,tk:0,spawn:0,kills:0,score:0,combo:0,comboT:0,cash:115,z:[],particles:[],rays:[],fly:[],decals:[],items:[],blast:[],pops:[],dots:[],delay:[],dead:[],bar:[],turrets:[],shake:0,hit:0,slow:0,flash:0,groan:1,note:0};
 P={...MID,r:16,hp:100,max:100,gun:'pistol',ammo:{pistol:12},nades:3,dash:0,dashCd:0,immune:0,reload:0,fire:0,a:-1.4,anim:0,moving:0,step:0,flash:0,kick:0,rapid:0,rage:0,frost:0,crit:.09,armor:0,boost:1,rate:1,load:1,speed:226,regen:0,up:{}};
@@ -2325,14 +2306,12 @@ else {
 if(zone){P.ammo.smg=weapons.smg.mag;P.gun='smg';P.nades++;G.cash=420}
 if(zone>=2){P.gun='rifle';P.ammo.rifle=30;P.nades=3+zone;G.cash=zone===4?720:zone===3?640:510}
 if(zone>=3)P.ammo.shotgun=7;
-if(mode==='practice'||mode==='scout')practiceGear(wave+1);
 }
 camera={x:P.x,y:P.y};boundView();
 if(checkpoint){shop();render()}else nextWave()
 }
 function record(){
-if(G.mode==='practice'||G.mode==='scout')return;
-const d=prefs.diff;prefs.records[d]=Math.max(prefs.records[d],G.score);prefs.waves[d]=Math.max(prefs.waves[d],G.wave);save()
+const d=HARD;prefs.records[d]=Math.max(prefs.records[d],G.score);prefs.waves[d]=Math.max(prefs.waves[d],G.wave);save()
 }
 function showNote(big,small,duration=1.7){
 G.note=duration;$('note').innerHTML='<strong class="'+(big.startsWith('WAVE')||big==='CLEAR'?'':'callout')+'">'+big+'</strong><small>'+small+'</small>';$('note').style.opacity=1;
@@ -2343,10 +2322,9 @@ G.wkills=0;G.earned=0;G.tk=0;G.clear=0;G.spawn=0;G.combo=0;G.comboT=0;
 G.bar=barrels.map(([x,y])=>({x,y,r:17,hp:30,kind:'barrel',v:0})).filter(b=>dist(P,b)>70);
 G.z=[];G.web=0;G.hazards=[];G.slick=[];G.fly=[];G.delay=[];G.items=[];G.rays=[];G.pops=[];G.shake=G.hit=G.flash=G.slow=0;
 P.ammo[P.gun]=weapons[P.gun].mag;P.reload=P.dash=P.dashCd=P.fire=0;P.immune=1.1;P.rapid=P.rage=P.frost=0;
-G.duration=G.mode==='practice'?15:G.mode==='scout'?35:Math.min(75,40+n*5);G.bossDue=boss;G.phase=0;G.packs=0;
+G.duration=Math.min(75,40+n*5);G.bossDue=boss;G.phase=0;G.packs=0;
 G.gate=n===1?-PI/2:Math.random()*TAU;
 setScene('play');Sound.fx('start');
-if(G.mode==='scout'){showNote(areas[G.zone]+' 정찰','35초간 변종 6종을 상대하세요',2);return}
 const signal=boss?bossInfo(n).name+' 출현 예정':G.zone===4?(['','시부야 교차로의 대피로를 확보하세요','폭주 배달원의 오토바이를 피하세요','네온 쥐떼가 뭉치기 전에 처치하세요','꼬깔게가 남긴 지뢰를 피하세요','', '철거 거인의 양쪽 충격파에 주의하세요'][n]||'골목마다 변종이 쏟아집니다'):G.zone===3?(['','침수된 승강장을 확보하세요','낫족제비의 연속 돌진 주의','발밑에서 수몰귀의 손이 올라옵니다','폭죽 등롱이 접근하기 전에 파괴하세요','','자판기의 폭발물 투척 주의'][n]||'선로 양쪽에서 변종이 몰려옵니다'):G.zone===2?(['','관측소의 비상 전원을 사수하세요','불까마귀의 급강하를 피하세요','흑요지네가 남긴 불길을 주의하세요','유황꽃의 포자와 용암두꺼비 주의','','현무암 거북의 연속 분출 주의'][n]||'화산 변종이 몰려옵니다'):G.zone?(['','항만 외곽을 확보하라','지느러미 사냥개 돌진 주의','포자 복어 폭발 주의','부식성 먹물을 피하세요','','거대 집게의 내려찍기 주의'][n]||'항만 변종 접근 중'):(['','제7검문소를 사수하라','러너와 크롤러 출현','폭발 감염자 접근','맹독 주의','','중장갑 감염자 출현'][n]||'감염자 무리 접근 중');
 showNote('WAVE '+pad(n),G.duration+'초 방어  ·  '+signal,1.65);
 }
@@ -2356,11 +2334,6 @@ return n>=6&&r<.052?'brute':n>=4&&r<.135?'spitter':n>=3&&r<.226?'exploder':n>=2&
 }
 function waveStep(s){
 const n=G.wave,remaining=G.duration-G.tk,alive=G.z.length;
-if(G.mode==='practice'){
-if(G.bossDue){G.bossDue=false;startBossFight()}
-if(remaining<=0)G.phase=3;
-return
-}
 if(remaining<=0){
 if(G.phase!==3){G.phase=3;if(alive)showNote('남은 적을 처치하세요','추가 공격이 멈췄습니다',1.15)}
 return
@@ -2381,11 +2354,11 @@ G.spawn-=s;
 if(alive>=cap||(G.spawn>0&&(alive>1||!G.packs)))return;
 if(G.packs>0&&G.tk-G.lastPack<.95)return;
 const rush=G.phase===2,split=G.phase>=1;
-const base=n===1?4:n<5&&!G.zone&&prefs.diff!==2?n+2:Math.min(10,5+Math.floor((n-1)*.55));
+const base=n===1?4:Math.min(10,5+Math.floor((n-1)*.55));
 const size=Math.min(cap-alive,Math.max(2,base+(rush?(n===1?1:2):0)+(Math.random()<.38?1:0)-(boss?3:0)));
 for(let i=0;i<size;i++){
-const offset=G.mode==='scout'&&!G.packs?TAU*i/size:rush?(i%3)*TAU/3:split&&i>=Math.ceil(size*.62)?PI:0;
-spawn(G.mode==='scout'&&G.packs===0?portKinds[i%6]:enemyKind(n),G.gate+offset)
+const offset=rush?(i%3)*TAU/3:split&&i>=Math.ceil(size*.62)?PI:0;
+spawn(enemyKind(n),G.gate+offset)
 }
 G.lastPack=G.tk;G.packs++;G.gate+=rand(1.67,3.58);
 G.spawn=(n===1?4.13:Math.max(1.68,3.12-.11*n))*(rush?.79:split?.94:1)*(boss?1.28:1);
@@ -2439,14 +2412,14 @@ e.lock=e.time+1.4;return e.goal=target
 function spawn(kind,dir,nearBoss){
 const [hp,speed,dmg,r,pay,pts,sc]=enemies[kind],n=G.wave;
 const big=kind==='boss',mul=big?1+(n-5)*.14:1+(n-1)*.122+Math.max(n-9,0)**1.23*.04;
-const max=Math.ceil(hp*(kind==="normal"?rand(.96,n===1?1.044:1.102):1)*mul*[.72,1,1.24][prefs.diff]);let loc;
+const max=Math.ceil(hp*(kind==="normal"?rand(.96,n===1?1.044:1.102):1)*mul*1.24);let loc;
 for(let k=0;k<24;k++){
 const a=dir+(k<4?rand(-.38,.38):rand(-PI,PI)),d=nearBoss?rand(70,132):rand(334,465);
 const center=nearBoss||P;
 loc={x:clamp(center.x+d*cos(a),r+8,WORLD.w-r-8),y:clamp(center.y+d*sin(a),r+8,WORLD.h-r-8)};
 if(dist(loc,P)>(nearBoss?125:275)&&!obstacles.some(o=>rectGap(o,loc)<r+3)&&!G.z.some(z=>dist(z,loc)<r+z.r+3))break;
 }
-const e={...loc,kind,hp:max,max,speed:speed*rand(.92,1.1)*(1+Math.min(.48,.017*n)),dmg:dmg*[.7,1,1.36][prefs.diff]*(1+(n-1)*.038),pay,pts,r,sc,v:Math.floor(rand(0,3)),a:angle(loc,P),anim:rand(0,TAU),time:0,flash:0,kx:0,ky:0,atk:rand(.12,.46),spit:rand(1.3,2.1),charge:0,warn:0,special:2.8,call:4.8,stun:0};
+const e={...loc,kind,hp:max,max,speed:speed*rand(.92,1.1)*(1+Math.min(.48,.017*n)),dmg:dmg*1.36*(1+(n-1)*.038),pay,pts,r,sc,v:Math.floor(rand(0,3)),a:angle(loc,P),anim:rand(0,TAU),time:0,flash:0,kx:0,ky:0,atk:rand(.12,.46),spit:rand(1.3,2.1),charge:0,warn:0,special:2.8,call:4.8,stun:0};
 if(!big){if(G.zone===1)mutatePortEnemy(e);else if(G.zone===2)AshBeasts.mutate(e);else if(G.zone===3)RailBeasts.mutate(e);else if(G.zone===4)CityBeasts.mutate(e)}
 move(e,0,0);G.z.push(e);return e;
 }
@@ -2530,7 +2503,7 @@ if(crit||e.hp>0||e.kind==='boss')pop(e.x,e.y,amt+(crit?'!':''),crit?'#ffcf6c':'#
 burst(e.x,e.y,30,crit?8:4,150,['#ff832c','#ffcf7e','#a3222b','#852833'],'chip');Sound.fx('hit',pan(e.x),.79);
 if(e.hp>0)return;
 e.dead=true;G.kills++;G.wkills++;G.combo++;G.comboT=2.65;
-const cash=Math.round(e.pay*(e.kind==='boss'?1:G.wave===1?.36:.25)*(prefs.diff===2?1.4:1));G.cash+=cash;G.earned+=cash;
+const cash=Math.round(e.pay*(e.kind==='boss'?1:G.wave===1?.36:.25)*1.4);G.cash+=cash;G.earned+=cash;
 G.score+=Math.round(e.pts*(1+.065*Math.min(30,G.combo)));
 Sound.fx('kill',pan(e.x));G.dead.push({...e,t:0,dir:cos(a)>0?1:-1});
 burst(e.x,e.y,20,10,165,['#693338','#942933','#bd4146','#b2ddeb'],'chip');
@@ -2686,10 +2659,10 @@ move(z,dx*f,dy*f);move(q,-dx*f,-dy*f)
 }
 hazardsStep(s);if(G.zone)portFloorStep(s);effectsStep(s);Sound.tick(clamp(.16+(G.phase===2?.26:G.phase===1?.08:0)+G.z.length*.033+close*.081+G.combo*.014),G.z.some(z=>z.kind==='boss'),P.hp/P.max);
 if(P.hp<=0){defeat();return}
-if((G.tk>=G.duration||G.mode==='practice')&&!G.z.length&&!G.delay.length&&!G.bossDue){
-G.clear=1.37;G.finishTime=G.tk;const early=!G.zone&&prefs.diff!==2;const bonus=95+G.wave*18+(early?(G.wave===1?80:G.wave===2?330:0):0);G.earned+=bonus;G.cash+=bonus;G.score+=350*G.wave;
-P.hp=Math.min(P.max,P.hp+(early&&G.wave<=4?32:12));if(G.wave%2===0)P.nades++;
-Sound.fx('clear');showNote('CLEAR',G.mode==='practice'?'모의전 성공':G.mode==='scout'?['서울','항만','제주','오사카','도쿄'][G.zone]+' 정찰 완료':G.wave===30&&G.mode==='story'?(G.zone===1?'구조정 접안 중 · 제주로 이동합니다':G.zone===2?'수송기 도착 · 오사카로 이동합니다':G.zone===3?'신칸센 도착 · 도쿄로 이동합니다':'구조 헬기 접근 중'):['검문소','항만','관측소','수몰역','교차로'][G.zone]+' 방어 성공   ·   +'+num(G.earned)+' C',1.39)
+if(G.tk>=G.duration&&!G.z.length&&!G.delay.length&&!G.bossDue){
+G.clear=1.37;G.finishTime=G.tk;const bonus=95+G.wave*18;G.earned+=bonus;G.cash+=bonus;G.score+=350*G.wave;
+P.hp=Math.min(P.max,P.hp+12);if(G.wave%2===0)P.nades++;
+Sound.fx('clear');showNote('CLEAR',G.wave===30&&G.mode==='story'?(G.zone===1?'구조정 접안 중 · 제주로 이동합니다':G.zone===2?'수송기 도착 · 오사카로 이동합니다':G.zone===3?'신칸센 도착 · 도쿄로 이동합니다':'구조 헬기 접근 중'):['검문소','항만','관측소','수몰역','교차로'][G.zone]+' 방어 성공   ·   +'+num(G.earned)+' C',1.39)
 }
 }
 
@@ -2900,7 +2873,7 @@ let y=p.y-41*p.t-5*sin(p.t*6);ctx.strokeText(p.s,p.x,y);ctx.fillStyle=p.color;ct
 ctx.restore()
 }
 function drawArena(){
-const opening=G.zone>=2&&G.mode!=='practice'&&G.t<1.65;
+const opening=G.zone>=2&&G.t<1.65;
 if(opening&&(P.moving||manual()||P.dash>0))G.approachDone=true;
 const t=opening&&!G.approachDone?clamp((1.65-G.t)/1.42):0,pan=t*t*(3-2*t);
 const scaleView=mix(zoom,Math.max(W/1800,H/960),pan);
@@ -6591,7 +6564,7 @@ return true
 function nest(e,x,y,a,hard){
 if(G.z.filter(z=>z.brood&&!z.dead).length>=8)return;
 const b=spawn('crawler',a,e);b.brood=true;b.egg=hard?2.5:3.1;b.sc=1.05;b.r=14;
-b.x=x;b.y=y;move(b,0,0);b.max=b.hp=Math.ceil(157*[.72,1,1.24][prefs.diff]*(1+Math.max(0,G.wave-25)*.026));
+b.x=x;b.y=y;move(b,0,0);b.max=b.hp=Math.ceil(157*1.24*(1+Math.max(0,G.wave-25)*.026));
 b.speed=hard?191:176;b.dmg=e.dmg*.39;b.pay=4;b.pts=45;b.atk=.15;b.bossId='spider';b.stage=e.stage;
 b.power=b.strike=0
 }
@@ -12659,10 +12632,9 @@ c.globalAlpha=max(1-s(0,.32),1-lim(abs(t-8.5)/.27),s(17.59,18));box(0,0,w,800,'#
 
 ;
 const canVisit=z=>Number.isInteger(z)&&z>=0&&z<areas.length&&z<=prefs.unlocked;
-const areas=['서울 제7검문소','인천 오염항','제주 화산지대','오사카 수몰역','도쿄 시부야 교차로'],diffNames=['쉬움','보통','어려움'];
-const missionTitle=g=>g.mode==='practice'?'보스 모의전':g.mode==='scout'?(g.zone===4?'도쿄 정찰':g.zone===3?'오사카 정찰':g.zone===2?'제주 정찰':'항만 정찰'):areas[g.zone]+(g.mode==='endless'?' · 무한':'');
-const isDrill=()=>G.mode==='practice'||G.mode==='scout';
-const slotKey=zone=>zone+'-'+prefs.diff;
+const areas=['서울 제7검문소','인천 오염항','제주 화산지대','오사카 수몰역','도쿄 시부야 교차로'];
+const missionTitle=g=>areas[g.zone]+(g.mode==='endless'?' · 무한':'');
+const slotKey=zone=>zone+'-'+HARD;
 function getCp(zone){return prefs.checkpoints[slotKey(zone)]}
 function saveCheckpoint(){
 if(G.mode!=='story'||G.wave>=30||state!=='shop')return;
@@ -12684,8 +12656,8 @@ const cp=getCp(zone);
 resetGame(zone,'story',cp?cp.wave:0,cp)
 }
 function confirmReset(zone){
-dialog('RESET   /   '+diffNames[prefs.diff],areas[zone],
-'<p>이 난이도의 보급소 기록을 지우고 1웨이브부터 시작할까요? 해금된 구역과 최고 기록은 유지됩니다.</p>',
+dialog('RESET',areas[zone],
+'<p>이 구역의 보급소 기록을 지우고 1웨이브부터 시작할까요? 해금된 구역과 최고 기록은 유지됩니다.</p>',
 action('missions','취소')+opButton('resetRun',zone,'새로 시작','cta'))
 }
 function resetCheckpoint(zone){
@@ -12696,15 +12668,6 @@ function startBossFight(){
 spawnBoss();G.bossTotal=G.z.filter(e=>e.kind==='boss').reduce((v,e)=>v+e.max,0);
 const b=bossInfo(G.wave);
 Sound.fx('boss');showNote(b.name+' 출현',b.hint,2.1)
-}
-function practiceGear(n){
-const rank=G.mode==='scout'?1:Math.ceil(n/5);
-P.gun='rifle';P.ammo.rifle=30;P.ammo.shotgun=7;
-if(rank>=2){P.ammo.launcher=5;P.ammo.sniper=6}
-P.nades=3+rank;P.max=P.hp=115+rank*24;
-P.boost=1+rank*.38;P.rate=1+.125*rank;P.armor=.055*rank;
-P.crit=.09+.057*rank;P.load=.91**rank;P.speed=236+rank*8;
-G.cash=0
 }
 function updateMissionMenu(){
 const zone=canVisit(prefs.zone)?prefs.zone:0;
@@ -12722,45 +12685,18 @@ const head=done?'탈출 성공':!open?(z===4?'오사카 탈출 시 해금':z===3
 return '<article class="operation op'+z+'"><div class="op-head"><span>0'+(z+1)+'</span><div><strong>'+name+'</strong><small>'+head+'</small></div>'+ico(!open?'lock':done?'check':z===4?'target':z===3?'bolt':z===1?'ice':'mountain')+'</div>'+
 '<p>'+(z===4?'새벽의 시부야. 불타는 교차로에서 변종을 막고 도쿄 타워의 마지막 송신기를 파괴하세요.':z===3?'침수된 승강장에서 움직이는 성을 멈추고 도쿄행 신칸센에 탑승하세요.':z===2?'화산재에 묻힌 한라산 관측소. 화룡을 쓰러뜨리고 일본행 수송기에 탑승하세요.':z?'폭우가 쏟아지는 부두. 심해의 군주를 쓰러뜨리고 제주행 구조정에 탑승하세요.':'눈보라 속 마지막 방어선. 보스 6종을 처치하고 구조 헬기에 탑승하세요.')+'</p>'+
 '<div class="op-actions">'+(open?opButton('select',z,cp?'이어하기 · '+pad(cp.wave+1):'작전 시작','hot'):'')+
-(z?opButton('scout',z,'35초 정찰')+opButton('trainingArea',z,z===4?'도쿄 보스':z===3?'오사카 보스':z===1?'항만 보스':'제주 보스'):'')+(cp?opButton('newRun',z,'처음부터'):'')+(done?opButton('replayFilm',z,'엔딩 보기'):'')+'</div></article>'
+(cp?opButton('newRun',z,'처음부터'):'')+(done?opButton('replayFilm',z,'엔딩 보기'):'')+'</div></article>'
 }).join('');
 const free=prefs.unlocked?'<div class="op-actions">'+['서울','항만','제주','오사카','도쿄'].map((name,z)=>canVisit(z)?opButton('infinite',z,name+' 무한 생존'):'').join('')+'</div>':'<p class="op-lock">서울 탈출 후 무한 생존 모드가 열립니다.</p>';
-dialog('OPERATIONS   /   '+diffNames[prefs.diff],'작전 선택','<div class="routeCards">'+cards+'</div>'+free,action('bosses','보스 모의전')+action('back','메인으로'),'ops');
-}
-let lastDrillZone=-1;
-function bossGallery(zone=lastDrillZone<0?prefs.zone:lastDrillZone){
-lastDrillZone=zone;
-setScene('help');
-const descriptions=zone===4?City.roster.map(it=>it.guide):zone===3?Rail.roster.map(it=>it.guide):zone===2?Volcano.roster.map(it=>it.guide):zone?Tide.roster.map(it=>it.guide):['돌진을 옆으로 피하고 소환된 좀비를 먼저 처치하세요.','독안개가 번지기 전에 녹색 원을 벗어나세요.','사슬이 날아오는 방향과 직각으로 대시하세요.','포격 지점을 벗어나고 기관총 사선을 피하세요.','한 마리가 쓰러지면 남은 한 마리가 폭주합니다.','세 번의 전투 단계에 맞춰 광역 공격을 피하세요.'];
-const cards=descriptions.map((text,i)=>{
-const n=5*(i+1),b=bossInfo(n,zone);
-return '<button data-a="trial" data-zone="'+zone+'" data-n="'+n+'"><canvas id="intel'+n+'" width="184" height="190" aria-hidden="true"></canvas><div><small>WAVE '+pad(n)+'</small><strong>'+b.name+'</strong><span>'+text+'</span></div>'+ico('forward')+'</button>'
-}).join('');
-dialog('TRAINING   /   '+diffNames[prefs.diff],'보스 모의전',
-'<p>'+(zone===4?'도쿄 전용 보스 6종 · 최고 난도<br>':zone===3?'오사카 전용 보스 6종 · 고난도<br>':zone===2?'제주 전용 보스 6종 · 고난도<br>':zone?'인천 전용 보스 6종 · 고난도<br>':'')+'상대할 보스를 선택하세요. 모의전은 작전 기록에 영향을 주지 않습니다.</p><div class="tabs">'+areas.map((name,z)=>opButton('trainingArea',z,['서울','인천항','제주','오사카','도쿄'][z],z===zone?'on':'')).join('')+'</div><div id="intel" class="'+(zone===4?'cityIntel':zone===3?'railIntel':zone===2?'fireIntel':zone?'pierIntel':'')+'">'+cards+'</div>',
-action('missions','작전 선택')+(zone===4?opButton('scout',4,'도쿄 정찰 · 35초','cta'):action('back','메인으로')),'training');
-for(let n=5;n<=30;n+=5){
-const g=$('intel'+n).getContext('2d');g.save();g.translate(92,zone>=3?150:zone===2&&n<20?152:zone?145:150);const sc=zone===4?[1.47,1.45,1.50,1.39,1.46,1.32][n/5-1]:zone===3?[1.53,1.54,1.36,1.36,1.30,1.37][n/5-1]:zone===2?([1.53,1.48,1.52,1.31,1.42,1.33][n/5-1]):zone?(n===30?1.47:1.55):n===30?1.55:n===10?1.72:1.87;g.scale(sc,sc);
-const e={kind:'boss',bossId:bossInfo(n,zone).id,cityBoss:zone===4,railBoss:zone===3,fireBoss:zone===2,portBoss:zone===1,power:.35,strike:0,dive:0,beamAngle:1.22,a:1.22,anim:.7,time:2,flash:0,sc:1,stun:0,special:0,stage:1,twin:0,v:0,charge:0,warn:0,zone};
-if(!zone&&n===25){g.scale(.72,.72);drawBossArt(g,e,-21,-12,2);e.twin=1;drawBossArt(g,e,16,8,2)}
-else drawBossArt(g,e,0,0,2);g.restore()
-}
-}
-function drillResult(win){
-const practice=G.mode==='practice',name=practice?bossInfo(G.wave).name:areas[G.zone];
-dialog((practice?'BOSS DRILL':'RECON')+'  /  '+name,win?'훈련 성공':'훈련 종료',
-stats([['처치',G.kills],['남은 체력',Math.ceil(P.hp)],['시간',waveTime(G.t)]])+
-'<p>훈련 결과는 본 작전과 최고 기록에 영향을 주지 않습니다.</p>',
-action('menu','메인')+action(practice?'bosses':'missions',practice?'다른 보스':'작전 선택')+action('retryDrill','다시 도전',true),'',false)
+dialog('OPERATIONS','작전 선택','<div class="routeCards">'+cards+'</div>'+free,action('back','메인으로',true),'ops');
 }
 function finishWave(){
-if(isDrill()){setScene('over');drillResult(true);return}
 if(G.mode!=='story'||G.wave!==30){shop();return}
 record();
 delete prefs.checkpoints[slotKey(G.zone)];
 prefs.unlocked=Math.max(prefs.unlocked,G.zone+1);prefs.zone=Math.min(G.zone+1,areas.length-1);
 prefs.victories=prefs.victories||{};
-prefs.victories[G.zone]={kills:G.kills,score:G.score,t:G.t,diff:prefs.diff};
+prefs.victories[G.zone]={kills:G.kills,score:G.score,t:G.t,diff:HARD};
 save();beginFilm()
 }
 let filmTime=0,filmLine=-1,filmReplay=false;
@@ -12805,14 +12741,14 @@ filmTime=z===3?16.9:z===2?16.28:z===1?14.4:10.2;
 setScene('ending');
 const report=record&&!preview?stats([['처치',num(record.kills)],['생존 시간',waveTime(record.t)],['점수',num(record.score)]]):'';
 const next=z+1,cp=z<4&&getCp(next),dest=['오염항','제주','오사카','도쿄'][z];
-const story=preview?areas[next]+'의 보스 6종을 미리 상대할 수 있습니다. '+(canVisit(next)?'작전 선택에서 본편도 플레이할 수 있습니다.':areas[z]+' 탈출 후 본 작전이 열립니다.'):
+const story=preview?(canVisit(next)?'작전 선택에서 '+areas[next]+'에 출동할 수 있습니다.':areas[z]+' 탈출 후 '+areas[next]+' 작전이 열립니다.'):
 z===4?'서울에서 도쿄까지 다섯 구역의 생존자를 구출했습니다. 다음 출동은 무한 생존입니다.':
 cp?areas[next]+'의 마지막 보급소에서 작전을 이어가세요.':
 z===3?'도쿄에 도착했습니다. 돌격소총과 산탄총, 수류탄 7개를 챙겨 시부야 교차로로 출동하세요.':
 z===2?'일본 오사카에 도착했습니다. 돌격소총과 산탄총, 수류탄 6개를 챙겨 침수된 역으로 출동하세요.':
 z===1?'구조정이 제주에 도착했습니다. 돌격소총과 수류탄 5개를 챙겨 한라산 관측소로 올라가세요.':'인천 오염항에서 구조 신호가 잡혔습니다. 기관단총과 수류탄 4개를 챙겨 부두로 출동하세요.';
 const go=z===4?opButton('infinite',4,'무한 생존','cta'):opButton('select',next,dest+(cp?' 이어하기':' 출동'),'cta');
-const foot=preview?action('missions','작전 선택')+opButton('trainingArea',next,dest+' 보스','cta'):action(filmReplay?'missions':'menu',filmReplay?'작전 선택':'메인으로')+go;
+const foot=preview?action('menu','메인으로')+action('missions','작전 선택',true):action(filmReplay?'missions':'menu',filmReplay?'작전 선택':'메인으로')+go;
 dialog((preview?'PREVIEW':'EVACUATED')+'    /    '+areas[z],['서울 탈출 성공','제주 상륙','오사카 도착','도쿄 도착','구조 작전 완료'][z],report+'<p>'+story+'</p>'+(z===4||filmReplay?'':'<div class="unlocks">'+ico('check')+' '+areas[next]+' · 무한 생존 해금</div>'),foot,'result',false)
 }
 
@@ -12957,7 +12893,6 @@ D.addEventListener('click',e=>{
 const b=e.target.closest('button');if(!b||b.disabled||actions[b.id])return;
 Sound.unlock();if(b.id!=='sound')Sound.fx('click');
 const d=b.dataset;
-if(d.d!=null){prefs.diff=+d.d;updateMenu();save();return}
 if(d.tab!=null&&state==='shop'){shopTab=+d.tab;shopShow();$('body').scrollTop=0;return}
 if(d.buy!=null&&state==='shop'){order(+d.buy);return}
 if(d.pref){let v=prefs[d.pref]=!prefs[d.pref];b.classList.toggle('on',v);b.textContent=v?'켜짐':'꺼짐';save();return}
@@ -12966,12 +12901,7 @@ case 'sound':mute();break;
 case 'start':launchCampaign(prefs.zone);break;
 case 'restart':if(G.mode==='story')launchCampaign(G.zone);else resetGame(G.zone,G.mode);break;
 case 'missions':missionSelect();break;
-case 'bosses':bossGallery();break;
-case 'trial':resetGame(+d.zone,'practice',+d.n-1);break;
-case 'scout':resetGame(+d.zone||1,'scout',5);break;
-case 'retryDrill':resetGame(G.zone,G.mode,G.wave-1);break;
 case 'select':if(canVisit(+d.zone)){prefs.zone=+d.zone;save();launchCampaign(prefs.zone)}break;
-case 'trainingArea':bossGallery(+d.zone);break;
 case 'infinite':if(prefs.unlocked&&canVisit(+d.zone))resetGame(+d.zone,'endless');break;
 case 'skip':if(state==='extract')endFilm();break;
 case 'shinkansen':G={zone:3};beginFilm('preview');break;
@@ -13009,6 +12939,7 @@ function suspend(){resetInput();if(state==='play')options(true)}
 window.addEventListener('blur',suspend);D.addEventListener('visibilitychange',()=>{if(D.hidden)suspend()});
 window.addEventListener('resize',()=>{resize();render()});
 function boot(){
+upgradeCheckpoints();
 root.classList.toggle('touch',touch);resize();setSound();setScene('menu');aimUI();
 let last=performance.now(),painted=last,uiTime=0;
 function frame(now){
@@ -13035,17 +12966,14 @@ if(typeof location!=='undefined'){
 const q=new URLSearchParams(location.search);
 if(q.get('preview')==='shinkansen'){
 setScene('help');
-dialog('EVAC 04   /   OSAKA → TOKYO','마지막 신칸센','<p>신오사카역에서 도쿄행 열차가 출발합니다. 해가 뜨기 전에 시부야의 구조 신호를 찾아야 합니다.</p><p>18초 미리보기 · 작전 기록은 유지됩니다.</p>',opButton('trainingArea',4,'도쿄 보스')+action('shinkansen','영상 재생',true))
+dialog('EVAC 04   /   OSAKA → TOKYO','마지막 신칸센','<p>신오사카역에서 도쿄행 열차가 출발합니다. 해가 뜨기 전에 시부야의 구조 신호를 찾아야 합니다.</p><p>18초 미리보기 · 작전 기록은 유지됩니다.</p>',action('back','메인으로')+action('shinkansen','영상 재생',true))
 }else if(q.get('preview')==='flight'){
 setScene('help');
-dialog('EVAC 03   /   JEJU → OSAKA','제주 탈출','<p>제주에서 출발하는 마지막 수송기가 기다립니다. 목적지는 일본 오사카의 침수된 철도역입니다.</p><p>17초 미리보기 · 작전 기록은 유지됩니다.</p>',opButton('trainingArea',3,'오사카 보스')+action('flight','영상 재생',true))
+dialog('EVAC 03   /   JEJU → OSAKA','제주 탈출','<p>제주에서 출발하는 마지막 수송기가 기다립니다. 목적지는 일본 오사카의 침수된 철도역입니다.</p><p>17초 미리보기 · 작전 기록은 유지됩니다.</p>',action('back','메인으로')+action('flight','영상 재생',true))
 }else if(q.get('preview')==='voyage'){
 setScene('help');
-dialog('EVAC 02   /   INCHEON → JEJU','인천항 탈출','<p>구조정이 출항합니다. 바다 건너 제주 관측소에서 마지막 구조 신호가 잡혔습니다.</p><p>15초 미리보기 · 작전 기록은 유지됩니다.</p>',opButton('trainingArea',2,'제주 보스')+action('voyage','영상 재생',true))
-}else if(q.get('training')==='tokyo')bossGallery(4);
-else if(q.get('training')==='osaka')bossGallery(3);
-else if(q.get('training')==='jeju')bossGallery(2);
-else if(q.get('training')==='port')bossGallery(1)
+dialog('EVAC 02   /   INCHEON → JEJU','인천항 탈출','<p>구조정이 출항합니다. 바다 건너 제주 관측소에서 마지막 구조 신호가 잡혔습니다.</p><p>15초 미리보기 · 작전 기록은 유지됩니다.</p>',action('back','메인으로')+action('voyage','영상 재생',true))
+}
 }
 
 </script></body></html>
