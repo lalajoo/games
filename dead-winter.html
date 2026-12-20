@@ -671,6 +671,42 @@ footer .cta{height:51px;flex:2;font-size:18px;letter-spacing:0}
 @media(max-width:675px) and (orientation:landscape){
  #box.shop .rankCard>i{display:none}
 }
+
+/* Let both rows of training options stay in view on a sideways phone. */
+@media(orientation:landscape) and (max-height:590px) and (min-width:620px){
+ #box.shop{width:min(880px,100%)}
+ #box.shop #body{display:grid;grid-template-columns:minmax(144px,27%) minmax(0,1fr);gap:12px;align-items:start;padding:0 12px}
+ #box.shop header{padding:6px 12px 8px}
+ #box.shop header>div{display:flex;flex-direction:row-reverse;align-items:center;gap:12px}
+ #box.shop h2{font-size:18px}
+ #box.shop .kicker{font-size:10px}
+ #box.shop footer{padding:6px 12px 8px}
+ #box.shop .supplyReport{min-width:0}
+ #box.shop .supplyReport #offer button{margin:0 0 6px;padding:9px 8px;display:block}
+ #box.shop #offer .bonus span{display:block}
+ #box.shop #offer .bonus i{display:none}
+ #box.shop #offer .bonus strong{font-size:14px}
+ #box.shop #offer .bonus b{display:inline-block;max-width:none;margin-top:5px;font-size:10px;padding:3px 5px}
+ #box.shop #body .shopSummary{font-size:11px;margin:4px 0;line-height:1.6;word-break:keep-all}
+ #box.shop #body .saved{display:block;margin-left:0}
+ #box.shop #body .intel{font-size:11px;padding:5px 7px;line-height:1.37}
+ #box.shop #body .intel small{margin-top:4px}
+ #box.shop .tabs{margin:0 0 5px}
+ #box.shop .rankCard>i{display:none}
+ #box.shop #catalog .rankCard{padding:6px 8px;gap:4px}
+ #box.shop .rankCard .item small{font-size:11px;line-height:1.24}
+ #box.shop .rankCard em{font-size:10px}
+ #box.shop .branches button{gap:2px;font-size:12px}
+ #box.shop .branches small{min-width:14px}
+ #box.shop #drill{gap:6px}
+}
+@media(orientation:landscape) and (max-height:355px) and (min-width:620px){
+ #box.shop .tabs button,#box.shop .branches button{min-height:31px}
+ #box.shop #catalog .rankCard{min-height:48px}
+ #box.shop footer button{min-height:37px;height:37px}
+ #box.shop footer{padding:5px 12px}
+ #box.shop #body .intel small{font-size:10px}
+}
 </style></head>
 <body>
 <main id="root">
@@ -2633,7 +2669,7 @@ return '<div class="intel"><b>'+b.name+'</b> '+b.hint+'<small>금빛 봉인 · �
 let shopTab=1,skillTab=0;
 function shop(firstTab=1){
 setScene('shop');shopTab=firstTab;skillTab=0;Supply.collectReserve();saveCheckpoint();record();
-dialog(missionTitle(G)+'   /   WAVE '+pad(G.wave)+' CLEAR','야전 보급소','<div id="offer"></div>'+bossAdvice()+(G.wave%5===0&&G.wave<=25?'<div class="intel earned">보스 격파 · 일반 적에게 주는 무기 피해 +'+Growth.crowdBonus(G.wave)+'% (누적)</div>':'')+(G.unlockedGun?'<div class="intel earned">'+G.unlockedGun+' 영구 해금 · 무기 탭에서 장착하세요</div>':'')+(G.legacyRefund?'<div class="intel">이전 무기 구입비 +'+num(G.legacyRefund)+' C 반환</div>':'')+'<p class="shopSummary">'+G.wkills+'명 처치 &nbsp; · &nbsp; 보상 +'+num(G.earned)+' C &nbsp; · &nbsp; 체력 '+Math.ceil(P.hp)+' / '+P.max+'</p><div class="tabs"><button data-tab="0">무기</button><button data-tab="1">강화</button><button data-tab="2">보급품</button></div><div id="drill"></div><div class="catalog" id="catalog"></div>','<div id="balance"></div>'+action('toHome','메인')+action('next',(G.wave+1)%5===0?'보스전 시작':'다음 웨이브',true),'shop',false);
+dialog(missionTitle(G)+'   /   WAVE '+pad(G.wave)+' CLEAR','야전 보급소','<div class="supplyReport"><div id="offer"></div>'+bossAdvice()+(G.wave%5===0&&G.wave<=25?'<div class="intel earned">보스 격파 · 일반 적에게 주는 무기 피해 +'+Growth.crowdBonus(G.wave)+'% (누적)</div>':'')+(G.unlockedGun?'<div class="intel earned">'+G.unlockedGun+' 영구 해금 · 무기 탭에서 장착하세요</div>':'')+(G.legacyRefund?'<div class="intel">이전 무기 구입비 +'+num(G.legacyRefund)+' C 반환</div>':'')+'<p class="shopSummary">'+G.wkills+'명 처치 &nbsp; · &nbsp; 보상 +'+num(G.earned)+' C &nbsp; · &nbsp; 체력 '+Math.ceil(P.hp)+' / '+P.max+'</p></div><div class="supplyChoices"><div class="tabs"><button data-tab="0">무기</button><button data-tab="1">강화</button><button data-tab="2">보급품</button></div><div id="drill"></div><div class="catalog" id="catalog"></div></div>','<div id="balance"></div>'+action('toHome','메인')+action('next',(G.wave+1)%5===0?'보스전 시작':'다음 웨이브',true),'shop',false);
 shopShow();
 }
 function shopShow(){
