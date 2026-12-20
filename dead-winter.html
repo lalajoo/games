@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8">
-<meta name="application-version" content="2.0.0">
+<meta name="application-version" content="2.0.1">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a161e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -256,6 +256,16 @@ footer .cta{height:51px;flex:2;font-size:18px;letter-spacing:0}
  #bossBar{width:38vw;font-size:10px}#streak small{display:none}#buffs{font-size:9px}
  #box footer{gap:5px}#box footer button{min-width:62px;font-size:13px}
  #box footer button.cta{font-size:15px}
+}
+
+@media(max-height:520px) and (orientation:landscape){
+ #note{top:calc(var(--top) + 53px);left:50%;max-width:54vw;line-height:1.05;padding:4px 10px;border-radius:3px;background:#051321bc}
+ #note strong,#note .callout{font-size:14px;line-height:1.2}
+ #note small{font-size:10px;padding:2px;background:none}
+ #bossBar:not([hidden])~#note{top:calc(var(--top) + 88px)}
+ #bossBar:not([hidden])~#note strong{font-size:12px;display:inline} #bossBar:not([hidden])~#note small{margin-left:5px}
+ #bossBar{top:calc(var(--top) + 47px);width:30vw;padding-top:1px}
+ #bossBar>div+div{margin:3px 0;height:5px}
 }
 </style></head>
 <body>
@@ -1393,9 +1403,16 @@ titleArt();
 const portrait=()=>{const cv=$('cover');if(cv.naturalWidth)$('portrait').getContext('2d').drawImage(cv,cv.naturalWidth*.661,0,cv.naturalWidth*.217,cv.naturalWidth*.217,0,0,114,114)};
 $('cover').addEventListener('load',portrait);portrait();
 const prefs={music:.69,fx:.89,mute:false,shake:true,auto:true,diff:1,zone:0,unlocked:0,checkpoints:{},records:[0,0,0],waves:[0,0,0]};
-try{Object.assign(prefs,JSON.parse(localStorage.getItem('dead_winter_07_v1')||'{}'))}catch{}
+// Older tabs may still write the v1 settings object. Keep mission state in a separate slot.
+const storeKey='dead_winter_campaign_v2';
+try{
+ const old=JSON.parse(localStorage.getItem('dead_winter_07_v1')||'{}');
+ const saved=JSON.parse(localStorage.getItem(storeKey)||'null');
+ Object.assign(prefs,saved||old);
+ for(const k of ['records','waves'])prefs[k]=[0,1,2].map(i=>Math.max(0,prefs[k]?.[i]||0,old[k]?.[i]||0));
+}catch{}
 let savedLocally=true;
-function save(){try{localStorage.setItem('dead_winter_07_v1',JSON.stringify(prefs));savedLocally=true}catch{savedLocally=false}}
+function save(){try{localStorage.setItem(storeKey,JSON.stringify(prefs));savedLocally=true}catch{savedLocally=false}}
 function setSound(){Sound.set(prefs.mute?0:prefs.music,prefs.mute?0:prefs.fx);$('sound').innerHTML=ico(prefs.mute?'mute':'sound')}
 function updateMenu(){
  D.querySelectorAll('[data-d]').forEach(el=>{el.classList.toggle('on',+el.dataset.d===prefs.diff);el.setAttribute('aria-pressed',''+(+el.dataset.d===prefs.diff))});
@@ -1430,7 +1447,7 @@ function help(){
 function options(inGame){
  if(inGame)setScene('pause');else setScene('help');
  const sliders=[['music','배경음악'],['fx','효과음']].map(([key,name])=>'<label>'+name+'<input type="range" id="s'+key+'" min="0" max="100" value="'+Math.round(prefs[key]*100)+'"></label>').join('');
- dialog(inGame?missionTitle(G)+'  /  WAVE '+pad(G.wave)+'   /   '+num(G.score)+' PTS':'AUDIO & DISPLAY',inGame?'일시정지':'설정',sliders+[['auto','자동 사격'],['shake','화면 흔들림']].map(([key,label])=>'<div class="opts">'+label+'<button data-pref="'+key+'" class="'+(prefs[key]?'on':'')+'">'+(prefs[key]?'켜짐':'꺼짐')+'</button></div>').join(''),(inGame?action('quit','나가기'):'')+action('back',inGame?'계속하기':'확인',true));
+ dialog(inGame?missionTitle(G)+(G.mode==='scout'?'':'  /  WAVE '+pad(G.wave))+'   /   '+num(G.score)+' PTS':'AUDIO & DISPLAY',inGame?'일시정지':'설정',sliders+[['auto','자동 사격'],['shake','화면 흔들림']].map(([key,label])=>'<div class="opts">'+label+'<button data-pref="'+key+'" class="'+(prefs[key]?'on':'')+'">'+(prefs[key]?'켜짐':'꺼짐')+'</button></div>').join(''),(inGame?action('quit','나가기'):'')+action('back',inGame?'계속하기':'확인',true));
  for(const key of ['music','fx'])$('s'+key).oninput=e=>{prefs[key]=e.target.value/100;prefs.mute=false;setSound();save()};
  $('sfx').onchange=()=>Sound.fx('click');
 }
@@ -1466,7 +1483,7 @@ function waveTime(seconds){const t=Math.max(0,Math.ceil(seconds));return pad(Mat
 function hud(){
  const n=G.wave,slot=weapons[P.gun],clip=P.ammo[P.gun];
  const put=(i,v)=>{if($(i).textContent!==String(v))$(i).textContent=v};
- put('waveLabel',G.mode==='practice'?'훈련':G.mode==='scout'?'정찰':G.mode==='endless'?'∞':G.zone?'항만':'서울');put('waveN',G.mode==='scout'?'02':pad(n)+(G.mode==='story'?'/30':''));const remain=G.duration-G.tk;put('left',G.mode==='practice'?'보스 모의전':remain>0?waveTime(remain)+' · '+G.wkills+'킬':G.clear?'방어 성공':'남은 적 '+G.z.length);$('left').style.color=remain<=10?'#ffae77':'';put('hp',Math.ceil(P.hp));put('maxhp',' / '+P.max);
+ put('waveLabel',G.mode==='practice'?'훈련':G.mode==='scout'?'항만':G.mode==='endless'?'∞':G.zone?'항만':'서울');put('waveN',G.mode==='scout'?'정찰':pad(n)+(G.mode==='story'?'/30':''));const remain=G.duration-G.tk;put('left',G.mode==='practice'?'보스 모의전':remain>0?waveTime(remain)+' · '+G.wkills+'킬':G.clear?'방어 성공':'남은 적 '+G.z.length);$('left').style.color=remain<=10?'#ffae77':'';put('hp',Math.ceil(P.hp));put('maxhp',' / '+P.max);
  $('hpfill').style.width=(100*P.hp/P.max)+'%';$('hpfill').style.background=P.hp>P.max*.3?'#67e8c0':'#ff4a36';
  $('prog').style.width=(100*clamp(G.tk/G.duration))+'%';
  put('cash',num(G.cash));put('gun',slot.name);
