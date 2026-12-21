@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8">
-<meta name="application-version" content="2.7.1">
+<meta name="application-version" content="2.8.0">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a161e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -741,6 +741,57 @@ footer .cta{height:51px;flex:2;font-size:18px;letter-spacing:0}
  .launchRow #start{font-size:15px}
  #newGame{font-size:11px;gap:2px}
 }
+
+/* In-combat first aid. Keep the count visible through the healing cooldown. */
+#actions #kit{border-color:#71ddba;color:#afffe0;background:linear-gradient(155deg,#185646ed,#061d20ea)}
+#actions #kitStock,#root.touch #actions #kitStock{background:#12604b;border-color:#67eebd;color:#fff}
+#actions #kit.urgent{box-shadow:0 0 0 2px #93ffd8,inset 0 0 12px #46e5988f}
+#actions #kitLabel{font-variant-numeric:tabular-nums}
+#root.touch #actions #kit{
+ right:82px;bottom:144px;width:65px;height:46px;min-height:46px;
+ border-radius:12px;touch-action:none;gap:2px
+}
+#root.touch #actions #kit i{font-size:21px}
+#root.touch #actions #kitStock{top:-6px;right:-3px;min-width:20px;border:1px solid #64e7b0;border-radius:6px;font-size:11px}
+#root.touch #actions #auto{height:43px;bottom:145px}
+#root.touch #actions #kit.urgent{box-shadow:0 0 0 2px #93ffd8,inset 0 0 12px #46e5988f}
+@media(orientation:landscape) and (max-height:590px){
+ #root.touch #actions #kit{
+   top:auto;right:calc(3px + 2 * var(--skill) + 2 * var(--pad-gap));
+   width:calc(var(--tool) + 6px);height:calc(var(--tool) + 6px);
+   min-height:var(--tool);bottom:6px;border-radius:34%
+ }
+ #root.touch #actions #auto{height:var(--tool);bottom:auto}
+}
+@media(min-width:781px) and (max-width:950px){
+ #keys{display:none}
+}
+@media(max-width:440px){
+ #root:not(.touch) #actions{gap:4px;right:8px}
+ #root:not(.touch) #actions button{width:min(14vw,51px);height:51px}
+}
+#restock{display:flex;align-items:center;gap:6px;margin:4px 0 10px}
+#restock span{font-size:13px;color:#c2dce9;margin-right:auto}
+#restock button{font-size:13px;min-width:52px;padding:0 10px;min-height:36px;color:#b6d1df}
+#restock .chosen{background:#10413d;color:#87ffda;border-color:#59dabc}
+#restock:not([hidden])+#catalog button:last-child{grid-column:1/-1}
+#restock:not([hidden])+#catalog button:first-child>i{color:#86ecc3}
+#restock:not([hidden])+#catalog button:nth-child(2)>i{color:#ffbd85}
+#restock:not([hidden])+#catalog .price{white-space:nowrap}
+@media(max-height:590px) and (orientation:landscape){
+ #restock{margin:4px 0 6px}
+ #restock button{min-height:32px}
+ #box.shop #restock:not([hidden])+#catalog button{min-height:58px}
+ #box.shop #restock:not([hidden])+#catalog button>i{font-size:18px}
+}
+@media(max-height:590px) and (orientation:landscape) and (max-width:760px){
+ #box.shop #restock:not([hidden])+#catalog button>i{display:none}
+ #box.shop #restock:not([hidden])+#catalog .item strong{font-size:12px}
+}
+@media(max-width:360px){
+ #restock span{font-size:11px}
+ #restock button{font-size:12px;min-width:43px;padding-inline:6px}
+}
 </style></head>
 <body>
 <main id="root">
@@ -785,6 +836,7 @@ footer .cta{height:51px;flex:2;font-size:18px;letter-spacing:0}
   <button id="reload" aria-label="장전"><i data-i="reload"></i><span>장전</span><kbd>R</kbd></button>
   <button id="dash" aria-label="대시"><i data-i="dash"></i><span>대시</span><kbd>SPACE</kbd><b id="cool"></b></button>
   <button id="nade" aria-label="수류탄"><i data-i="nade"></i><span>수류탄</span><kbd>G</kbd><b id="stock"></b></button>
+  <button id="kit" aria-label="응급 처치"><i data-i="kit"></i><span id="kitLabel">치료</span><kbd>H</kbd><b id="kitStock"></b></button>
   <button id="auto"><i data-i="target"></i><span id="aimMode"></span></button>
  </div>
  <div id="stick"><div></div></div>
@@ -2583,6 +2635,7 @@ c.restore()
 const $=id=>document.getElementById(id),D=document,root=$('root'),stage=$('stage'),ctx=stage.getContext('2d'),PI=Math.PI,TAU=PI*2,Y=.68,
 clamp=(n,l=0,h=1)=>Math.min(h,Math.max(l,n)),mix=(a,b,k)=>a+(b-a)*k,rand=(l,h)=>mix(l,h,Math.random()),pick=a=>a[Math.floor(Math.random()*a.length)],pad=n=>(''+n).padStart(2,'0'),num=v=>Math.floor(v).toLocaleString('en-US'),hyp=Math.hypot,sin=Math.sin,cos=Math.cos,angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x),dist=(a,b)=>hyp(a.x-b.x,a.y-b.y);
 const glyph={
+kit:'M8 7V4H16V7M3 7H21V21H3ZM12 10V18M8 14H16',
 rewind:'M3 4v6h6M3.5 10a9 9 0 1 1 .7 6M12 7v5l4 2',
 map:'M2 6 8.5 3 15.5 6 22 3V18L15.5 21 8.5 18 2 21ZM8.5 3V18M15.5 6V21',
 lock:'M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17',
@@ -2693,7 +2746,7 @@ function action(id,name,main=false){return '<button '+(main?'class="cta" ':'')+'
 function help(){
 setScene('help');
 const rows=touch?[['이동','왼쪽 화면을 원하는 방향으로 드래그'],['직접 조준','오른쪽 화면을 누른 채 드래그'],['회피 · 공격','대시로 공격을 피하고 수류탄으로 무리를 제압']]:[['이동','W A S D 또는 방향키'],['직접 조준','마우스 왼쪽 버튼 누르기'],['대시 · 수류탄','Space 또는 Shift · G'],['교체 · 장전','Q 또는 숫자 1~6 · R'],['자동 사격 · 일시정지','F · P 또는 Esc']];
-rows.push(['금빛 봉인','특수 공격을 피한 뒤 2초 안에 청록색 화살표 하나를 따라 선을 넘고 보스를 맞히세요. 자동 사격과 수류탄도 유효합니다. 포탑은 봉인을 깰 수 없습니다.'],['약점 공격','특수 공격을 무피격으로 넘기면 2초간 약점이 열립니다. 첫 명중은 최대 체력의 4%를 추가로 깎습니다. 체력 40%부터 보스가 광폭화합니다.'],['성장','매 웨이브를 마치면 강화 1 P를 얻습니다. 보급소 한 곳에서 서로 다른 능력을 최대 2개 강화하세요. 포인트를 먼저 쓰고 부족하면 크레딧을 사용합니다. 같은 능력은 두 웨이브마다 다음 단계가 열립니다.'],['보스 격파','이 구역에서 보스 웨이브를 넘길 때마다 일반 적에게 주는 무기 피해가 15%씩 늘어납니다. 최대 75%까지 적용됩니다.'],['무기 해금','권총과 기관단총으로 시작합니다. 작전에서 서로 다른 보스를 3·6·12·18종 쓰러뜨리면 상위 무기를 영구 획득합니다. 특별 보급으로 미리 열 수도 있습니다.'],['구조','사망 시 웨이브마다 한 번, 이어하기를 선택하면 체력과 탄창을 채우고 4초간 무적이 됩니다.'],['추가 보상','보급소에서 이번 웨이브의 크레딧을 한 번 더 받을 수 있습니다. 구역 마지막 보상은 다음 보급소로 이월됩니다.'],['방어','45초부터 시작해 웨이브마다 5초씩 늘어납니다. 최대 75초까지 버틴 뒤 남은 적을 처치하세요.'],['보급소','남은 포인트는 이 구역에서 모아 쓸 수 있습니다. 30웨이브의 1 P는 다음 작전 보급소에서 받습니다. 철갑탄은 저격총과 유탄발사기를 제외한 총기에 적용됩니다.'],['보스','다섯 구역에 서로 다른 보스가 6종씩 있습니다. 5웨이브마다 종료 15초 전에 등장하며, 시간이 끝나도 보스를 쓰러뜨려야 합니다.'],['탈출','각 구역에서 30웨이브를 버티세요. 서울에서 헬기로 인천항에 도착한 뒤 구조정으로 제주에 건너갑니다. 제주를 탈출하면 수송기를 타고 오사카로 향합니다. 마지막 신칸센으로 도쿄까지 이동하세요.'],['자동 저장','작전 중 매 보급소에서 장비와 진행 상황을 이 기기에 저장합니다. 무한 생존은 저장되지 않습니다.']);
+rows.push(['응급 처치','보급소에서 키트를 구입하고 전투 중 치료 버튼이나 H키로 최대 체력의 35%를 회복하세요. 재사용까지 8초가 걸립니다.'],['전투 보급','보급품 탭에서 키트와 수류탄을 1·5·10묶음씩 크레딧이 있는 만큼 구매할 수 있습니다. 자동 포탑은 구역당 10기까지 설치하며 1,800 C부터 한 기마다 400 C씩 비싸집니다.'],['선봉대','2웨이브부터 마지막 10초에 붉은 표식의 선봉대가 나타납니다. 일반 적보다 빠르고 강합니다.'],['금빛 봉인','특수 공격을 피한 뒤 2초 안에 청록색 화살표 하나를 따라 선을 넘고 보스를 맞히세요. 자동 사격과 수류탄도 유효합니다. 포탑은 봉인을 깰 수 없습니다.'],['약점 공격','특수 공격을 무피격으로 넘기면 2초간 약점이 열립니다. 첫 명중은 최대 체력의 4%를 추가로 깎습니다. 체력 45%부터 보스가 광폭화합니다.'],['성장','매 웨이브를 마치면 강화 1 P를 얻습니다. 보급소 한 곳에서 서로 다른 능력을 최대 2개 강화하세요. 포인트를 먼저 쓰고 부족하면 크레딧을 사용합니다. 같은 능력은 두 웨이브마다 다음 단계가 열립니다.'],['보스 격파','이 구역에서 보스 웨이브를 넘길 때마다 일반 적에게 주는 무기 피해가 15%씩 늘어납니다. 최대 75%까지 적용됩니다.'],['무기 해금','권총 한 자루로 시작합니다. 서울 5웨이브를 넘기면 기관단총이 열립니다. 보스 3·6·12·18종을 격파하거나 특별 보급을 구매하면 나머지 무기를 획득합니다.'],['구조','웨이브마다 한 번 부활하면 체력과 탄창을 채우고 4초간 무적입니다. 구조 패스는 두 번까지 부활할 수 있고 7초간 무적입니다.'],['추가 보상','보급소에서 영상으로 크레딧 2배, 보급 패스로 4배를 받을 수 있습니다. 구역 마지막 보상은 다음 보급소로 이월됩니다.'],['방어','45초부터 시작해 웨이브마다 5초씩 늘어납니다. 최대 75초까지 버틴 뒤 남은 적을 처치하세요.'],['보급소','남은 포인트는 이 구역에서 모아 쓸 수 있습니다. 30웨이브의 1 P는 다음 작전 보급소에서 받습니다. 철갑탄은 저격총과 유탄발사기를 제외한 총기에 적용됩니다.'],['보스','다섯 구역에 서로 다른 보스가 6종씩 있습니다. 5웨이브마다 종료 15초 전에 등장하며, 시간이 끝나도 보스를 쓰러뜨려야 합니다.'],['탈출','각 구역에서 30웨이브를 버티세요. 서울에서 헬기로 인천항에 도착한 뒤 구조정으로 제주에 건너갑니다. 제주를 탈출하면 수송기를 타고 오사카로 향합니다. 마지막 신칸센으로 도쿄까지 이동하세요.'],['자동 저장','작전 중 매 보급소에서 장비와 진행 상황을 이 기기에 저장합니다.']);
 dialog('FIELD MANUAL','플레이 방법','<p>서울 제7검문소, 인천 오염항, 제주 화산지대, 오사카 수몰역, 도쿄 시부야 교차로를 지키세요. 자동 사격은 가까운 적을 노리다가 봉인을 깰 수 있을 때 보스를 먼저 조준합니다. 수류탄은 1.15초마다 던질 수 있습니다. 직접 조준해 빨간 드럼통을 터뜨릴 수도 있습니다.</p>'+rows.map(([l,v])=>'<div class="guide"><strong>'+l+'</strong><span>'+v+'</span></div>').join(''),action('back','확인',true));
 }
 function options(inGame){
@@ -2716,16 +2769,19 @@ if(wave%5!==0||lost&&!G.z.some(e=>e.kind==='boss'&&!e.dead))return '';
 const b=bossInfo(wave);
 return '<div class="intel"><b>'+b.name+'</b> '+b.hint+'<small>금빛 봉인 · 특수 공격을 피한 뒤 2초 안에 청록 화살표를 따라 선을 넘고 보스를 맞히세요.</small></div>'
 }
-let shopTab=1,skillTab=0;
+let shopTab=1,skillTab=0,bundleSize=1;
 function shop(firstTab=1){
-setScene('shop');shopTab=firstTab;skillTab=0;Supply.collectReserve();saveCheckpoint();record();
-dialog(missionTitle(G)+'   /   WAVE '+pad(G.wave)+' CLEAR','야전 보급소','<div class="supplyReport"><div id="offer"></div>'+bossAdvice()+(G.wave%5===0&&G.wave<=25?'<div class="intel earned">보스 격파 · 일반 적에게 주는 무기 피해 +'+Growth.crowdBonus(G.wave)+'% (누적)</div>':'')+(G.unlockedGun?'<div class="intel earned">'+G.unlockedGun+' 영구 해금 · 무기 탭에서 장착하세요</div>':'')+(G.legacyRefund?'<div class="intel">이전 무기 구입비 +'+num(G.legacyRefund)+' C 반환</div>':'')+'<p class="shopSummary">'+G.wkills+'명 처치 &nbsp; · &nbsp; 보상 +'+num(G.earned)+' C &nbsp; · &nbsp; 체력 '+Math.ceil(P.hp)+' / '+P.max+'</p></div><div class="supplyChoices"><div class="tabs"><button data-tab="0">무기</button><button data-tab="1">강화</button><button data-tab="2">보급품</button></div><div id="drill"></div><div class="catalog" id="catalog"></div></div>','<div id="balance"></div>'+action('toHome','메인')+action('next',(G.wave+1)%5===0?'보스전 시작':'다음 웨이브',true),'shop',false);
+setScene('shop');shopTab=firstTab;skillTab=0;bundleSize=1;Supply.collectReserve();saveCheckpoint();record();
+dialog(missionTitle(G)+'   /   WAVE '+pad(G.wave)+' CLEAR','야전 보급소','<div class="supplyReport"><div id="offer"></div>'+bossAdvice()+(G.wave%5===0&&G.wave<=25?'<div class="intel earned">보스 격파 · 일반 적에게 주는 무기 피해 +'+Growth.crowdBonus(G.wave)+'% (누적)</div>':'')+(G.unlockedGun?'<div class="intel earned">'+G.unlockedGun+' 영구 해금 · 무기 탭에서 장착하세요</div>':'')+(G.legacyRefund?'<div class="intel">이전 무기 구입비 +'+num(G.legacyRefund)+' C 반환</div>':'')+'<p class="shopSummary">'+G.wkills+'명 처치 &nbsp; · &nbsp; 보상 +'+num(G.earned)+' C &nbsp; · &nbsp; 체력 '+Math.ceil(P.hp)+' / '+P.max+'</p></div><div class="supplyChoices"><div class="tabs"><button data-tab="0">무기</button><button data-tab="1">강화</button><button data-tab="2">보급품</button></div><div id="drill"></div><div id="restock" hidden></div><div class="catalog" id="catalog"></div></div>','<div id="balance"></div>'+action('toHome','메인')+action('next',(G.wave+1)%5===0?'보스전 시작':'다음 웨이브',true),'shop',false);
 shopShow();
 }
 function shopShow(){
 Supply.drawOffer();
 $('balance').innerHTML=ico('coin')+num(G.cash);
 D.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',+b.dataset.tab===shopTab));
+const restock=$('restock');
+restock.hidden=shopTab!==2;
+if(shopTab===2)restock.innerHTML='<span>키트 · 수류탄 구매량</span>'+[1,5,10].map(n=>'<button data-batch="'+n+'" class="'+(bundleSize===n?'chosen':'')+'">×'+n+'</button>').join('');
 const items=shopList()[shopTab];
 const drill=$('drill'),catalog=$('catalog');
 drill.hidden=shopTab!==1;
@@ -2735,12 +2791,12 @@ drill.innerHTML='<div class="pointLine"><strong>강화 '+G.points+' P</strong><s
 '<div class="branches">'+Growth.groups.map(([name,...ids],i)=>'<button data-group="'+i+'" class="'+(i===skillTab?'chosen':'')+'">'+name+'<small>'+ids.reduce((n,id)=>n+items[id].level,0)+'</small></button>').join('')+'</div>';
 catalog.innerHTML=Growth.groups[skillTab].slice(1).map(i=>{
 const it=items[i],taken=G.picks.includes(it.key),fill=100*it.level/it.cap;
-return '<button data-buy="'+i+'" class="rankCard '+(taken?'taken':it.locked?'waiting':it.cost>G.cash?'poor':it.cost===0?'training':'')+'"><i>'+ico(it.ico)+'</i><div class="item"><strong>'+it.title+'</strong> <em>'+it.level+' / '+it.cap+'</em><small>'+it.change+'</small><div class="track"><div style="width:'+fill+'%"></div></div></div><span class="price">'+(it.label||ico('coin')+it.cost)+'</span></button>'
+return '<button data-buy="'+i+'" class="rankCard '+(taken?'taken':it.locked?'waiting':it.cost>G.cash?'poor':it.cost===0?'training':'')+'"><i>'+ico(it.ico)+'</i><div class="item"><strong>'+it.title+'</strong> <em>'+it.level+' / '+it.cap+'</em><small>'+it.change+'</small><div class="track"><div style="width:'+fill+'%"></div></div></div><span class="price">'+(it.label||ico('coin')+num(it.cost))+'</span></button>'
 }).join('');
 }else{
-catalog.innerHTML=items.map((it,i)=>'<button data-buy="'+i+'" class="'+(it.active?'active':it.sku?'sealed':it.cost>G.cash?'poor':'')+'"><i>'+ico(it.ico)+'</i><div class="item"><strong>'+it.title+'</strong><small>'+it.desc+'</small></div><span class="price">'+(it.label||ico('coin')+it.cost)+'</span></button>').join('');
+catalog.innerHTML=items.map((it,i)=>'<button data-buy="'+i+'" class="'+(it.active?'active':it.locked?'sealed':it.cost>G.cash?'poor':'')+'"><i>'+ico(it.ico)+'</i><div class="item"><strong>'+it.title+'</strong><small>'+it.desc+'</small></div><span class="price">'+(it.label||ico('coin')+num(it.cost))+'</span></button>').join('');
 }
-D.querySelector('.shopSummary').innerHTML=G.wkills+'명 처치 &nbsp; · &nbsp; 보상 +'+num(G.earned*(G.doubled?2:1))+' C'+(G.transferred?' · 이월 +'+num(G.transferred)+' C':'')+' &nbsp; · &nbsp; 체력 '+Math.ceil(P.hp)+' / '+P.max+
+D.querySelector('.shopSummary').innerHTML=G.wkills+'명 처치 &nbsp; · &nbsp; 보상 +'+num(G.earned*(G.doubled?(G.bonusFactor||2):1))+' C'+(G.transferred?' · 이월 +'+num(G.transferred)+' C':'')+' &nbsp; · &nbsp; 체력 '+Math.ceil(P.hp)+' / '+P.max+
 (G.mode==='story'?'<span class="saved">'+(savedLocally?'자동 저장됨':'저장할 수 없음')+'</span>':'');
 }
 function order(idx){
@@ -2748,20 +2804,24 @@ if(state!=='shop'||!Number.isInteger(idx))return;
 const item=shopList()[shopTab][idx];
 if(!item)return;
 if(item.sku){Supply.openStore(item.sku);return}
-if(item.active||item.locked){toast(item.label);return}
+if(item.active||item.locked){toast(item.key==='smg'?'서울 5웨이브 보스를 쓰러뜨리세요':item.label);return}
 if(G.cash<item.cost){toast('크레딧이 '+(item.cost-G.cash)+' C 부족합니다');return}
-G.cash-=item.cost;item.use();saveCheckpoint();Sound.fx('buy');toast(shopTab===1?item.title+' Lv.'+(item.level+1)+' · '+item.desc:item.title+' · '+(shopTab===0?'장착 완료':'적용 완료'));shopShow();
+G.cash-=item.cost;item.use();saveCheckpoint();Sound.fx('buy');toast(shopTab===1?item.title+' Lv.'+(item.level+1)+' · '+item.desc:item.title+' · '+(shopTab===0?'장착 완료':idx===0?'보유 '+num(P.kits)+'개':idx===1?'보유 '+num(P.nades)+'개':G.turrets.length+' / 10기 설치'));shopShow();
 }
 function waveTime(seconds){const t=Math.max(0,Math.ceil(seconds));return pad(Math.floor(t/60))+':'+pad(t%60)}
 function hud(){
 const n=G.wave,slot=weapons[P.gun],clip=P.ammo[P.gun];
 const put=(i,v)=>{if($(i).textContent!==String(v))$(i).textContent=v};
-put('waveLabel',G.mode==='endless'?'∞':['서울','항만','제주','오사카','도쿄'][G.zone]);put('waveN',pad(n)+(G.mode==='story'?'/30':''));const remain=G.duration-G.tk;put('left',remain>0?waveTime(remain)+' · '+G.wkills+'킬':G.clear?'방어 성공':'남은 적 '+G.z.length);$('left').style.color=remain<=10?'#ffae77':'';put('hp',Math.ceil(P.hp));put('maxhp',' / '+P.max);
+put('waveLabel',['서울','항만','제주','오사카','도쿄'][G.zone]);put('waveN',pad(n)+(G.mode==='story'?'/30':''));const remain=G.duration-G.tk;put('left',remain>0?waveTime(remain)+' · '+G.wkills+'킬':G.clear?'방어 성공':'남은 적 '+G.z.length);$('left').style.color=remain<=10?'#ffae77':'';put('hp',Math.ceil(P.hp));put('maxhp',' / '+P.max);
 $('hpfill').style.width=(100*P.hp/P.max)+'%';$('hpfill').style.background=P.hp>P.max*.3?'#67e8c0':'#ff4a36';
 $('prog').style.width=(100*clamp(G.tk/G.duration))+'%';
 put('cash',num(G.cash));put('gun',slot.name);
 const h=P.reload>0?'장전 '+P.reload.toFixed(1):clip+'<small> / '+Growth.capacity(P.gun)+'</small>';
 if($('clip').innerHTML!==h)$('clip').innerHTML=h;
+put('kitStock',P.kits);put('kitLabel',G.kitCD>0?G.kitCD.toFixed(1)+'초':'치료');
+const kit=$('kit'),available=P.kits>0&&P.hp<P.max&&G.kitCD<=0;
+kit.style.opacity=available?1:.62;
+kit.classList.toggle('urgent',available&&P.hp<=P.max*.45);
 put('stock',G.nadeCD>0?G.nadeCD.toFixed(1):P.nades);put('cool',P.dashCd>0?P.dashCd.toFixed(1):'');$('cool').hidden=P.dashCd<=0;
 $('dash').style.opacity=P.dashCd>0?.59:1;$('nade').style.opacity=P.nades<1||G.nadeCD>0?.54:1;
 const bs=G.z.filter(e=>e.kind==='boss'&&!e.dead),boss=bs[0];$('bossBar').hidden=!boss;
@@ -2809,18 +2869,18 @@ for(let i=-3;i<14;i++){add('pine',j?WORLD.w+rand(70,220):rand(-213,-65),i*118+ra
 environmentalArt();
 const originalMap=[obstacles,barrels,decor].map(a=>a.slice());
 function resetGame(zone=0,mode='story',wave=0,checkpoint=null){
-if(mode!=='story'&&mode!=='endless')return;
+if(mode!=='story')return;
 if(!zone)[obstacles,barrels,decor].forEach((a,i)=>a.splice(0,a.length,...originalMap[i]));
 G={zone,mode,wave,t:0,tk:0,spawn:0,kills:0,score:0,combo:0,comboT:0,cash:115,z:[],particles:[],rays:[],fly:[],decals:[],items:[],blast:[],pops:[],dots:[],delay:[],dead:[],bar:[],turrets:[],shake:0,hit:0,slow:0,flash:0,groan:1,note:0};
-P={...MID,r:16,hp:100,max:100,gun:'pistol',ammo:{pistol:12},nades:3,dash:0,dashCd:0,immune:0,reload:0,fire:0,a:-1.4,anim:0,moving:0,step:0,flash:0,kick:0,rapid:0,rage:0,frost:0,crit:.09,armor:0,boost:1,rate:1,load:1,speed:226,regen:0,up:{}};
+P={...MID,r:16,hp:100,max:100,gun:'pistol',ammo:{pistol:12},nades:3,kits:0,dash:0,dashCd:0,immune:0,reload:0,fire:0,a:-1.4,anim:0,moving:0,step:0,flash:0,kick:0,rapid:0,rage:0,frost:0,crit:.09,armor:0,boost:1,rate:1,load:1,speed:226,regen:0,up:{}};
 if(zone===1)Port.setup();else if(zone===2)Jeju.setup();else if(zone===3)Osaka.setup();else if(zone===4)Tokyo.setup();
 if(checkpoint)restoreLoadout(checkpoint);
 else {
 if(zone){P.nades=3+zone;G.cash=[115,340,415,490,575][zone]}
-P.gun=zone>=1&&Arsenal.allowed('rifle')?'rifle':'smg'
+P.gun=zone>=1&&Arsenal.allowed('rifle')?'rifle':Arsenal.allowed('smg')?'smg':'pistol'
 }
 Arsenal.sync(!!checkpoint&&!checkpoint.armory);
-Growth.reset(checkpoint);Supply.kit(!checkpoint);
+Forts.restore();Growth.reset(checkpoint);Supply.kit(!checkpoint);
 camera={x:P.x,y:P.y};boundView();
 if(checkpoint){shop();render()}else nextWave()
 }
@@ -2832,8 +2892,8 @@ G.note=duration;$('note').innerHTML='<strong class="'+(big.startsWith('WAVE')||b
 }
 function nextWave(){
 const n=++G.wave,boss=n%5===0;
-G.revived=G.doubled=false;G.bossTotal=G.transferred=G.wounds=G.nadeCD=0;G.unlockedGun='';G.legacyRefund=0;
-if(boss&&Supply.owns('grenade'))P.nades+=2;
+G.revived=G.doubled=false;G.bonusFactor=0;G.kitCD=G.revives=0;G.bossTotal=G.transferred=G.wounds=G.nadeCD=0;G.unlockedGun='';G.legacyRefund=0;
+if(boss&&Supply.owns('grenade'))P.nades+=8;
 G.wkills=0;G.earned=0;G.salvage=0;G.shotCount=0;G.lastInjury=-10;G.tk=0;G.clear=0;G.spawn=0;G.combo=0;G.comboT=0;
 G.bar=barrels.map(([x,y])=>({x,y,r:17,hp:30,kind:'barrel',v:0})).filter(b=>dist(P,b)>70);
 G.z=[];G.web=0;G.hazards=[];G.slick=[];G.fly=[];G.delay=[];G.items=[];G.rays=[];G.pops=[];G.shake=G.hit=G.flash=G.slow=0;
@@ -2863,7 +2923,7 @@ G.bossDue=false;startBossFight();G.spawn=2.2;
 }
 if(G.phase<2&&remaining<=10){
 G.phase=2;G.spawn=.01;Sound.fx('warning');
-showNote('마지막 공세','10초간 전방위 공격',1.15)
+showNote('마지막 공세',n>=2?'붉은 표식의 선봉대 주의':'10초간 전방위 공격',1.15)
 }
 const boss=G.z.some(z=>z.kind==='boss'),cap=Math.min(45,9+n*3)+(G.phase===2?3:0);
 G.spawn-=s;
@@ -2874,7 +2934,11 @@ const base=n===1?4:Math.min(10,6+Math.floor((n-1)*.55));
 const size=Math.min(cap-alive,Math.max(2,base+(rush?(n===1?1:2):0)+(Math.random()<.38?1:0)-(boss?3:0)));
 for(let i=0;i<size;i++){
 const offset=rush?(i%3)*TAU/3:split&&i>=Math.ceil(size*.62)?PI:0;
-spawn(enemyKind(n),G.gate+offset)
+const e=spawn(enemyKind(n),G.gate+offset);
+if(rush&&n>=2&&i===0){
+e.vanguard=true;e.speed*=1.16;e.dmg*=1.22;
+e.hp=e.max=Math.ceil(e.max*1.25)
+}
 }
 G.lastPack=G.tk;G.packs++;G.gate+=rand(1.67,3.58);
 G.spawn=(n===1?3.39:Math.max(1.92,2.95-.105*n))*(rush?.79:split?.94:1)*(boss?1.28:1);
@@ -2987,8 +3051,18 @@ function swap(key){
 if(state!=='play')return;
 let keys=gunIds.filter(k=>k in P.ammo);
 if(!key)key=keys[(keys.indexOf(P.gun)+1)%keys.length];
-if(!(key in P.ammo)||P.gun===key){if(keys.length===1)toast('보급소에서 다른 무기를 구매하세요');return}
+if(!(key in P.ammo)||P.gun===key){if(keys.length===1)toast('서울 5웨이브 보스를 쓰러뜨리면 기관단총 해금');return}
 P.gun=key;P.reload=0;P.fire=.13;Sound.fx('ready')
+}
+function useKit(){
+if(state!=='play'||G.clear||P.hp<=0)return;
+if(!P.kits){toast('보급소에서 응급 처치 키트를 구매하세요');return}
+if(P.hp>=P.max){toast('이미 체력이 가득 찼습니다');return}
+if(G.kitCD>0){toast('치료 대기 중 · '+G.kitCD.toFixed(1)+'초');return}
+const heal=Math.min(P.max-P.hp,Math.ceil(P.max*.35));
+P.kits--;P.hp=Math.min(P.max,P.hp+heal);G.kitCD=8;
+Sound.fx('pickup');pop(P.x,P.y,'+'+Math.ceil(heal)+' HP','#86ffd3',17,85);
+burst(P.x,P.y,19,7,56,['#74efbf','#ddfff5']);hud()
 }
 function grenade(){
 if(state!=='play'||G.clear)return;
@@ -3204,7 +3278,7 @@ G.shake*=Math.exp(-s*19);G.hit=Math.max(0,G.hit-s*1.66);G.flash=Math.max(0,G.fla
 if(G.note>0){G.note-=s;$('note').style.opacity=clamp(G.note*3.8)}
 }
 function tick(seconds){
-let s=seconds*(G.slow>0?.48:1);G.slow-=seconds;G.t+=s;G.tk+=s;G.nadeCD=Math.max(0,G.nadeCD-s);
+let s=seconds*(G.slow>0?.48:1);G.slow-=seconds;G.t+=s;G.tk+=s;G.nadeCD=Math.max(0,G.nadeCD-s);G.kitCD=Math.max(0,G.kitCD-s);
 if(G.clear>0){
 effectsStep(s);G.clear-=s;if(G.clear<=0){G.clear=0;finishWave()}return
 }
@@ -3212,10 +3286,7 @@ if((G.comboT-=s)<0)G.combo=0;
 waveStep(s);
 if((G.groan-=s)<0&&G.z.length){G.groan=rand(1.76,3.53);Sound.fx('groan',pan(pick(G.z).x))}
 playerStep(s);
-for(let t of G.turrets){
-if((t.cd-=s)>0)continue;let enemy=target(t,395);if(!enemy)continue;
-t.cd=.31;trace(t,angle(t,enemy),{dmg:19+G.wave*1.44,pierce:0},'turret',true);Sound.fx('smg',pan(t.x),.39)
-}
+if(G.turrets.length)Forts.tick(s);
 let close=0;
 for(let i=0;i<G.z.length;i++){
 let z=G.z[i];enemyStep(z,s);if(z.dead)continue;
@@ -3238,7 +3309,8 @@ Sound.tick(clamp(.16+(G.phase===2?.26:G.phase===1?.08:0)+G.z.length*.033+close*.
 if(P.hp<=0){defeat();return}
 if(G.tk>=G.duration&&!G.z.length&&!G.delay.length&&!G.bossDue){
 G.clear=1.37;G.finishTime=G.tk;Growth.credit(Growth.bonus(G.wave));G.score+=350*G.wave;
-P.hp=Math.min(P.max,P.hp+6+(Supply.owns('medic')?10:0));if(G.wave%2===0)P.nades++;
+const medic=Supply.owns('medic');if(medic)P.kits++;
+P.hp=Math.min(P.max,P.hp+6+(medic?30:0));if(G.wave%2===0)P.nades++;
 Sound.fx('clear');showNote('CLEAR',G.wave===30&&G.mode==='story'?(G.zone===1?'구조정 접안 중 · 제주로 이동합니다':G.zone===2?'수송기 도착 · 오사카로 이동합니다':G.zone===3?'신칸센 도착 · 도쿄로 이동합니다':'구조 헬기 접근 중'):['검문소','항만','관측소','수몰역','교차로'][G.zone]+' 방어 성공 · +'+num(G.earned)+' C · +1 P',1.39)
 }
 }
@@ -3389,6 +3461,12 @@ else if(!p&&G.zone===2){if(o.brood)drawBrood(ctx,o,clock);else AshBeasts.draw(ct
 else if(!p&&G.zone===1)drawPortBeast(ctx,o,0,0,clock);
 else drawActor(ctx,p?'player':o.kind,0,0,o.a,o.anim,p?o.moving:1,clock,clamp(o.flash/.12),p?P.kick/.108:0,o.v||0,p?P.gun:'');
 if(o.kind==='boss')Breach.reticle(o);
+if(!p&&o.vanguard){
+ctx.beginPath();
+for(const y of [-87,-81]){ctx.moveTo(-8,y);ctx.lineTo(0,y+4);ctx.lineTo(8,y)}
+ctx.strokeStyle='#310e17';ctx.lineWidth=5;ctx.stroke();
+ctx.strokeStyle='#ff654d';ctx.lineWidth=2.7;ctx.stroke()
+}
 if(!p&&P.frost>0)glow(0,-30,37,'#51dafa',.55);
 if(!p&&o.kind!=='boss'&&o.hp<o.max){
 ctx.fillStyle='#0e151cec';ctx.fillRect(-16,-69,32,4);ctx.fillStyle='#fe6248';ctx.fillRect(-15,-68,30*clamp(o.hp/o.max),2)
@@ -13354,13 +13432,13 @@ c.globalAlpha=max(1-s(0,.32),1-lim(abs(t-8.5)/.27),s(17.59,18));box(0,0,w,800,'#
 ;
 const canVisit=z=>Number.isInteger(z)&&z>=0&&z<areas.length&&z<=prefs.unlocked;
 const areas=['서울 제7검문소','인천 오염항','제주 화산지대','오사카 수몰역','도쿄 시부야 교차로'];
-const missionTitle=g=>areas[g.zone]+(g.mode==='endless'?' · 무한':'');
+const missionTitle=g=>areas[g.zone];
 const slotKey=zone=>zone+'-'+HARD;
 function getCp(zone){return prefs.checkpoints[slotKey(zone)]}
 function saveCheckpoint(){
 if(G.mode!=='story'||G.wave>=30||state!=='shop')return;
 const cp={armory:1,growth:1};
-for(const k of ['wave','t','kills','score','cash','wkills','earned','doubled','transferred','finishTime','turrets','points','picks','fieldUse'])cp[k]=G[k];
+for(const k of ['wave','t','kills','score','cash','wkills','earned','doubled','transferred','finishTime','turrets','points','picks','bonusFactor'])cp[k]=G[k];
 cp.player={...P,flash:0,kick:0,dash:0,fire:0,reload:0,moving:0,immune:0,rapid:0,rage:0,frost:0};
 prefs.checkpoints[slotKey(G.zone)]=JSON.parse(JSON.stringify(cp));
 save()
@@ -13431,8 +13509,7 @@ return '<article class="operation op'+z+'"><div class="op-head"><span>0'+(z+1)+'
 '<div class="op-actions">'+(open?opButton('select',z,cp?'이어하기 · '+pad(cp.wave+1):'작전 시작','hot'):'')+
 (cp?opButton('newRun',z,'처음부터'):'')+(done?opButton('replayFilm',z,'엔딩 보기'):'')+'</div></article>'
 }).join('');
-const free=prefs.unlocked?'<div class="op-actions">'+['서울','항만','제주','오사카','도쿄'].map((name,z)=>canVisit(z)?opButton('infinite',z,name+' 무한 생존'):'').join('')+'</div>':'<p class="op-lock">서울 탈출 후 무한 생존 모드가 열립니다.</p>';
-dialog('OPERATIONS','작전 선택','<div class="routeCards">'+cards+'</div>'+free,action('back','메인으로',true),'ops');
+dialog('OPERATIONS','작전 선택','<div class="routeCards">'+cards+'</div>',action('back','메인으로',true),'ops');
 }
 function finishWave(){
 Arsenal.cleared();Growth.award();
@@ -13487,14 +13564,14 @@ setScene('ending');
 const report=record&&!preview?stats([['처치',num(record.kills)],['생존 시간',waveTime(record.t)],['점수',num(record.score)]]):'';
 const next=z+1,cp=z<4&&getCp(next),dest=['오염항','제주','오사카','도쿄'][z];
 const story=preview?(canVisit(next)?'작전 선택에서 '+areas[next]+'에 출동할 수 있습니다.':areas[z]+' 탈출 후 '+areas[next]+' 작전이 열립니다.'):
-z===4?'서울에서 도쿄까지 다섯 구역의 생존자를 구출했습니다. 다음 출동은 무한 생존입니다.':
+z===4?'서울에서 도쿄까지 다섯 구역의 생존자를 구출했습니다. 작전 선택에서 원하는 구역에 다시 도전할 수 있습니다.':
 cp?areas[next]+'의 마지막 보급소에서 작전을 이어가세요.':
 z===3?'도쿄에 도착했습니다. 돌격소총과 산탄총, 수류탄 7개를 챙겨 시부야 교차로로 출동하세요.':
 z===2?'일본 오사카에 도착했습니다. 돌격소총과 산탄총, 수류탄 6개를 챙겨 침수된 역으로 출동하세요.':
 z===1?'구조정이 제주에 도착했습니다. 돌격소총과 수류탄 5개를 챙겨 한라산 관측소로 올라가세요.':'인천 오염항에서 구조 신호가 잡혔습니다. 돌격소총과 수류탄 4개를 챙겨 부두로 출동하세요.';
-const go=z===4?opButton('infinite',4,'무한 생존','cta'):opButton('select',next,dest+(cp?' 이어하기':' 출동'),'cta');
-const foot=preview?action('menu','메인으로')+action('missions','작전 선택',true):action(filmReplay?'missions':'menu',filmReplay?'작전 선택':'메인으로')+go;
-dialog((preview?'PREVIEW':'EVACUATED')+'    /    '+areas[z],['서울 탈출 성공','제주 상륙','오사카 도착','도쿄 도착','구조 작전 완료'][z],report+(!filmReplay&&G.unlockedGun?'<div class="intel earned">'+G.unlockedGun+' 영구 해금</div>':'')+'<p>'+story+'</p>'+(!filmReplay?'<div id="offer"></div>':'')+(z===4||filmReplay?'':'<div class="unlocks">'+ico('check')+' '+areas[next]+' · 무한 생존 해금</div>'),foot,'result',false);
+const go=z===4?action('missions','작전 선택',true):opButton('select',next,dest+(cp?' 이어하기':' 출동'),'cta');
+const foot=preview||z===4?action('menu','메인으로')+action('missions','작전 선택',true):action(filmReplay?'missions':'menu',filmReplay?'작전 선택':'메인으로')+go;
+dialog((preview?'PREVIEW':'EVACUATED')+'    /    '+areas[z],['서울 탈출 성공','제주 상륙','오사카 도착','도쿄 도착','구조 작전 완료'][z],report+(!filmReplay&&G.unlockedGun?'<div class="intel earned">'+G.unlockedGun+' 영구 해금</div>':'')+'<p>'+story+'</p>'+(!filmReplay?'<div id="offer"></div>':'')+(z===4||filmReplay?'':'<div class="unlocks">'+ico('check')+' '+areas[next]+' · 작전 해금</div>'),foot,'result',false);
 if(!filmReplay)Supply.drawOffer()
 }
 
@@ -13698,12 +13775,12 @@ c.restore()
 ;
 const Supply=(()=>{
 const skus=[
-['rescue','구조 패스','웨이브마다 한 번, 광고 없이 부활','plus','#ff795a'],
-['double','보급 패스','광고 없이 웨이브 크레딧 2배 수령','coin','#ffbf55'],
-['fund','작전 지원금','새 작전마다 시작 자금 +600 C','ammo','#ffd38a'],
-['vest','방탄 조끼','최대 체력 +30','shield','#60d4ff'],
-['grenade','폭파 키트','작전 시작과 매 5웨이브에 수류탄 +2','nade','#ff9253'],
-['medic','야전 의무관','웨이브 완료 시 체력 10 추가 회복','plus','#6af0bb']
+['rescue','구조 패스','웨이브당 광고 없이 2회 부활 · 매번 7초 무적','plus','#ff795a'],
+['double','보급 패스','광고 없이 웨이브 크레딧 4배 수령','coin','#ffbf55'],
+['fund','작전 지원금','새 작전마다 시작 자금 +8,000 C','ammo','#ffd38a'],
+['vest','방탄 조끼','최대 체력 +120','shield','#60d4ff'],
+['grenade','폭파 키트','시작 수류탄 +12개 · 매 보스전 +8개','nade','#ff9253'],
+['medic','야전 의무관','시작 응급 처치 키트 2개 · 매 웨이브 완료 시 키트 1개와 체력 30 추가 회복','plus','#6af0bb']
 ];
 const native=()=>window.webkit?.messageHandlers?.winter;
 const owns=key=>!!native()&&owned.has(key);
@@ -13744,15 +13821,17 @@ function kit(fresh){
 Arsenal.sync();
 if(fresh)G.openingKit=true;
 if(!verified)return;
-const vest=owns('vest');
-if(!!P.hasVest!==vest){
-const change=vest?30:-30;
-P.max+=change;P.hasVest=vest;
+const vest=owns('vest'),cap=100+(P.up.max||0)*12+(vest?120:0);
+P.hasVest=vest;
+if(P.max!==cap){
+const change=cap-P.max;
+P.max=cap;
 P.hp=P.hp<=0?0:clamp(P.hp+Math.max(0,change),1,P.max);
 }
 if(G.openingKit){
-if(owns('grenade'))P.nades+=2;
-if(owns('fund'))G.cash+=600;
+if(owns('grenade'))P.nades+=12;
+if(owns('medic'))P.kits+=2;
+if(owns('fund'))G.cash+=8000;
 G.openingKit=false;
 }
 }
@@ -13764,9 +13843,11 @@ G.cash+=credit;G.transferred=credit;prefs.reserve=0;
 function finishZone(){
 prefs.reserve=(prefs.reserve||0)+G.earned;
 }
+const usedRevives=()=>G.revives??(G.revived?1:0);
+const reviveLimit=()=>owns('rescue')?2:1;
 function eligible(which){
 if(!G||!P)return false;
-if(which==='revive')return state==='over'&&!G.revived&&P.hp<=0;
+if(which==='revive')return state==='over'&&usedRevives()<reviveLimit()&&P.hp<=0;
 return which==='double'&&G.earned>0&&!G.doubled&&
 (state==='shop'||(state==='ending'&&!filmReplay&&G.mode==='story'&&G.wave===30))
 }
@@ -13776,30 +13857,34 @@ const rev=state==='over',last=state==='ending';
 if(last&&filmReplay){el.innerHTML='';return}
 const which=rev?'revive':'double',pass=owns(rev?'rescue':'double');
 if(!eligible(which)){
-el.innerHTML=rev&&G.revived?'<div class="benefit-done">이번 웨이브에서 이미 부활했습니다</div>':
-!rev&&G.doubled?'<div class="benefit-done">'+ico('check')+' 2배 지급 완료 · 총 '+num(G.earned*2)+' C'+(last?' 이월':'')+'</div>':'';
+const factor=G.bonusFactor||2;
+el.innerHTML=rev&&G.revived?'<div class="benefit-done">이번 웨이브의 부활 횟수를 모두 사용했습니다</div>':
+!rev&&G.doubled?'<div class="benefit-done">'+ico('check')+' '+factor+'배 지급 완료 · 총 '+num(G.earned*factor)+' C'+(last?' 이월':'')+'</div>':'';
 return
 }
 const web=!native(),ready=web||pass||ads.has(which);
 const tag=pass?(rev?'구조 패스':'보급 패스'):web?'홍보 영상 · 12초':testing?'테스트 광고':'광고';
-const title=rev?'이어서 전투':'보상 2배';
-const detail=rev?'체력 100% · 4초 무적 · 웨이브당 1회':last?'다음 보급소로 이월 · '+num(G.earned)+' → '+num(G.earned*2)+' C':'이번 웨이브 · '+num(G.earned)+' → '+num(G.earned*2)+' C';
+const factor=pass?4:2,title=rev?'이어서 전투':'보상 '+factor+'배';
+const detail=rev?'체력 100% · '+(pass?7:4)+'초 무적 · '+(reviveLimit()-usedRevives())+'회 남음':
+(last?'다음 보급소로 이월':'이번 웨이브')+' · '+num(G.earned)+' → '+num(G.earned*factor)+' C';
 el.innerHTML='<button class="bonus '+(rev?'life':'pay')+'" data-a="'+which+'" '+(busy?'disabled':'')+'><i>'+ico(rev?'plus':'coin')+'</i><span><strong>'+
-(busy===which?'확인 중…':pass?(rev?'광고 없이 부활':'광고 없이 2배 받기'):ready?(web?'영상':'광고')+' 보고 '+(rev?'이어하기':title):title+' · 광고 다시 불러오기')+
+(busy===which?'확인 중…':pass?(rev?'광고 없이 부활':'광고 없이 4배 받기'):ready?(web?'영상':'광고')+' 보고 '+(rev?'이어하기':title):title+' · 광고 다시 불러오기')+
 '</strong><small>'+detail+'</small></span><b>'+(ready?tag:'준비 중')+'</b></button>'
 }
-function revive(){
-G.revived=true;
-P.hp=P.max;P.immune=4;P.dash=P.dashCd=P.fire=P.reload=P.flash=P.kick=0;
+function revive(pass){
+G.revives=usedRevives()+1;G.revived=true;
+P.hp=P.max;P.immune=pass?7:4;P.dash=P.dashCd=P.fire=P.reload=P.flash=P.kick=0;
 P.ammo[P.gun]=Growth.capacity(P.gun);G.web=G.shake=G.hit=G.slow=0;
-setScene('play');Sound.fx('start');showNote('구조 성공','체력 완전 회복 · 4초간 무적',1.55);
+setScene('play');Sound.fx('start');showNote('구조 성공','체력 완전 회복 · '+P.immune+'초간 무적',1.55);
 if(D.hidden)options(true)
 }
-function pay(){
-G.doubled=true;G.cash+=G.earned;
-if(state==='ending'){prefs.reserve=(prefs.reserve||0)+G.earned;save()}
+function pay(pass){
+G.bonusFactor=pass?4:2;
+const extra=G.earned*(G.bonusFactor-1);
+G.doubled=true;G.cash+=extra;
+if(state==='ending'){prefs.reserve=(prefs.reserve||0)+extra;save()}
 else{saveCheckpoint();shopShow()}
-Sound.fx('buy');toast('추가 보급 +'+num(G.earned)+' C')
+Sound.fx('buy');toast('추가 보급 +'+num(extra)+' C')
 }
 async function redeem(which){
 if(busy||!eligible(which))return;
@@ -13817,7 +13902,7 @@ busy='';if(!pass){setSound();Sound.unlock();Sound.scene(state)}
 }
 if(run!==G||wave!==G.wave||state!==scene||!eligible(which)){refreshUI();return}
 if(status==='earned'){
-if(which==='revive')revive();else pay()
+if(which==='revive')revive(pass);else pay(pass)
 }else toast(status==='cancelled'?'시청을 끝까지 완료해야 보상을 받습니다.':'광고를 불러오지 못했습니다. 다시 시도해 주세요.');
 refreshUI()
 }
@@ -13861,7 +13946,7 @@ const path=Object.entries(Arsenal.paths).find(([,v])=>v[1]===key);
 const perk=path?'<strong class="armament">'+weapons[path[0]].name+(prefs.hunts>=path[1][0]?' · 이미 해금':owns(key)?' · 사용 가능':' · 즉시 해금')+'</strong>':'';
 const have=owns(key),price=prices[key],c=have?'보유 중':web?'앱 전용':busy===key?'확인 중…':price?safe(price):'가격 확인 중';
 return '<button class="supplyCard '+(have?'mine':featured===key?'focusPack':'')+'" style="--accent:'+color+'" data-a="buySku" data-key="'+key+'" '+
-(web||have||busy||!price?'disabled':'')+'><i>'+ico(key==='fund'?'coin':icon)+(key==='double'?'<b>×2</b>':key==='rescue'?'<b>↻</b>':'')+'</i><span><strong>'+title+'</strong>'+perk+'<small>'+info+'</small></span><em>'+c+'</em></button>'
+(web||have||busy||!price?'disabled':'')+'><i>'+ico(key==='fund'?'coin':icon)+(key==='double'?'<b>×4</b>':key==='rescue'?'<b>↻</b>':'')+'</i><span><strong>'+title+'</strong>'+perk+'<small>'+info+'</small></span><em>'+c+'</em></button>'
 }).join('');
 const retry=$('refreshPrice');if(retry)retry.hidden=web||Object.keys(prices).length===skus.length;
 const recover=$('recover');if(recover)recover.disabled=!!busy;
@@ -13928,6 +14013,7 @@ return {init,handle,kit,owns,openStore,returnToShop,drawOffer,finishZone,collect
 ;
 const Arsenal=(()=>{
 const paths={
+smg:[1,null,null],
 shotgun:[3,'fund','작전 지원금'],rifle:[6,'vest','방탄 조끼'],
 sniper:[12,'medic','야전 의무관'],launcher:[18,'grenade','폭파 키트']
 };
@@ -13940,7 +14026,7 @@ if(z<5)count=Math.max(count,z*6+Math.min(5,Math.floor((getCp(z)?.wave||0)/5)));
 if(prefs.hunts!==count){prefs.hunts=count;save()}
 }
 const free=key=>!paths[key]||prefs.hunts>=paths[key][0];
-const allowed=key=>free(key)||Supply.owns(paths[key][1]);
+const allowed=key=>free(key)||!!paths[key][1]&&Supply.owns(paths[key][1]);
 function sync(legacy=false){
 if(!P||!P.ammo)return;
 let refund=0;
@@ -13952,7 +14038,7 @@ if(legacy)refund+=weapons[id].cost;
 delete P.ammo[id];
 }
 }
-if(!(P.gun in P.ammo)){P.gun='smg';P.reload=P.fire=0}
+if(!(P.gun in P.ammo)){P.gun='pistol';P.reload=P.fire=0}
 if(refund){G.cash+=refund;G.legacyRefund=refund}
 }
 function cleared(){
@@ -13965,9 +14051,9 @@ if(id)G.unlockedGun=weapons[id].name;
 }
 function item(key,i){
 const w=weapons[key],active=P.gun===key,locked=!allowed(key),route=paths[key];
-return {title:w.name,desc:locked?'보스 '+prefs.hunts+' / '+route[0]+'종 격파 또는 '+route[2]:w.desc.replace(/\d+(?=발$|회$)/,Growth.capacity(key)),
+return {key,title:w.name,desc:locked?'보스 '+prefs.hunts+' / '+route[0]+'종 격파'+(route[1]?' 또는 '+route[2]:' · 서울 W05'):w.desc.replace(/\d+(?=발$|회$)/,Growth.capacity(key)),
 ico:locked?'lock':['target','ammo','bolt','ammo','target','nade'][i],cost:0,
-label:locked?'해금 방법':active?'장착 중':'장착',active,locked,sku:locked?route[1]:null,
+label:locked?(route[1]?'해금 방법':'보스 격파'):active?'장착 중':'장착',active,locked,sku:locked?route[1]:null,
 use:()=>{if(allowed(key)){sync();P.gun=key}}};
 }
 return {init,allowed,item,sync,cleared,paths}
@@ -13995,18 +14081,18 @@ default:return first?[pct(.70),pct(.30)]:[pct(.74),pct(.46),pct(.19)];
 function prepare(e){
 const index=Math.min(5,Math.floor(G.wave/5)-1);
 const ratio=[2.48,2.16,2.02,1.72,1.68,1.72][Math.max(0,index)]*(1-.06*G.zone);
-e.max=e.hp=Math.ceil(e.max*ratio);e.speed*=1.13;e.dmg*=1.17;
+e.max=e.hp=Math.ceil(e.max*ratio);e.speed*=1.18;e.dmg*=1.30;
 e.exposed=e.watch=e.resolveAt=e.opened=e.rejected=0;
 e.seals=thresholds(e);e.sealCount=e.seals.length;
 e.lane=null;e.missedSteps=e.missedDodges=0;e.rageMode=false;
 }
 function advance(e,s,d){
-if(e.hp<=e.max*.4&&!e.rageMode){
+if(e.hp<=e.max*.45&&!e.rageMode){
 e.rageMode=true;e.speed*=1.13;
 pop(e.x,e.y,'광폭화','#ff885b',16,e.sc*57+14);
 Sound.fx('warning',pan(e.x),.6)
 }
-if(e.shift<=0&&e.special>0)e.special-=s*(e.rageMode?.34:.12);
+if(e.shift<=0&&e.special>0)e.special-=s*(e.rageMode?.49:.18);
 if(e.resolveAt&&!e.cast)e.special=Math.max(e.special,.06);
 const was=e.cast,canMove=bossStep(e,s,d);
 if(!was&&e.cast){
@@ -14162,6 +14248,45 @@ return {prepare,advance,after,scale,status,reticle,lanes}
 })();
 
 ;
+const Forts=(()=>{
+const core=[[840,785],[653,565],[1022,655]];
+const perimeter=[
+[[845,381],[350,374],[1280,887],[370,905],[1342,412],[220,644],[1479,638]],
+[[845,381],[359,396],[1304,887],[274,905],[1414,412],[264,626],[1388,610]],
+[[867,390],[306,356],[1280,887],[322,905],[1366,412],[264,626],[1412,610]],
+[[845,381],[398,374],[1280,887],[370,809],[1369,463],[312,626],[1394,654]],
+[[845,381],[446,374],[1271,909],[348,914],[1318,412],[288,626],[1390,619]]
+];
+const limit=10;
+function gun(i,old){
+const [x,y]=core[i]||perimeter[G.zone][i-core.length];
+return {x,y,kind:'turret',v:old?.v&3,cd:Number.isFinite(old?.cd)?clamp(old.cd,0,.31):i*.027}
+}
+function restore(){
+G.turrets=Array.isArray(G.turrets)?G.turrets.slice(0,limit).map((t,i)=>gun(i,t)):[]
+}
+function item(){
+const count=G.turrets.length,locked=count>=limit;
+return {title:'방어 포탑',desc:'자동 공격 · '+count+' / '+limit+'기 설치',ico:'turret',
+cost:locked?0:1800+400*count,locked,label:locked?'설치 완료':'',
+use:()=>{if(!locked&&G.turrets.length===count)G.turrets.push(gun(count))}}
+}
+const weapon={dmg:0,pierce:0};
+function tick(s){
+weapon.dmg=19+G.wave*1.44;
+for(const t of G.turrets){
+if((t.cd-=s)>0)continue;
+const enemy=target(t,395);
+if(!enemy){t.cd=.1;continue}
+const a=angle(t,enemy);
+t.v=Math.round((a-.22)/(PI/2))&3;t.cd=.31;
+trace(t,a,weapon,'turret',true);Sound.fx('smg',pan(t.x),.39)
+}
+}
+return {item,restore,tick}
+})();
+
+;
 const Growth=(()=>{
 const rows=[
 ['boost','화력 강화','bolt',15,1,l=>'공격력 +'+(l*9)+'%'],
@@ -14187,7 +14312,7 @@ const rank=k=>P.up[k]||0;
 const capacity=k=>Math.round(weapons[k].mag*(1+.1*rank('mag')));
 function recalc(migrate=false){
 const before=P.max;
-P.max=100+rank('max')*12+(P.hasVest?30:0);
+P.max=100+rank('max')*12+(P.hasVest?120:0);
 P.hp=clamp(migrate?Math.ceil(P.hp*P.max/before):P.hp+P.max-before,0,P.max);
 P.boost=1+rank('boost')*.09;P.rate=1+rank('rate')*.06;P.load=.95**rank('load');
 P.speed=226+rank('speed')*8;P.crit=.09+rank('crit')*.03;P.armor=rank('armor')*.035;P.regen=rank('regen')*.12
@@ -14198,7 +14323,7 @@ else if(!cp.growth){G.points=1;G.picks=[];recalc(true)}
 G.growth=1;
 }
 function award(){
-G.picks=[];G.fieldUse=[0,0];G.points++;
+G.picks=[];G.points++;
 if(G.mode==='story'&&G.wave===30){
 prefs.nextPoint=true;return
 }
@@ -14235,13 +14360,11 @@ if(key==='mag')for(const k of gunIds)if(k in P.ammo)P.ammo[k]=capacity(k);
 })
 }
 function supplies(){
-const count=G.turrets.length,tier=[5,12,20][count]||0,uses=G.fieldUse||[0,0];
-const heal=P.hp>=P.max?'체력 가득':uses[0]>=2?'보급 소진':'',nade=uses[1]>=1?'보급 소진':'';
-const locked=count>=3?'설치 완료':G.wave<tier?'W'+pad(tier)+' 완료':'';
+const n=bundleSize;
 return [
-{title:'응급 처치',desc:'체력 40 회복 · '+(2-uses[0])+'회 남음',ico:'plus',cost:135,locked:!!heal,label:heal,use:()=>{P.hp=Math.min(P.max,P.hp+40);uses[0]++;G.fieldUse=uses}},
-{title:'수류탄 보급',desc:'수류탄 2개 · 보급소당 1회',ico:'nade',cost:180,locked:!!nade,label:nade,use:()=>{P.nades+=2;uses[1]++;G.fieldUse=uses}},
-{title:'방어 포탑',desc:'자동 공격 · '+count+' / 3기 설치',ico:'turret',cost:720+count*340,locked:!!locked,label:locked,use:()=>{let [x,y]=[[840,785],[653,565],[1022,655]][count];G.turrets.push({x,y,v:0,kind:'turret',cd:0})}}
+{title:'응급 처치 키트 ×'+n,desc:'전투 중 체력 35% 회복 · 보유 '+num(P.kits)+'개',ico:'kit',cost:135*n,use:()=>P.kits+=n},
+{title:'수류탄 '+(2*n)+'개',desc:'광역 폭발 · 보유 '+num(P.nades)+'개',ico:'nade',cost:180*n,use:()=>P.nades+=2*n},
+Forts.item()
 ]
 }
 return {rank,capacity,reset,award,credit,bounty,bonus,crowdBonus,options,groups,supplies}
@@ -14301,7 +14424,7 @@ else if(state==='help'){if(!Supply.returnToShop())setScene('menu')}
 else if(state==='play')options(true);
 }
 function mute(){prefs.mute=!prefs.mute;setSound();save();if(!prefs.mute)Sound.fx('click')}
-const actions={dash,swap:()=>swap(),nade:grenade,reload,auto:toggleAuto};
+const actions={kit:useKit,dash,swap:()=>swap(),nade:grenade,reload,auto:toggleAuto};
 for(const [key,apply] of Object.entries(actions)){
 $(key).addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();Sound.unlock();if(state==='play')apply()});
 $(key).onclick=ev=>{if(ev.detail===0&&state==='play')apply()}
@@ -14314,6 +14437,7 @@ const d=b.dataset;
 if(Supply.handle(d.a||b.id,d))return;
 if(d.tab!=null&&state==='shop'){shopTab=+d.tab;shopShow();$('body').scrollTop=0;return}
 if(d.group!=null&&state==='shop'&&shopTab===1&&Growth.groups[+d.group]){skillTab=+d.group;shopShow();return}
+if(d.batch!=null&&state==='shop'&&shopTab===2&&[1,5,10].includes(+d.batch)){bundleSize=+d.batch;shopShow();return}
 if(d.buy!=null&&state==='shop'){order(+d.buy);return}
 if(d.pref){let v=prefs[d.pref]=!prefs[d.pref];b.classList.toggle('on',v);b.textContent=v?'켜짐':'꺼짐';save();return}
 switch(d.a||b.id){
@@ -14325,7 +14449,6 @@ case 'resetAll':handleNewGame(true);break;
 case 'restart':if(G.mode==='story')launchCampaign(G.zone);else resetGame(G.zone,G.mode);break;
 case 'missions':missionSelect();break;
 case 'select':if(canVisit(+d.zone)){prefs.zone=+d.zone;save();launchCampaign(prefs.zone)}break;
-case 'infinite':if(prefs.unlocked&&canVisit(+d.zone))resetGame(+d.zone,'endless');break;
 case 'skip':if(state==='extract')endFilm();break;
 case 'shinkansen':G={zone:3};beginFilm('preview');break;
 case 'flight':G={zone:2};beginFilm('preview');break;
@@ -14355,7 +14478,7 @@ if(k==='Escape'||k==='KeyP'){back();return}
 if(state==='menu'&&k==='Enter'&&!e.target.closest('button')){launchCampaign(prefs.zone);return}
 if(state!=='play')return;
 keys.add(k);if(k==='Space'||k.startsWith('Shift'))dash();
-if(k==='KeyQ')swap();if(k==='KeyG')grenade();if(k==='KeyR')reload();if(k==='KeyF')toggleAuto();
+if(k==='KeyH')useKit();if(k==='KeyQ')swap();if(k==='KeyG')grenade();if(k==='KeyR')reload();if(k==='KeyF')toggleAuto();
 if(/^Digit[1-6]$/.test(k))swap(gunIds[+k.slice(-1)-1])
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
