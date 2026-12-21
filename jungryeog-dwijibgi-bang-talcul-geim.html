@@ -1,0 +1,1346 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>중력 뒤집기 방 탈출 게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9edf6; --panel:#ffffff; --ink:#1b2138; --sub:#5b647f; --line:#d5dbee;
+    --accent:#ff7a45; --accent2:#ffb340; --chip:#eef1fa; --btn:#ffffff;
+    --shadow:0 18px 45px rgba(27,33,56,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d1020; --panel:#171c31; --ink:#f2f4ff; --sub:#a7aec9; --line:#2a3153;
+      --chip:#202743; --btn:#202743; --shadow:0 18px 45px rgba(0,0,0,.5); }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans KR",system-ui,-apple-system,sans-serif;
+    background:var(--bg); color:var(--ink);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font-family:inherit; cursor:pointer; min-height:2.75rem}
+  .wrap{max-width:1120px;margin:0 auto;padding:14px 14px 22px}
+  .topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .room-name{font-family:"Jua",sans-serif;font-size:22px;letter-spacing:.2px;margin-right:2px}
+  .room-name small{font-family:"Noto Sans KR",sans-serif;font-size:12px;color:var(--sub);font-weight:700;margin-left:6px}
+  .chip{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+  .chip b{color:var(--accent)}
+  .chip .star{color:#f5a623}
+  .spacer{flex:1}
+  .tool-btn{background:var(--btn);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:13px;font-weight:700}
+  .tool-btn:active{transform:translateY(1px)}
+  .progress{height:8px;background:var(--chip);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-bottom:10px}
+  .progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:99px;transition:width .5s ease}
+  .stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#16203a;box-shadow:var(--shadow);border:1px solid rgba(0,0,0,.25)}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,13,28,.55);backdrop-filter:blur(3px);z-index:5}
+  .overlay[hidden]{display:none}
+  .panel{background:var(--panel);color:var(--ink);border-radius:20px;padding:24px 26px;max-width:560px;width:100%;max-height:100%;overflow-y:auto;text-align:center;box-shadow:var(--shadow)}
+  .panel h1,.panel h2{font-family:"Jua",sans-serif;font-weight:400;margin:0 0 8px;font-size:32px;line-height:1.15}
+  .panel p{margin:6px 0;color:var(--sub);font-size:15px;line-height:1.55}
+  .how{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 6px}
+  .how div{background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13px;font-weight:700;line-height:1.5}
+  .how .big{display:block;font-size:22px}
+  .primary{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border:none;border-radius:14px;padding:13px 30px;font-size:17px;font-weight:900;box-shadow:0 8px 20px rgba(255,122,69,.4)}
+  .primary:active{transform:translateY(1px)}
+  .ghost{background:var(--btn);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 20px;font-size:15px;font-weight:700}
+  .btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .win-stars{font-size:46px;letter-spacing:8px;line-height:1.1;color:#d8dcea}
+  .win-stars .on{color:#f5a623;text-shadow:0 4px 14px rgba(245,166,35,.55)}
+  .breakdown{text-align:left;margin:14px auto 2px;max-width:340px;font-size:14px}
+  .breakdown div{display:flex;justify-content:space-between;padding:7px 4px;border-bottom:1px dashed var(--line)}
+  .breakdown .ok{color:#1faa6b;font-weight:900}
+  .breakdown .no{color:var(--sub)}
+  .chapter-title{text-align:left;font-family:"Jua",sans-serif;font-size:18px;margin:16px 0 8px}
+  .level-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .level-btn{background:var(--chip);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:9px 2px 7px;font-weight:900;font-size:16px;line-height:1.25}
+  .level-btn small{display:block;font-size:11px;color:#f5a623;letter-spacing:2px;font-weight:700}
+  .level-btn.current{outline:2px solid var(--accent);outline-offset:1px}
+  .level-btn:active{transform:translateY(1px)}
+  .toast{position:absolute;left:50%;top:14px;transform:translateX(-50%) translateY(-8px);background:rgba(13,16,32,.88);color:#fff;padding:9px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:all .25s ease;z-index:6;max-width:92%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .controls{display:flex;align-items:stretch;gap:12px;margin-top:12px}
+  .move-cluster{display:flex;gap:10px}
+  .move-btn{width:72px;height:64px;border-radius:18px;border:1px solid var(--line);background:var(--btn);color:var(--ink);font-size:26px;font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none}
+  .move-btn.held{background:var(--accent2);color:#fff;border-color:transparent}
+  .flip-btn{flex:1;border:none;border-radius:18px;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;font-family:"Jua",sans-serif;font-size:24px;letter-spacing:.5px;box-shadow:0 10px 24px rgba(255,122,69,.4);touch-action:none;user-select:none;-webkit-user-select:none}
+  .flip-btn:active{transform:translateY(2px)}
+  .flip-btn small{display:block;font-family:"Noto Sans KR",sans-serif;font-size:11px;font-weight:700;opacity:.9;letter-spacing:0}
+  .hint-bar{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-size:14px;color:var(--sub);line-height:1.5}
+  .hint-bar b{color:var(--ink)}
+  .keys{margin-top:8px;text-align:center;font-size:12px;color:var(--sub)}
+  @media (max-width:640px){
+    .wrap{padding:10px 10px 18px}
+    .room-name{font-size:19px;width:100%}
+    .chip{padding:6px 10px;font-size:12px}
+    .tool-btn{padding:7px 11px;font-size:12px}
+    .overlay{position:fixed;inset:0;z-index:60;padding:14px}
+    .panel{padding:18px;max-height:calc(100dvh - 28px)}
+    .panel h1,.panel h2{font-size:26px}
+    .level-grid{grid-template-columns:repeat(3,1fr)}
+    .move-btn{width:62px;height:60px}
+    .flip-btn{font-size:21px}
+    .keys{display:none}
+    .how div{padding:8px 10px;font-size:12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="room-name"><span id="roomName">첫 뒤집기</span><small id="roomSub">1층 거실 · 방 1/18</small></div>
+    <div class="chip">뒤집기 <b id="statFlips">0</b>회</div>
+    <div class="chip">시간 <b id="statTime">0:00</b></div>
+    <div class="chip"><span class="star">★</span> <b id="statStars">0</b>/54</div>
+    <div class="chip" id="chipKey" hidden>열쇠 <b id="statKey">없음</b></div>
+    <div class="spacer"></div>
+    <button class="tool-btn" id="btnHint" type="button">힌트</button>
+    <button class="tool-btn" id="btnRestart" type="button">다시 시작</button>
+    <button class="tool-btn" id="btnLevels" type="button">방 고르기</button>
+    <button class="tool-btn" id="btnSound" type="button" aria-label="소리 켜기 끄기">소리 켬</button>
+  </div>
+  <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+
+  <div class="stage" id="stage">
+    <canvas id="game" width="1920" height="1080" aria-label="중력 뒤집기 방 탈출 게임 화면"></canvas>
+    <div class="toast" id="toast"></div>
+
+    <div class="overlay" id="startOverlay">
+      <div class="panel">
+        <h1>천장이 바닥이 되는 방</h1>
+        <p>버튼 하나로 중력을 뒤집으면 나도, 상자도, 책도 전부 반대쪽으로 떨어져요.<br>18개의 방을 탈출해 보세요.</p>
+        <div class="how">
+          <div><span class="big">◀ ▶</span>이동하기</div>
+          <div><span class="big">↕</span>중력 뒤집기<br>(바닥에 닿았을 때)</div>
+          <div><span class="big">★</span>별 모으기<br>적게 뒤집기</div>
+        </div>
+        <p>상자를 발판 위에 떨어뜨리면 문이 열리고, 열쇠가 있는 방은 열쇠를 챙겨야 나갈 수 있어요.</p>
+        <div class="btn-row">
+          <button class="primary" id="btnStart" type="button">첫 방 들어가기</button>
+          <button class="ghost" id="btnStartLevels" type="button">방 고르기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="levelOverlay" hidden>
+      <div class="panel">
+        <h2>방 고르기</h2>
+        <p id="levelSummary">별 0/54 · 탈출한 방 0/18</p>
+        <div id="levelList"></div>
+        <div class="btn-row"><button class="ghost" id="btnCloseLevels" type="button">닫기</button></div>
+      </div>
+    </div>
+
+    <div class="overlay" id="winOverlay" hidden>
+      <div class="panel">
+        <h2 id="winTitle">탈출 성공!</h2>
+        <div class="win-stars" id="winStars"></div>
+        <div class="breakdown" id="winBreakdown"></div>
+        <div class="btn-row">
+          <button class="primary" id="btnNext" type="button">다음 방으로</button>
+          <button class="ghost" id="btnReplay" type="button">다시 하기</button>
+          <button class="ghost" id="btnWinLevels" type="button">방 고르기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="move-cluster">
+      <button class="move-btn" id="btnLeft" type="button" aria-label="왼쪽으로 이동">◀</button>
+      <button class="move-btn" id="btnRight" type="button" aria-label="오른쪽으로 이동">▶</button>
+    </div>
+    <button class="flip-btn" id="btnFlip" type="button">↕ 중력 뒤집기<small>바닥이나 천장에 닿았을 때 눌러요</small></button>
+  </div>
+  <div class="hint-bar" id="hintBar"><b>힌트</b> · <span id="hintText"></span></div>
+  <div class="keys">키보드: ← → 또는 A·D 이동 · Space / ↑ 중력 뒤집기 · R 다시 시작 · H 힌트</div>
+</div>
+
+<script>
+"use strict";
+/* ============ 기본 상수 ============ */
+var W = 960, H = 540;
+var WALL = 24, FLOOR_Y = 516, CEIL_Y = 24;
+var GRAV = 1850, MAX_FALL = 920, MOVE_SPEED = 265;
+
+var canvas = document.getElementById("game");
+var ctx = canvas.getContext("2d");
+ctx.setTransform(2, 0, 0, 2, 0, 0);
+
+function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+function overlap(a, b){ return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
+function fmtTime(s){
+  var m = Math.floor(s / 60), ss = Math.floor(s % 60);
+  return m + ":" + (ss < 10 ? "0" : "") + ss;
+}
+
+/* ============ 테마 ============ */
+var CHAPTERS = [
+  { name:"1층 거실", wall:"#2b3a5e", wall2:"#22304f", floor:"#8a5a38", floorLine:"#74492c",
+    trim:"#f2c078", accent:"#ffb340", plat:"#c96f4a", platDark:"#a85636", shelf:"#7a4a2b" },
+  { name:"2층 서재", wall:"#3d2b4d", wall2:"#31223f", floor:"#6e4630", floorLine:"#5a3826",
+    trim:"#e8b4d8", accent:"#ff9ecb", plat:"#8a5a8e", platDark:"#6e4472", shelf:"#5d3a24" },
+  { name:"지하 실험실", wall:"#12333a", wall2:"#0d282e", floor:"#274b52", floorLine:"#1d3a40",
+    trim:"#7ef0d4", accent:"#3fe0c0", plat:"#2e7d8c", platDark:"#22616e", shelf:"#1f4a54" }
+];
+
+/* ============ 레벨 데이터 ============
+   platforms: [x,y,w,h,종류] / spikes: [x,너비,'floor'|'ceil']
+   plates: [x,y,id] / gates: [x,id] (전체 높이) / pads: [x,y,너비,'floor'|'ceil'] */
+var LEVELS = [
+  { name:"첫 뒤집기", par:1, spawn:[60,480], door:[872,24],
+    hint:"중력을 뒤집으면 천장이 바닥이 돼요. 천장을 걸어 문까지 가 보세요.",
+    stars:[[480,64],[480,356]], platforms:[[380,400,200,24,"table"]] },
+  { name:"가시 위 산책", par:2, spawn:[60,480], door:[872,452],
+    hint:"바닥 가시는 천장으로 피하고, 가시가 끝나면 다시 뒤집어 내려오세요.",
+    stars:[[400,64],[600,64],[760,468]], spikes:[[320,320,"floor"]] },
+  { name:"책장 위 문", par:2, spawn:[60,480], door:[872,156],
+    hint:"천장을 걷다가 책장 위에서 뒤집으면 책장 위로 떨어져요.",
+    stars:[[200,64],[410,356],[730,176]],
+    platforms:[[300,400,220,24,"table"],[660,220,276,22,"shelf"]] },
+  { name:"상자도 떨어져요", par:2, spawn:[60,480], door:[872,452],
+    hint:"상자도 같이 떨어져요. 천장에서 상자를 밀어 선반 발판 위에 떨어뜨리세요.",
+    stars:[[300,64],[660,468]], crates:[[180,476]],
+    platforms:[[560,404,160,20,"shelf"]], plates:[[600,394,1]], gates:[[760,1]] },
+  { name:"열쇠는 천장에", par:2, spawn:[60,480], door:[872,452], key:[480,52],
+    hint:"열쇠를 챙기지 않으면 문이 열리지 않아요. 천장에서 열쇠를 주우세요.",
+    stars:[[320,64],[640,64]], spikes:[[260,440,"floor"]] },
+  { name:"거실 탈출", par:2, spawn:[60,480], door:[872,452], key:[360,52],
+    hint:"상자를 밀며 천장을 걸으면 열쇠도 챙기고, 선반 발판에 상자를 떨어뜨릴 수 있어요.",
+    stars:[[200,64],[820,64],[600,468]], crates:[[160,476]],
+    spikes:[[300,200,"floor"]],
+    platforms:[[520,404,160,20,"shelf"]], plates:[[560,394,1]], gates:[[740,1]] },
+
+  { name:"책장 다리", par:2, spawn:[60,480], door:[872,452],
+    hint:"천장이 막혀 있어요. 매달린 책장 앞에서 뒤집어 가운데 다리 위로 떨어지세요.",
+    stars:[[200,64],[490,276],[760,468]], spikes:[[360,260,"floor"]],
+    platforms:[[400,24,180,176,"shelf"],[360,320,260,22,"shelf"]] },
+  { name:"두 상자, 두 문", par:4, spawn:[60,480], door:[872,452], doorPlate:2,
+    hint:"상자 하나씩, 선반 발판에 떨어뜨려 문을 여세요. 두 번째 상자는 문 전원까지 켜 줘요.",
+    stars:[[220,64],[660,64],[810,468]], crates:[[330,476],[650,476]],
+    spikes:[[150,140,"floor"]],
+    platforms:[[430,404,140,20,"shelf"],[740,404,140,20,"shelf"]],
+    plates:[[465,394,1],[775,394,2]], gates:[[590,1]] },
+  { name:"위아래 가시", par:3, spawn:[60,480], door:[872,24],
+    hint:"바닥 가시와 천장 가시가 번갈아 나와요. 안전한 구간에서만 뒤집으세요.",
+    stars:[[330,64],[570,468],[780,64]],
+    spikes:[[240,180,"floor"],[480,180,"ceil"],[720,120,"floor"]] },
+  { name:"상자와 열쇠", par:2, spawn:[60,480], door:[872,452], key:[360,52],
+    hint:"천장에서 상자를 밀면 열쇠를 지나가요. 상자는 선반 발판 위에 떨어뜨리세요.",
+    stars:[[180,64],[595,468]], crates:[[220,476]],
+    spikes:[[300,160,"floor"]],
+    platforms:[[520,404,150,20,"shelf"]], plates:[[560,394,1]], gates:[[720,1]] },
+  { name:"움직이는 책꽂이", par:0, spawn:[60,364], door:[872,336],
+    hint:"이 방은 뒤집지 마세요. 움직이는 책꽂이에 올라타 건너편까지 가세요.",
+    stars:[[480,352],[820,356]],
+    spikes:[[240,480,"floor"],[200,560,"ceil"]],
+    platforms:[[24,400,200,20,"shelf"],
+      {x:210,y:400,w:120,h:20,type:"mover",range:430,speed:85},
+      [760,400,176,20,"shelf"]] },
+  { name:"서재 탈출", par:2, spawn:[60,480], door:[872,452], key:[340,52],
+    hint:"천장 가시가 시작되기 전에 상자를 떨어뜨려야 해요. 떨어지는 자리도 안전한지 보세요.",
+    stars:[[220,64],[575,468],[800,64]], crates:[[180,476]],
+    spikes:[[300,140,"floor"],[560,140,"ceil"]],
+    platforms:[[500,404,150,20,"shelf"]], plates:[[540,394,1]], gates:[[720,1]] },
+
+  { name:"반동 패드", par:0, spawn:[60,480], door:[872,452],
+    hint:"노란 패드를 밟으면 튀어 올라요. 공중에서 방향을 잡아 벽을 넘으세요.",
+    stars:[[120,64],[484,220],[700,468]],
+    spikes:[[200,560,"ceil"]],
+    platforms:[[470,300,28,216,"metal"]], pads:[[400,500,64,"floor"]] },
+  { name:"레이저 문", par:2, spawn:[60,480], door:[872,452],
+    hint:"레이저 문은 상자로 여는 거예요. 문 너머 천장 별은 덤이에요.",
+    stars:[[300,64],[595,468],[850,64]], crates:[[180,476]],
+    spikes:[[300,140,"floor"],[620,100,"ceil"]],
+    platforms:[[520,404,150,20,"shelf"]], plates:[[560,394,1]], gates:[[720,1]] },
+  { name:"가시 회랑", par:4, spawn:[60,480], door:[872,452],
+    hint:"네 번 뒤집는 회랑이에요. 가시 사이 좁은 안전 구간에서 뒤집으세요.",
+    stars:[[270,64],[450,468],[630,64],[800,468]],
+    spikes:[[200,140,"floor"],[380,140,"ceil"],[560,140,"floor"],[740,120,"ceil"]] },
+  { name:"발판 아래로", par:2, spawn:[60,364], door:[872,336], key:[480,442],
+    hint:"벽에 부딪히기 전에 뒤집으면 발판 아래에 매달려 지나갈 수 있어요. 열쇠도 아래에 있어요.",
+    stars:[[320,352],[620,442],[820,356]],
+    spikes:[[240,400,"floor"],[240,400,"ceil"]],
+    platforms:[[24,400,200,20,"shelf"],
+      {x:210,y:400,w:120,h:20,type:"mover",range:430,speed:80},
+      [760,400,176,20,"shelf"],[460,24,28,356,"metal"]] },
+  { name:"마지막 상자", par:2, spawn:[60,480], door:[872,452], key:[330,52],
+    hint:"배운 걸 전부 쓰는 방이에요. 상자, 열쇠, 가시를 한 번에 챙기세요.",
+    stars:[[200,64],[505,468],[800,64]], crates:[[170,476]],
+    spikes:[[280,120,"floor"],[520,120,"ceil"]],
+    platforms:[[430,404,150,20,"shelf"]], plates:[[470,394,1]], gates:[[740,1]] },
+  { name:"최종 방", par:2, spawn:[60,480], door:[872,452], key:[260,52],
+    hint:"상자로 레이저를 열고, 패드로 벽을 넘으면 마지막 문이에요.",
+    stars:[[150,64],[470,468],[714,240]], crates:[[150,476]],
+    spikes:[[220,120,"floor"],[620,240,"ceil"]],
+    platforms:[[400,404,140,20,"shelf"],[700,320,28,196,"metal"]],
+    plates:[[435,394,1]], gates:[[580,1]], pads:[[625,500,56,"floor"]] }
+];
+
+/* ============ 상태 ============ */
+var state = {
+  mode:"start",           // start | play | dying | won
+  level:0, gdir:1, flips:0, deaths:0, time:0, started:false,
+  hasKey:false, collected:0, shake:0, lampSwing:0, toastTimer:0,
+  results:{},             // level -> {stars, flips, time}
+  flipBuffer:0, flipCooldown:0, lockedToastCd:0, winTimer:0
+};
+var player, crates, platforms, spikes, plates, gates, pads, starsArr, keyObj, doorObj, props, particles, rings;
+var input = { left:false, right:false };
+var platePressed = {};
+var levelTime = 0;
+
+var PROP_TYPES = ["book","ball","cup","plant","book","ball","lamp"];
+var PROP_COLORS = ["#e2574c","#f2b544","#4c9be2","#57b96a","#9b6dd6","#e28bb4","#4cc9c0"];
+
+function chapterOf(i){ return CHAPTERS[Math.floor(i / 6)]; }
+function totalStars(){
+  var t = 0; for (var k in state.results) t += state.results[k].stars; return t;
+}
+function clearedCount(){ return Object.keys(state.results).length; }
+
+function loadLevel(idx, keepStats){
+  state.level = idx;
+  var L = LEVELS[idx];
+  state.gdir = 1; state.hasKey = false; state.collected = 0;
+  state.flipBuffer = 0; state.flipCooldown = 0; state.lockedToastCd = 0;
+  state.shake = 0; levelTime = 0;
+  if (!keepStats){ state.flips = 0; state.deaths = 0; state.time = 0; state.started = false; }
+  player = { x:L.spawn[0], y:L.spawn[1], w:28, h:36, vx:0, vy:0, grounded:false,
+             groundRef:null, face:1, rot:0, squash:0, blink:2 + Math.random()*2 };
+  crates = (L.crates || []).map(function(c){
+    return { x:c[0], y:c[1], w:40, h:40, vx:0, vy:0, grounded:false, groundRef:null, isCrate:true };
+  });
+  platforms = (L.platforms || []).map(function(p, i){
+    if (Array.isArray(p)) return { id:"p"+i, x:p[0], y:p[1], w:p[2], h:p[3], type:p[4] || "shelf" };
+    return { id:"p"+i, x:p.x, y:p.y, w:p.w, h:p.h, type:p.type, mover:true,
+             baseX:p.x, range:p.range, speed:p.speed, prevX:p.x };
+  });
+  spikes = (L.spikes || []).map(function(s){
+    return s[2] === "ceil"
+      ? { x:s[0], y:CEIL_Y, w:s[1], h:16, side:"ceil" }
+      : { x:s[0], y:FLOOR_Y - 16, w:s[1], h:16, side:"floor" };
+  });
+  plates = (L.plates || []).map(function(p){ return { x:p[0], y:p[1], w:64, h:10, id:p[2], pressed:false }; });
+  gates = (L.gates || []).map(function(g){
+    return { x:g[0], y:CEIL_Y, w:26, h:FLOOR_Y - CEIL_Y, id:g[1], open:false, anim:0 };
+  });
+  pads = (L.pads || []).map(function(p){
+    return { x:p[0], y:p[1], w:p[2], h:16, side:p[3], cd:0, squash:0 };
+  });
+  starsArr = (L.stars || []).map(function(s){ return { x:s[0], y:s[1], taken:false, phase:Math.random()*6.28 }; });
+  keyObj = L.key ? { x:L.key[0], y:L.key[1], taken:false } : null;
+  doorObj = { x:L.door[0], y:L.door[1], w:44, h:64 };
+  particles = []; rings = [];
+  platePressed = {};
+  // 굴러다니는 소품들 — 중력을 뒤집으면 같이 떨어져요
+  props = [];
+  for (var i = 0; i < 7; i++){
+    var px = 80 + i * 118 + ((idx * 37 + i * 53) % 46);
+    if (px > 840) px = 840 - i * 12;
+    var size = 17 + ((i * 7 + idx * 3) % 12);
+    var py = FLOOR_Y - size;
+    for (var j = 0; j < platforms.length; j++){
+      var pl = platforms[j];
+      if (!pl.mover && px > pl.x && px < pl.x + pl.w && pl.h <= 30 && pl.y < FLOOR_Y - 40){ py = pl.y - size; break; }
+    }
+    props.push({ x:px, y:py, w:size, h:size, vx:0, vy:0, rot:0, vr:0,
+                 type:PROP_TYPES[i], color:PROP_COLORS[(i + idx) % PROP_COLORS.length], grounded:true });
+  }
+  updateHUD();
+  document.getElementById("hintText").textContent = L.hint;
+}
+
+function walls(){
+  return [
+    { x:0, y:0, w:WALL, h:H, id:"wl" }, { x:W - WALL, y:0, w:WALL, h:H, id:"wr" },
+    { x:0, y:0, w:W, h:CEIL_Y, id:"wc" }, { x:0, y:FLOOR_Y, w:W, h:H - FLOOR_Y, id:"wf" }
+  ];
+}
+function solidsFor(ent){
+  var list = walls().concat(platforms);
+  gates.forEach(function(g){ if (!g.open) list.push(g); });
+  crates.forEach(function(c){ if (c !== ent) list.push(c); });
+  if (ent !== player && ent.isCrate) list.push(player);
+  return list;
+}
+
+/* ============ 소리 ============ */
+var audioCtx = null, muted = false;
+function ensureAudio(){
+  if (!audioCtx){
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ audioCtx = null; }
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function tone(f1, f2, dur, type, vol, delay){
+  if (muted || !audioCtx) return;
+  var t = audioCtx.currentTime + (delay || 0);
+  var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type || "sine";
+  o.frequency.setValueAtTime(f1, t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t + dur);
+  g.gain.setValueAtTime(vol || 0.12, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+var sfx = {
+  flip:function(){ tone(280, 880, 0.22, "sine", 0.14); tone(140, 440, 0.22, "triangle", 0.08); },
+  land:function(v){ tone(110, 55, 0.12, "triangle", clamp(v, 0.03, 0.16)); },
+  star:function(){ tone(988, 988, 0.09, "sine", 0.12); tone(1319, 1319, 0.16, "sine", 0.12, 0.08); },
+  key:function(){ [659, 880, 1175].forEach(function(f, i){ tone(f, f, 0.14, "triangle", 0.13, i * 0.09); }); },
+  die:function(){ tone(520, 90, 0.4, "sawtooth", 0.07); },
+  pad:function(){ tone(220, 720, 0.24, "sine", 0.15); },
+  plate:function(){ tone(180, 120, 0.08, "square", 0.05); },
+  gate:function(){ tone(440, 880, 0.25, "sine", 0.07); },
+  locked:function(){ tone(160, 130, 0.15, "square", 0.06); },
+  win:function(){ [523, 659, 784, 1047].forEach(function(f, i){ tone(f, f, 0.22, "triangle", 0.14, i * 0.11); }); }
+};
+
+/* ============ 이펙트 ============ */
+function burst(x, y, color, n, speed, life, grav){
+  for (var i = 0; i < n; i++){
+    var a = Math.random() * 6.283, sp = speed * (0.35 + Math.random() * 0.85);
+    particles.push({ x:x, y:y, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp,
+      life:life * (0.6 + Math.random() * 0.7), maxLife:life, color:color,
+      size:2 + Math.random() * 3.5, grav:grav || 0 });
+  }
+}
+function dust(x, y, n){
+  for (var i = 0; i < n; i++){
+    particles.push({ x:x + (Math.random() - 0.5) * 26, y:y,
+      vx:(Math.random() - 0.5) * 90, vy:-state.gdir * (20 + Math.random() * 50),
+      life:0.45, maxLife:0.45, color:"rgba(255,255,255,0.75)", size:2.5 + Math.random() * 3, grav:0 });
+  }
+}
+var toastEl = document.getElementById("toast");
+function toast(msg, ms){
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  state.toastTimer = (ms || 2200) / 1000;
+}
+
+/* ============ 물리 ============ */
+function tryMoveCrate(crate, dx, depth){
+  if (depth > 4) return false;
+  var test = { x:crate.x + dx, y:crate.y, w:crate.w, h:crate.h };
+  var solids = walls().concat(platforms);
+  gates.forEach(function(g){ if (!g.open) solids.push(g); });
+  for (var i = 0; i < solids.length; i++) if (overlap(test, solids[i])) return false;
+  for (var j = 0; j < crates.length; j++){
+    var other = crates[j];
+    if (other !== crate && overlap(test, other)){
+      if (!tryMoveCrate(other, dx, depth + 1)) return false;
+    }
+  }
+  crate.x += dx;
+  return true;
+}
+
+function moveEntity(ent, dt, isPlayer){
+  var solids = solidsFor(ent);
+  // 가로 이동 (플레이어는 상자를 밀어요)
+  var dx = ent.vx * dt;
+  if (isPlayer && dx !== 0){
+    for (var i = 0; i < crates.length; i++){
+      var c = crates[i];
+      var test = { x:ent.x + dx, y:ent.y, w:ent.w, h:ent.h };
+      if (overlap(test, c)){
+        if (!tryMoveCrate(c, dx, 0)){
+          dx = dx > 0 ? c.x - (ent.x + ent.w) : (c.x + c.w) - ent.x;
+          if ((ent.vx > 0 && dx < 0) || (ent.vx < 0 && dx > 0)) dx = 0;
+        }
+      }
+    }
+  }
+  ent.x += dx;
+  solids = solidsFor(ent);
+  for (var s = 0; s < solids.length; s++){
+    var so = solids[s];
+    if (overlap(ent, so)){
+      if (dx > 0) ent.x = so.x - ent.w;
+      else if (dx < 0) ent.x = so.x + so.w;
+      else ent.x = (ent.x + ent.w / 2 < so.x + so.w / 2) ? so.x - ent.w : so.x + so.w;
+      if (isPlayer) ent.vx = 0;
+    }
+  }
+  // 세로 이동
+  var wasGrounded = ent.grounded;
+  var impact = ent.vy;
+  ent.y += ent.vy * dt;
+  ent.grounded = false;
+  solids = solidsFor(ent);
+  for (var t = 0; t < solids.length; t++){
+    var sb = solids[t];
+    if (overlap(ent, sb)){
+      if (ent.vy > 0){           // 아래로 떨어지는 중
+        ent.y = sb.y - ent.h;
+        if (state.gdir > 0){ ent.grounded = true; ent.groundRef = sb; }
+      } else if (ent.vy < 0){    // 위로 떨어지는 중
+        ent.y = sb.y + sb.h;
+        if (state.gdir < 0){ ent.grounded = true; ent.groundRef = sb; }
+      } else {
+        ent.y = state.gdir > 0 ? sb.y - ent.h : sb.y + sb.h;
+        ent.grounded = true; ent.groundRef = sb;
+      }
+      ent.vy = 0;
+    }
+  }
+  if (ent.grounded && !wasGrounded && Math.abs(impact) > 260){
+    var feetY = state.gdir > 0 ? ent.y + ent.h : ent.y;
+    dust(ent.x + ent.w / 2, feetY, isPlayer ? 10 : 6);
+    if (isPlayer){
+      player.squash = clamp(Math.abs(impact) / 1400, 0.15, 0.45);
+      sfx.land(Math.abs(impact) / 6000);
+      if (Math.abs(impact) > 650) state.shake = Math.max(state.shake, 3);
+    }
+  }
+  if (!ent.grounded) ent.groundRef = null;
+}
+
+function updateMovers(dt){
+  platforms.forEach(function(p){
+    if (!p.mover) return;
+    var cycle = (levelTime * p.speed) % (p.range * 2);
+    var off = cycle < p.range ? cycle : p.range * 2 - cycle;
+    var newX = p.baseX + off;
+    var delta = newX - p.x;
+    p.prevX = p.x; p.x = newX;
+    if (delta !== 0){
+      [player].concat(crates).forEach(function(ent){
+        if (ent.groundRef === p) ent.x += delta;
+        else if (overlap(ent, p)){
+          ent.x = delta > 0 ? p.x + p.w : p.x - ent.w;
+        }
+      });
+    }
+  });
+}
+
+function updatePlatesAndGates(){
+  var prevPressed = platePressed;
+  platePressed = {};
+  plates.forEach(function(pl){
+    var was = pl.pressed;
+    pl.pressed = overlap(player, pl) || crates.some(function(c){ return overlap(c, pl); });
+    if (pl.pressed && !was) sfx.plate();
+    if (!(pl.id in platePressed)) platePressed[pl.id] = true;
+    platePressed[pl.id] = platePressed[pl.id] && pl.pressed;
+  });
+  gates.forEach(function(g){
+    var shouldOpen = !!platePressed[g.id];
+    if (shouldOpen && !g.open) sfx.gate();
+    if (!shouldOpen && g.open){
+      // 문이 닫힐 때 안에 끼어 있으면 옆으로 밀어내요
+      [player].concat(crates).forEach(function(ent){
+        if (overlap(ent, g)){
+          ent.x = (ent.x + ent.w / 2 < g.x + g.w / 2) ? g.x - ent.w : g.x + g.w;
+        }
+      });
+    }
+    g.open = shouldOpen;
+  });
+  return prevPressed;
+}
+
+function doFlip(){
+  state.gdir *= -1;
+  state.flips++;
+  state.started = true;
+  state.flipCooldown = 0.18;
+  state.flipBuffer = 0;
+  player.grounded = false; player.groundRef = null;
+  player.vy = state.gdir * 40;
+  state.shake = Math.max(state.shake, 4);
+  state.lampSwing = state.gdir * 0.5;
+  rings.push({ x:player.x + player.w / 2, y:player.y + player.h / 2, r:8, life:0.45, maxLife:0.45 });
+  burst(player.x + player.w / 2, player.y + player.h / 2, chapterOf(state.level).accent, 14, 190, 0.5, 0);
+  props.forEach(function(p){ p.grounded = false; p.vr = (Math.random() - 0.5) * 7; p.vx += (Math.random() - 0.5) * 40; });
+  sfx.flip();
+  updateHUD();
+}
+
+function die(){
+  if (state.mode !== "play") return;
+  state.mode = "dying";
+  state.deaths++;
+  state.winTimer = 0.75;
+  burst(player.x + player.w / 2, player.y + player.h / 2, "#ff5a5a", 26, 260, 0.7, 500);
+  burst(player.x + player.w / 2, player.y + player.h / 2, "#ffd166", 16, 180, 0.6, 500);
+  state.shake = 7;
+  sfx.die();
+  toast("아야! 방 처음으로 돌아가요");
+  updateHUD();
+}
+
+function doorUnlocked(){
+  var L = LEVELS[state.level];
+  if (keyObj && !state.hasKey) return false;
+  if (L.doorPlate && !platePressed[L.doorPlate]) return false;
+  return true;
+}
+
+function win(){
+  state.mode = "won";
+  state.winTimer = 0.65;
+  var L = LEVELS[state.level];
+  var allStars = state.collected >= starsArr.length;
+  var parOk = state.flips <= L.par;
+  var rating = 1 + (allStars ? 1 : 0) + (parOk ? 1 : 0);
+  var prev = state.results[state.level];
+  if (!prev || rating > prev.stars || (rating === prev.stars && state.flips < prev.flips)){
+    state.results[state.level] = { stars:rating, flips:state.flips, time:state.time };
+  }
+  state.pendingWin = { rating:rating, allStars:allStars, parOk:parOk };
+  for (var i = 0; i < 5; i++){
+    burst(doorObj.x + 22, doorObj.y + 30,
+      ["#ffb340","#ff7a45","#57b96a","#4c9be2","#ff9ecb"][i], 22, 300, 1.0, 650);
+  }
+  sfx.win();
+  updateHUD();
+}
+
+function stepPhysics(dt){
+  levelTime += dt;
+  updateMovers(dt);
+  updatePlatesAndGates();
+
+  // 플레이어
+  var targetVx = (input.right ? MOVE_SPEED : 0) - (input.left ? MOVE_SPEED : 0);
+  if (targetVx !== 0){ player.face = targetVx > 0 ? 1 : -1; state.started = true; }
+  var accel = player.grounded ? 2600 : 1900;
+  if (player.vx < targetVx) player.vx = Math.min(targetVx, player.vx + accel * dt);
+  else if (player.vx > targetVx) player.vx = Math.max(targetVx, player.vx - accel * dt);
+  player.vy = clamp(player.vy + state.gdir * GRAV * dt, -MAX_FALL, MAX_FALL);
+  moveEntity(player, dt, true);
+
+  if (state.flipBuffer > 0 && player.grounded && state.flipCooldown <= 0) doFlip();
+
+  // 상자
+  crates.forEach(function(c){
+    c.vx = 0;
+    c.vy = clamp(c.vy + state.gdir * GRAV * dt, -MAX_FALL, MAX_FALL);
+    moveEntity(c, dt, false);
+  });
+
+  // 소품
+  props.forEach(function(p){
+    p.vy = clamp(p.vy + state.gdir * GRAV * 0.92 * dt, -MAX_FALL, MAX_FALL);
+    p.x += p.vx * dt;
+    if (p.x < WALL){ p.x = WALL; p.vx = Math.abs(p.vx) * 0.5; }
+    if (p.x + p.w > W - WALL){ p.x = W - WALL - p.w; p.vx = -Math.abs(p.vx) * 0.5; }
+    p.y += p.vy * dt;
+    p.grounded = false;
+    var solids = walls().concat(platforms);
+    for (var i = 0; i < solids.length; i++){
+      var s = solids[i];
+      if (overlap(p, s)){
+        if (p.vy > 0){ p.y = s.y - p.h; if (state.gdir > 0) p.grounded = true; }
+        else if (p.vy < 0){ p.y = s.y + s.h; if (state.gdir < 0) p.grounded = true; }
+        if (Math.abs(p.vy) > 240){ p.vy = -p.vy * 0.42; p.vr = (Math.random() - 0.5) * 9; }
+        else p.vy = 0;
+      }
+    }
+    if (p.grounded){ p.vx *= Math.pow(0.001, dt); p.vr *= Math.pow(0.0001, dt); p.rot += (Math.round(p.rot / (Math.PI/2)) * (Math.PI/2) - p.rot) * Math.min(1, dt * 10); }
+    else p.rot += p.vr * dt;
+  });
+
+  // 패드
+  pads.forEach(function(pad){
+    pad.cd -= dt; pad.squash = Math.max(0, pad.squash - dt * 4);
+    var sideOk = (pad.side === "floor" && state.gdir > 0) || (pad.side === "ceil" && state.gdir < 0);
+    if (sideOk && pad.cd <= 0 && overlap(player, pad)){
+      player.vy = -state.gdir * 1080;
+      player.grounded = false; player.groundRef = null;
+      pad.cd = 0.35; pad.squash = 1;
+      player.squash = -0.35;
+      burst(pad.x + pad.w / 2, pad.y + 8, "#ffd166", 12, 170, 0.4, 0);
+      sfx.pad();
+    }
+  });
+
+  // 별 / 열쇠
+  starsArr.forEach(function(s){
+    if (!s.taken && Math.abs(player.x + 14 - s.x) < 30 && Math.abs(player.y + 18 - s.y) < 34){
+      s.taken = true; state.collected++;
+      burst(s.x, s.y, "#ffd166", 16, 200, 0.55, 0);
+      sfx.star(); updateHUD();
+    }
+  });
+  if (keyObj && !keyObj.taken &&
+      Math.abs(player.x + 14 - keyObj.x) < 32 && Math.abs(player.y + 18 - keyObj.y) < 36){
+    keyObj.taken = true; state.hasKey = true;
+    burst(keyObj.x, keyObj.y, "#ffe27a", 20, 220, 0.6, 0);
+    toast("열쇠를 챙겼어요! 문으로 가세요");
+    sfx.key(); updateHUD();
+  }
+
+  // 가시
+  for (var i = 0; i < spikes.length; i++){
+    var sp = spikes[i];
+    var hit = sp.side === "floor"
+      ? { x:sp.x + 5, y:FLOOR_Y - 9, w:sp.w - 10, h:9 }
+      : { x:sp.x + 5, y:CEIL_Y, w:sp.w - 10, h:9 };
+    if (overlap(player, hit)){ die(); return; }
+  }
+
+  // 문
+  var doorHit = { x:doorObj.x + 6, y:doorObj.y + 4, w:doorObj.w - 12, h:doorObj.h - 4 };
+  if (overlap(player, doorHit)){
+    if (doorUnlocked()){ win(); return; }
+    if (state.lockedToastCd <= 0){
+      state.lockedToastCd = 1.6;
+      toast(keyObj && !state.hasKey ? "열쇠가 필요해요" : "발판에 상자를 올려야 문이 열려요");
+      sfx.locked();
+    }
+  }
+}
+
+/* ============ 그리기 ============ */
+function rr(x, y, w, h, r){
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function drawStarShape(cx, cy, r, rot){
+  ctx.beginPath();
+  for (var i = 0; i < 10; i++){
+    var rad = i % 2 === 0 ? r : r * 0.45;
+    var a = rot + i * Math.PI / 5 - Math.PI / 2;
+    var x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+}
+
+function drawRoom(theme, t){
+  // 벽
+  var grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, theme.wall); grad.addColorStop(1, theme.wall2);
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+  // 벽지 무늬
+  ctx.fillStyle = "rgba(255,255,255,0.045)";
+  for (var x = 60; x < W - 30; x += 56)
+    for (var y = 60; y < FLOOR_Y - 30; y += 56){
+      ctx.beginPath(); ctx.arc(x + ((y / 56) % 2) * 28, y, 3, 0, 6.283); ctx.fill();
+    }
+  // 창문 (달)
+  ctx.save();
+  rr(96, 84, 128, 150, 10); ctx.clip();
+  var sky = ctx.createLinearGradient(0, 84, 0, 234);
+  sky.addColorStop(0, "#101c3f"); sky.addColorStop(1, "#2a4478");
+  ctx.fillStyle = sky; ctx.fillRect(96, 84, 128, 150);
+  ctx.fillStyle = "#ffeec2";
+  ctx.beginPath(); ctx.arc(182, 122, 17, 0, 6.283); ctx.fill();
+  ctx.fillStyle = "#1a2c57";
+  ctx.beginPath(); ctx.arc(174, 116, 14, 0, 6.283); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  [[118,108],[140,150],[205,180],[122,200],[196,96]].forEach(function(s, i){
+    var tw = 1.4 + Math.sin(t * 2 + i * 1.7) * 0.7;
+    ctx.beginPath(); ctx.arc(s[0], s[1], tw, 0, 6.283); ctx.fill();
+  });
+  ctx.restore();
+  ctx.strokeStyle = theme.trim; ctx.lineWidth = 5;
+  rr(96, 84, 128, 150, 10); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(160, 84); ctx.lineTo(160, 234);
+  ctx.moveTo(96, 159); ctx.lineTo(224, 159); ctx.stroke();
+  // 액자
+  ctx.save();
+  ctx.translate(796, 118); ctx.rotate(state.lampSwing * 0.14);
+  ctx.fillStyle = "#f4ead8"; rr(-44, -34, 88, 68, 6); ctx.fill();
+  ctx.strokeStyle = theme.trim; ctx.lineWidth = 4; rr(-44, -34, 88, 68, 6); ctx.stroke();
+  ctx.fillStyle = theme.accent;
+  ctx.beginPath(); ctx.arc(-14, -8, 11, 0, 6.283); ctx.fill();
+  ctx.fillStyle = "#57b96a";
+  ctx.beginPath(); ctx.moveTo(-38, 28); ctx.lineTo(-6, 2); ctx.lineTo(14, 20); ctx.lineTo(28, 8); ctx.lineTo(38, 28); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // 천장 조명 (흔들려요)
+  ctx.save();
+  ctx.translate(W / 2, CEIL_Y); ctx.rotate(state.lampSwing);
+  ctx.strokeStyle = "rgba(0,0,0,0.45)"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 44); ctx.stroke();
+  var glow = ctx.createRadialGradient(0, 62, 4, 0, 62, 190);
+  glow.addColorStop(0, "rgba(255,214,140,0.34)"); glow.addColorStop(1, "rgba(255,214,140,0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(0, 62, 190, 0, 6.283); ctx.fill();
+  ctx.fillStyle = "#ffcf7d";
+  ctx.beginPath(); ctx.moveTo(-24, 62); ctx.lineTo(24, 62); ctx.lineTo(13, 42); ctx.lineTo(-13, 42); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#fff3d6";
+  ctx.beginPath(); ctx.arc(0, 64, 8, 0, 6.283); ctx.fill();
+  ctx.restore();
+  // 바닥 / 천장 / 벽 테두리
+  ctx.fillStyle = theme.floor; ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y);
+  ctx.strokeStyle = theme.floorLine; ctx.lineWidth = 2;
+  for (var fx = 0; fx < W; fx += 72){ ctx.beginPath(); ctx.moveTo(fx, FLOOR_Y); ctx.lineTo(fx - 12, H); ctx.stroke(); }
+  ctx.fillStyle = theme.trim; ctx.fillRect(0, FLOOR_Y, W, 4);
+  ctx.fillStyle = "rgba(0,0,0,0.28)";
+  ctx.fillRect(0, 0, W, CEIL_Y); ctx.fillRect(0, 0, WALL, H); ctx.fillRect(W - WALL, 0, WALL, H);
+  ctx.fillStyle = theme.trim;
+  ctx.fillRect(0, CEIL_Y - 4, W, 4); ctx.fillRect(WALL - 4, 0, 4, H); ctx.fillRect(W - WALL, 0, 4, H);
+  // 러그
+  ctx.fillStyle = "rgba(255,255,255,0.10)";
+  rr(330, FLOOR_Y + 6, 300, 12, 6); ctx.fill();
+  // 중력 방향 화살표
+  ctx.save();
+  ctx.globalAlpha = 0.5 + Math.sin(t * 3) * 0.15;
+  ctx.fillStyle = theme.accent;
+  ctx.font = "900 17px 'Noto Sans KR',sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(state.gdir > 0 ? "중력 ▼" : "중력 ▲", W / 2, state.gdir > 0 ? H - 7 : 17);
+  ctx.restore();
+}
+
+function drawPlatform(p, theme){
+  ctx.save();
+  if (p.type === "shelf"){
+    ctx.fillStyle = theme.shelf; rr(p.x, p.y, p.w, p.h, 4); ctx.fill();
+    // 책등
+    var cols = ["#e2574c","#f2b544","#4c9be2","#57b96a","#9b6dd6","#e28bb4","#4cc9c0"];
+    var rows = Math.max(1, Math.floor(p.h / 44));
+    for (var r = 0; r < rows; r++){
+      var ry = p.y + 6 + r * 44, rh = Math.min(32, p.h - 12);
+      if (rh < 8) break;
+      var bx = p.x + 7, bi = r * 3 + Math.floor(p.x / 40);
+      while (bx < p.x + p.w - 14){
+        var bw = 9 + ((bi * 7) % 6);
+        ctx.fillStyle = cols[bi % cols.length];
+        rr(bx, ry, bw, rh, 2); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.35)";
+        ctx.fillRect(bx + 2, ry + 4, bw - 4, 3);
+        bx += bw + 3; bi++;
+      }
+    }
+    ctx.fillStyle = "rgba(255,255,255,0.22)";
+    ctx.fillRect(p.x, p.y, p.w, 3); ctx.fillRect(p.x, p.y + p.h - 3, p.w, 3);
+  } else if (p.type === "table"){
+    ctx.fillStyle = "#9a683f"; rr(p.x, p.y, p.w, 12, 4); ctx.fill();
+    ctx.fillStyle = "#7d5330";
+    ctx.fillRect(p.x + 12, p.y + 12, 10, p.h - 12);
+    ctx.fillRect(p.x + p.w - 22, p.y + 12, 10, p.h - 12);
+    ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(p.x, p.y, p.w, 3);
+  } else if (p.type === "mover"){
+    ctx.fillStyle = theme.platDark; rr(p.x, p.y, p.w, p.h, 6); ctx.fill();
+    ctx.fillStyle = theme.plat; rr(p.x, p.y, p.w, 9, 5); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.font = "900 13px 'Noto Sans KR',sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("◀ ▶", p.x + p.w / 2, p.y + p.h - 4);
+    ctx.fillStyle = theme.accent;
+    ctx.beginPath(); ctx.arc(p.x + 10, p.y + 5, 3, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x + p.w - 10, p.y + 5, 3, 0, 6.283); ctx.fill();
+  } else { // metal
+    ctx.fillStyle = theme.platDark; rr(p.x, p.y, p.w, p.h, 5); ctx.fill();
+    ctx.fillStyle = theme.plat;
+    if (p.w >= p.h) rr(p.x, p.y, p.w, 8, 4); else rr(p.x, p.y, 8, p.h, 4);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.5)";
+    var n = Math.max(2, Math.floor(Math.max(p.w, p.h) / 46));
+    for (var i = 0; i < n; i++){
+      var cx = p.w >= p.h ? p.x + 14 + i * (p.w - 28) / Math.max(1, n - 1) : p.x + p.w / 2;
+      var cy = p.w >= p.h ? p.y + p.h / 2 + 3 : p.y + 14 + i * (p.h - 28) / Math.max(1, n - 1);
+      ctx.beginPath(); ctx.arc(cx, cy, 3, 0, 6.283); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function drawCrate(c){
+  ctx.save();
+  ctx.fillStyle = "#b9834f"; rr(c.x, c.y, c.w, c.h, 4); ctx.fill();
+  ctx.strokeStyle = "#8a5f33"; ctx.lineWidth = 3; rr(c.x + 2, c.y + 2, c.w - 4, c.h - 4, 3); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(c.x + 3, c.y + 3); ctx.lineTo(c.x + c.w - 3, c.y + c.h - 3);
+  ctx.moveTo(c.x + c.w - 3, c.y + 3); ctx.lineTo(c.x + 3, c.y + c.h - 3);
+  ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = "rgba(255,255,255,0.28)"; ctx.fillRect(c.x + 3, c.y + 3, c.w - 6, 4);
+  ctx.restore();
+}
+
+function drawProp(p){
+  ctx.save();
+  ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+  ctx.rotate(p.rot);
+  var s = p.w;
+  if (p.type === "book"){
+    ctx.fillStyle = p.color; rr(-s/2, -s/2, s, s * 1.15, 3); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fillRect(-s/2 + 4, -s/2 + 4, s - 8, 4);
+    ctx.fillRect(-s/2 + 4, -s/2 + 11, s - 12, 3);
+  } else if (p.type === "ball"){
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(0, 0, s / 2, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, s / 2 - 2, -0.6, 1.2); ctx.stroke();
+  } else if (p.type === "cup"){
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.moveTo(-s/2, -s/2); ctx.lineTo(s/2, -s/2); ctx.lineTo(s/2 - 4, s/2); ctx.lineTo(-s/2 + 4, s/2); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = p.color; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(s/2 + 3, 0, s/3.4, -1.2, 1.2); ctx.stroke();
+  } else if (p.type === "plant"){
+    ctx.fillStyle = "#c96f4a";
+    ctx.beginPath(); ctx.moveTo(-s/2, 0); ctx.lineTo(s/2, 0); ctx.lineTo(s/2 - 4, s/2); ctx.lineTo(-s/2 + 4, s/2); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#57b96a"; ctx.lineWidth = 3.5; ctx.lineCap = "round";
+    [[-6,-12],[0,-16],[7,-11]].forEach(function(e){
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(e[0] * 0.4, e[1] * 0.6, e[0], e[1]); ctx.stroke();
+    });
+  } else { // lamp
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.moveTo(-s/2, 2); ctx.lineTo(s/2, 2); ctx.lineTo(s/3, -s/2); ctx.lineTo(-s/3, -s/2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#6b7280"; ctx.fillRect(-2, 2, 4, s/2 - 4);
+    ctx.fillRect(-s/3, s/2 - 4, s * 0.66, 4);
+  }
+  ctx.restore();
+}
+
+function drawPlayer(t){
+  if (state.mode === "dying") return;
+  var cx = player.x + player.w / 2, cy = player.y + player.h / 2;
+  // 목표 회전: 중력이 위면 거꾸로
+  var target = state.gdir > 0 ? 0 : Math.PI;
+  var diff = target - player.rot;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  player.rot += diff * 0.18;
+  player.squash *= 0.82;
+  player.blink -= 1 / 60;
+  if (player.blink < -0.12) player.blink = 2 + Math.random() * 2.4;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(player.rot);
+  ctx.scale(player.face * (1 + player.squash * 0.55), 1 - player.squash * 0.55);
+  var runBob = player.grounded && Math.abs(player.vx) > 30 ? Math.sin(t * 16) * 2 : 0;
+  ctx.translate(0, runBob * 0.4);
+  // 목도리
+  ctx.fillStyle = "#ff5a5a";
+  var flutter = Math.sin(t * 9) * 3 - player.vx * player.face * 0.02;
+  ctx.beginPath();
+  ctx.moveTo(-8, -2); ctx.quadraticCurveTo(-20, 2 + flutter, -24, 10 + flutter);
+  ctx.quadraticCurveTo(-15, 12 + flutter, -7, 6); ctx.closePath(); ctx.fill();
+  // 몸
+  ctx.fillStyle = "#ffd9a0";
+  rr(-13, -17, 26, 30, 11); ctx.fill();
+  ctx.fillStyle = "#4c9be2";           // 옷
+  rr(-13, 2, 26, 11, 6); ctx.fill();
+  ctx.fillStyle = "#ffd9a0";           // 팔
+  var armSwing = player.grounded && Math.abs(player.vx) > 30 ? Math.sin(t * 16) * 5 : Math.sin(t * 3) * 1.5;
+  ctx.beginPath(); ctx.arc(12, 6 + armSwing * 0.5, 5, 0, 6.283); ctx.fill();
+  // 발
+  ctx.fillStyle = "#374151";
+  var step = player.grounded && Math.abs(player.vx) > 30 ? Math.sin(t * 16) * 6 : 0;
+  rr(-11 + step * 0.6, 12, 10, 6, 3); ctx.fill();
+  rr(2 - step * 0.6, 12, 10, 6, 3); ctx.fill();
+  // 얼굴
+  ctx.fillStyle = "#2b2b3a";
+  if (player.blink < 0){
+    ctx.fillRect(1, -8, 6, 2); ctx.fillRect(9, -8, 5, 2);
+  } else {
+    ctx.beginPath(); ctx.arc(4, -7, 2.6, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.arc(11, -7, 2.4, 0, 6.283); ctx.fill();
+  }
+  ctx.strokeStyle = "#2b2b3a"; ctx.lineWidth = 2; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(7, -1, 4, 0.15 * Math.PI, 0.75 * Math.PI); ctx.stroke();
+  ctx.fillStyle = "rgba(255,120,120,0.55)";
+  ctx.beginPath(); ctx.arc(0, -2, 3.4, 0, 6.283); ctx.fill();
+  // 머리카락
+  ctx.fillStyle = "#5b3a29";
+  ctx.beginPath(); ctx.arc(0, -13, 13, Math.PI, 0); ctx.fill();
+  ctx.beginPath(); ctx.arc(-7, -15, 6, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc(4, -17, 7, 0, 6.283); ctx.fill();
+  ctx.restore();
+}
+
+function draw(t){
+  var theme = chapterOf(state.level);
+  ctx.save();
+  if (state.shake > 0.2){
+    ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+  }
+  drawRoom(theme, t);
+
+  // 발판
+  plates.forEach(function(pl){
+    ctx.fillStyle = pl.pressed ? "#57e389" : "#8a93ad";
+    rr(pl.x, pl.y + (pl.pressed ? 4 : 0), pl.w, pl.h - (pl.pressed ? 4 : 0), 4); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.5)";
+    ctx.fillRect(pl.x + 6, pl.y + (pl.pressed ? 5 : 2), pl.w - 12, 3);
+  });
+  // 패드
+  pads.forEach(function(pad){
+    var sq = pad.squash * 6;
+    ctx.fillStyle = "#8a5f33"; rr(pad.x - 3, pad.y + 10, pad.w + 6, 6, 3); ctx.fill();
+    ctx.fillStyle = "#ffd166"; rr(pad.x, pad.y + sq, pad.w, 12 - sq, 6); ctx.fill();
+    ctx.fillStyle = "#b97e10";
+    ctx.font = "900 12px 'Noto Sans KR',sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("▲▲", pad.x + pad.w / 2, pad.y + 11 + sq * 0.5);
+  });
+  // 플랫폼 / 소품 / 상자
+  platforms.forEach(function(p){ drawPlatform(p, theme); });
+  props.forEach(drawProp);
+  crates.forEach(drawCrate);
+
+  // 가시
+  spikes.forEach(function(sp){
+    ctx.fillStyle = "#d7dce8";
+    var n = Math.floor(sp.w / 18);
+    for (var i = 0; i < n; i++){
+      var sx = sp.x + i * 18;
+      ctx.beginPath();
+      if (sp.side === "floor"){
+        ctx.moveTo(sx, FLOOR_Y); ctx.lineTo(sx + 9, FLOOR_Y - 16); ctx.lineTo(sx + 18, FLOOR_Y);
+      } else {
+        ctx.moveTo(sx, CEIL_Y); ctx.lineTo(sx + 9, CEIL_Y + 16); ctx.lineTo(sx + 18, CEIL_Y);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = "rgba(255,90,90,0.85)";
+    if (sp.side === "floor") ctx.fillRect(sp.x, FLOOR_Y - 3, sp.w, 3);
+    else ctx.fillRect(sp.x, CEIL_Y, sp.w, 3);
+  });
+
+  // 레이저 문
+  gates.forEach(function(g){
+    g.anim += ((g.open ? 1 : 0) - g.anim) * 0.16;
+    ctx.fillStyle = "#39415e";
+    rr(g.x - 3, CEIL_Y - 2, g.w + 6, 16, 4); ctx.fill();
+    rr(g.x - 3, FLOOR_Y - 14, g.w + 6, 16, 4); ctx.fill();
+    if (g.anim < 0.97){
+      ctx.save();
+      ctx.globalAlpha = (1 - g.anim) * (0.75 + Math.sin(t * 22) * 0.25);
+      for (var i = 0; i < 3; i++){
+        var lx = g.x + 5 + i * 8;
+        ctx.strokeStyle = i === 1 ? "#ffb3b3" : "#ff5a5a";
+        ctx.lineWidth = i === 1 ? 2 : 4;
+        ctx.beginPath(); ctx.moveTo(lx, CEIL_Y + 12); ctx.lineTo(lx, FLOOR_Y - 12); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  });
+
+  // 별
+  starsArr.forEach(function(s){
+    if (s.taken) return;
+    var bob = Math.sin(t * 2.6 + s.phase) * 4;
+    ctx.save();
+    ctx.shadowColor = "rgba(255,209,102,0.9)"; ctx.shadowBlur = 16;
+    ctx.fillStyle = "#ffd166";
+    drawStarShape(s.x, s.y + bob, 15, Math.sin(t * 2 + s.phase) * 0.25);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#fff3d6";
+    drawStarShape(s.x, s.y + bob, 7, Math.sin(t * 2 + s.phase) * 0.25);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // 열쇠
+  if (keyObj && !keyObj.taken){
+    var kb = Math.sin(t * 3) * 4;
+    ctx.save();
+    ctx.translate(keyObj.x, keyObj.y + kb);
+    ctx.rotate(Math.sin(t * 2.2) * 0.2);
+    ctx.shadowColor = "rgba(255,226,122,0.95)"; ctx.shadowBlur = 18;
+    ctx.strokeStyle = "#ffd94d"; ctx.lineWidth = 6; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.arc(-10, 0, 9, 0, 6.283); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(18, 0); ctx.stroke();
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(11, 9); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(18, 11); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 탈출 문
+  (function(){
+    var d = doorObj, unlocked = doorUnlocked();
+    ctx.save();
+    if (unlocked){
+      var glow = ctx.createRadialGradient(d.x + 22, d.y + 32, 6, d.x + 22, d.y + 32, 95);
+      glow.addColorStop(0, "rgba(120,255,170,0.4)"); glow.addColorStop(1, "rgba(120,255,170,0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(d.x + 22, d.y + 32, 95, 0, 6.283); ctx.fill();
+    }
+    ctx.fillStyle = unlocked ? "#2e9e63" : "#5a4a42";
+    rr(d.x - 4, d.y - 4, d.w + 8, d.h + 8, 8); ctx.fill();
+    ctx.fillStyle = unlocked ? "#3ec97f" : "#77655a";
+    rr(d.x, d.y, d.w, d.h, 6); ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 3;
+    rr(d.x + 7, d.y + 8, d.w - 14, 20, 4); ctx.stroke();
+    rr(d.x + 7, d.y + 36, d.w - 14, 20, 4); ctx.stroke();
+    ctx.fillStyle = "#ffd94d";
+    ctx.beginPath(); ctx.arc(d.x + d.w - 11, d.y + 33, 4.5, 0, 6.283); ctx.fill();
+    if (!unlocked){
+      ctx.fillStyle = "#2b2b3a";
+      rr(d.x + 13, d.y + 26, 18, 15, 3); ctx.fill();
+      ctx.strokeStyle = "#2b2b3a"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(d.x + 22, d.y + 26, 7, Math.PI, 0); ctx.stroke();
+      ctx.fillStyle = "#ffd94d";
+      ctx.beginPath(); ctx.arc(d.x + 22, d.y + 33, 3, 0, 6.283); ctx.fill();
+    }
+    // 탈출 표지
+    var signY = d.y > 60 ? d.y - 30 : d.y + d.h + 8;
+    ctx.fillStyle = unlocked ? "#1faa6b" : "#4a5568";
+    rr(d.x - 8, signY, 60, 22, 6); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = "15px 'Jua',sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("탈출 →", d.x + 22, signY + 16);
+    ctx.restore();
+  })();
+
+  drawPlayer(t);
+
+  // 뒤집기 링
+  rings.forEach(function(r){
+    ctx.save();
+    ctx.globalAlpha = clamp(r.life / r.maxLife, 0, 1) * 0.8;
+    ctx.strokeStyle = theme.accent; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, 6.283); ctx.stroke();
+    ctx.restore();
+  });
+  // 파티클
+  particles.forEach(function(p){
+    ctx.save();
+    ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 6.283); ctx.fill();
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
+/* ============ HUD / 오버레이 ============ */
+var el = {};
+["roomName","roomSub","statFlips","statTime","statStars","chipKey","statKey","progressFill",
+ "startOverlay","levelOverlay","winOverlay","levelList","levelSummary","winTitle","winStars","winBreakdown","btnNext"]
+ .forEach(function(id){ el[id] = document.getElementById(id); });
+
+function updateHUD(){
+  var L = LEVELS[state.level];
+  el.roomName.textContent = L.name;
+  el.roomSub.textContent = chapterOf(state.level).name + " · 방 " + (state.level + 1) + "/18";
+  el.statFlips.textContent = state.flips;
+  el.statTime.textContent = fmtTime(state.time);
+  el.statStars.textContent = totalStars();
+  el.progressFill.style.width = (totalStars() / 54 * 100) + "%";
+  var hasKeyLevel = !!LEVELS[state.level].key;
+  el.chipKey.hidden = !hasKeyLevel;
+  if (hasKeyLevel) el.statKey.textContent = state.hasKey ? "챙겼어요" : "없음";
+}
+
+function buildLevelList(){
+  el.levelSummary.textContent = "별 " + totalStars() + "/54 · 탈출한 방 " + clearedCount() + "/18" +
+    (totalStars() >= 54 ? " · 전부 모았어요!" : totalStars() >= 36 ? " · 중력 마스터에 가까워요" :
+     totalStars() >= 18 ? " · 좋은 출발이에요" : "");
+  var html = "";
+  for (var c = 0; c < 3; c++){
+    html += '<div class="chapter-title">' + CHAPTERS[c].name + "</div><div class=\"level-grid\">";
+    for (var i = c * 6; i < c * 6 + 6; i++){
+      var r = state.results[i];
+      var stars = r ? "★".repeat(r.stars) + "☆".repeat(3 - r.stars) : "☆☆☆";
+      html += '<button type="button" class="level-btn' + (i === state.level ? " current" : "") +
+        '" data-level="' + i + '">' + (i + 1) + "<small>" + stars + "</small></button>";
+    }
+    html += "</div>";
+  }
+  el.levelList.innerHTML = html;
+  Array.prototype.forEach.call(el.levelList.querySelectorAll(".level-btn"), function(btn){
+    btn.addEventListener("click", function(){
+      ensureAudio();
+      el.levelOverlay.hidden = true;
+      el.startOverlay.hidden = true;
+      el.winOverlay.hidden = true;
+      loadLevel(parseInt(btn.getAttribute("data-level"), 10), false);
+      state.mode = "play";
+      toast((state.level + 1) + "번 방 · " + LEVELS[state.level].name);
+    });
+  });
+}
+
+function showWin(){
+  var L = LEVELS[state.level];
+  var w = state.pendingWin;
+  var last = state.level === LEVELS.length - 1;
+  el.winTitle.textContent = last ? "마지막 방까지 탈출!" : "탈출 성공!";
+  el.winStars.innerHTML = [1, 2, 3].map(function(i){
+    return '<span class="' + (i <= w.rating ? "on" : "") + '">★</span>';
+  }).join("");
+  el.winBreakdown.innerHTML =
+    "<div><span>방 탈출</span><span class=\"ok\">성공</span></div>" +
+    "<div><span>별 전부 모으기 (" + state.collected + "/" + starsArr.length + ")</span><span class=\"" +
+      (w.allStars ? "ok\">성공" : "no\">아직") + "</span></div>" +
+    "<div><span>뒤집기 " + L.par + "회 이하 (이번 " + state.flips + "회)</span><span class=\"" +
+      (w.parOk ? "ok\">성공" : "no\">아직") + "</span></div>" +
+    "<div><span>시간</span><span>" + fmtTime(state.time) + "</span></div>" +
+    (last ? "<div><span>모은 별</span><span class=\"ok\">" + totalStars() + "/54</span></div>" : "");
+  el.btnNext.textContent = last ? "방 고르기" : "다음 방으로";
+  el.winOverlay.hidden = false;
+}
+
+/* ============ 입력 ============ */
+function pressFlip(){
+  ensureAudio();
+  if (state.mode !== "play") return;
+  state.flipBuffer = 0.16;
+}
+window.addEventListener("keydown", function(e){
+  if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].indexOf(e.key) >= 0) e.preventDefault();
+  ensureAudio();
+  if (e.repeat) return;
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") input.left = true;
+  else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") input.right = true;
+  else if (e.key === " " || e.key === "ArrowUp" || e.key === "w" || e.key === "W") pressFlip();
+  else if (e.key === "r" || e.key === "R") restart();
+  else if (e.key === "h" || e.key === "H") showHint();
+});
+window.addEventListener("keyup", function(e){
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") input.left = false;
+  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") input.right = false;
+});
+
+function bindHold(id, prop){
+  var btn = document.getElementById(id);
+  function on(e){ e.preventDefault(); ensureAudio(); input[prop] = true; btn.classList.add("held"); }
+  function off(e){ if (e) e.preventDefault(); input[prop] = false; btn.classList.remove("held"); }
+  btn.addEventListener("pointerdown", on);
+  btn.addEventListener("pointerup", off);
+  btn.addEventListener("pointercancel", off);
+  btn.addEventListener("pointerleave", off);
+  btn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+}
+bindHold("btnLeft", "left");
+bindHold("btnRight", "right");
+document.getElementById("btnFlip").addEventListener("pointerdown", function(e){
+  e.preventDefault(); pressFlip();
+});
+canvas.addEventListener("pointerdown", function(){ ensureAudio(); });
+
+function restart(){
+  if (state.mode === "start") return;
+  el.winOverlay.hidden = true;
+  loadLevel(state.level, false);
+  state.mode = "play";
+  toast("방을 처음부터 다시 시작해요");
+}
+function showHint(){
+  toast(LEVELS[state.level].hint, 3600);
+  document.getElementById("hintText").textContent = LEVELS[state.level].hint;
+}
+document.getElementById("btnRestart").addEventListener("click", function(){ ensureAudio(); restart(); });
+document.getElementById("btnHint").addEventListener("click", function(){ ensureAudio(); showHint(); });
+document.getElementById("btnLevels").addEventListener("click", function(){
+  ensureAudio(); buildLevelList(); el.levelOverlay.hidden = false;
+});
+document.getElementById("btnCloseLevels").addEventListener("click", function(){ el.levelOverlay.hidden = true; });
+document.getElementById("btnStartLevels").addEventListener("click", function(){
+  ensureAudio(); buildLevelList(); el.levelOverlay.hidden = false;
+});
+document.getElementById("btnStart").addEventListener("click", function(){
+  ensureAudio();
+  el.startOverlay.hidden = true;
+  state.mode = "play";
+  toast("중력을 뒤집어 천장을 걸어 보세요");
+});
+document.getElementById("btnNext").addEventListener("click", function(){
+  ensureAudio();
+  el.winOverlay.hidden = true;
+  if (state.level >= LEVELS.length - 1){ buildLevelList(); el.levelOverlay.hidden = false; return; }
+  loadLevel(state.level + 1, false);
+  state.mode = "play";
+  toast((state.level + 1) + "번 방 · " + LEVELS[state.level].name);
+});
+document.getElementById("btnReplay").addEventListener("click", function(){ ensureAudio(); restart(); });
+document.getElementById("btnWinLevels").addEventListener("click", function(){
+  ensureAudio(); el.winOverlay.hidden = true; buildLevelList(); el.levelOverlay.hidden = false;
+});
+document.getElementById("btnSound").addEventListener("click", function(){
+  muted = !muted;
+  this.textContent = muted ? "소리 끔" : "소리 켬";
+  if (!muted) ensureAudio();
+});
+
+/* ============ 메인 루프 ============ */
+loadLevel(0, false);
+state.mode = "start";
+var lastTs = performance.now(), accumulator = 0, elapsed = 0;
+
+function frame(ts){
+  requestAnimationFrame(frame);
+  var dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  elapsed += dt;
+
+  if (state.toastTimer > 0){
+    state.toastTimer -= dt;
+    if (state.toastTimer <= 0) toastEl.classList.remove("show");
+  }
+  state.shake *= Math.pow(0.001, dt);
+  if (state.shake < 0.05) state.shake = 0;
+  state.lampSwing *= Math.pow(0.12, dt);
+  state.flipCooldown = Math.max(0, state.flipCooldown - dt);
+  state.flipBuffer = Math.max(0, state.flipBuffer - dt);
+  state.lockedToastCd = Math.max(0, state.lockedToastCd - dt);
+
+  if (state.mode === "play" && el.levelOverlay.hidden){
+    if (state.started){
+      state.time += dt;
+      el.statTime.textContent = fmtTime(state.time);
+    }
+    accumulator += dt;
+    var step = 1 / 120, guard = 0;
+    while (accumulator >= step && guard < 12){
+      stepPhysics(step);
+      accumulator -= step; guard++;
+      if (state.mode !== "play") break;
+    }
+    if (guard >= 12) accumulator = 0;
+  } else if (state.mode === "dying" || state.mode === "won"){
+    state.winTimer -= dt;
+    // 파티클은 계속 움직여요
+    if (state.winTimer <= 0){
+      if (state.mode === "dying"){
+        loadLevel(state.level, true);
+        state.mode = "play";
+      } else {
+        showWin();
+        state.mode = "winShown";
+      }
+    }
+  }
+
+  // 파티클 / 링 업데이트 (어느 상태에서도)
+  particles = particles.filter(function(p){
+    p.life -= dt;
+    p.vy += (p.grav || 0) * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    return p.life > 0;
+  });
+  rings = rings.filter(function(r){
+    r.life -= dt; r.r += 340 * dt;
+    return r.life > 0;
+  });
+
+  draw(elapsed);
+}
+requestAnimationFrame(frame);
+
+/* 점검용 훅 */
+window.__game = {
+  state: state, levels: LEVELS,
+  load: function(i){ loadLevel(i, false); state.mode = "play"; el.startOverlay.hidden = true; },
+  flip: pressFlip,
+  player: function(){ return player; }
+};
+</script>
+</body>
+</html>

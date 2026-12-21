@@ -1,6 +1,6 @@
 # 게임 모음
 
-링크만 공유하면 바로 플레이할 수 있는 웹 게임 24개 모음입니다. 각 게임은 하나의 HTML 파일로, GitHub Pages로 서비스됩니다.
+링크만 공유하면 바로 플레이할 수 있는 웹 게임 25개 모음입니다. 각 게임은 하나의 HTML 파일로, GitHub Pages로 서비스됩니다.
 
 ## 플레이하기
 
@@ -10,6 +10,7 @@ https://lalajoo.github.io/games/ 에서 목록을 보고, 원하는 게임을 �
 
 | 게임 | 파일 |
 |---|---|
+| 중력 뒤집기 방 탈출 게임 | jungryeog-dwijibgi-bang-talcul-geim.html |
 | 질주 배달 3D | delivery-dash-3d/ |
 | 괴물 진화 아레나 | goemul-jinhwa-arena-geim.html |
 | 잿빛 성채 「Ashen Citadel」 | ash-citadel.html |
