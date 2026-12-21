@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8">
-<meta name="application-version" content="2.7.0">
+<meta name="application-version" content="2.7.1">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a161e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -707,6 +707,40 @@ footer .cta{height:51px;flex:2;font-size:18px;letter-spacing:0}
  #box.shop footer{padding:5px 12px}
  #box.shop #body .intel small{font-size:10px}
 }
+
+/* Separate a new campaign from the normal continue action. */
+.launchRow{display:grid;grid-template-columns:minmax(0,1fr) 30%;gap:7px}
+#newGame{color:#cbe3ef;gap:6px;font-size:clamp(13px,1.22vw,17px);border:1px solid #99bcc666;background:linear-gradient(140deg,#203947e8,#091822ef);white-space:nowrap}
+#newGame i{color:#9edaef;font-size:1.24em}
+.launchRow #start{letter-spacing:.015em;font-size:clamp(16px,min(2.05vw,2.8vh),26px);padding-right:9%}
+.launchRow #start i{right:5%;font-size:1em}
+#box.newGame #body .resetIntro{font-size:15px;color:#f2faff;margin:2px 0 14px}
+.resetInfo{display:flex;gap:12px;padding:12px 10px;font-size:14px;line-height:1.5;color:#dbe9f1;word-break:keep-all;background:#091723cf;border-left:3px solid #f58258}
+.resetInfo strong{color:#ffab88;flex:0 0 48px;text-align:center}
+.resetInfo.keep{margin-top:6px;border-color:#6edde1}
+.resetInfo.keep strong{color:#7af2df}
+#box.newGame #body .resetWarning{color:#ffb593;margin:12px 0 0;font-size:13px}
+#box.newGame footer button{white-space:nowrap}
+#box.newGame footer .cta{background:linear-gradient(115deg,#c23721,#e84b28);font-size:16px;flex:1.4}
+@media (orientation:portrait){
+ .launchRow #start{font-size:clamp(16px,4.7vw,23px)}
+}
+@media (max-width:850px),(max-height:590px){
+ .launchRow{gap:5px}
+ #newGame{flex-direction:column;gap:3px;font-size:12px}
+ #newGame i{font-size:16px}
+}
+@media (max-height:590px) and (orientation:landscape),(max-width:350px){
+ #box.newGame header{padding:7px 14px}
+ #box.newGame #body{padding:0 14px}
+ #box.newGame #body .resetIntro{font-size:13px;margin:0 0 7px}
+ .resetInfo{font-size:12px;padding:6px 8px;gap:7px}
+ #box.newGame #body .resetWarning{margin-top:6px;font-size:12px}
+ #box.newGame footer{padding:9px 14px}
+ #box.newGame footer .cta{font-size:14px}
+ .launchRow #start{font-size:15px}
+ #newGame{font-size:11px;gap:2px}
+}
 </style></head>
 <body>
 <main id="root">
@@ -722,7 +756,10 @@ footer .cta{height:51px;flex:2;font-size:18px;letter-spacing:0}
   <h1 aria-label="DEAD WINTER"><canvas id="logo" width="1130" height="546"></canvas></h1>
   <div class="subtitle">좀비 웨이브 서바이벌</div>
   <div class="mission-progress"><span id="personal"></span></div>
-  <button class="cta" id="start"><span id="startText">생존 시작</span><i data-i="forward"></i></button>
+  <div class="launchRow">
+   <button class="cta" id="start"><span id="startText">생존 시작</span><i data-i="forward"></i></button>
+   <button id="newGame" aria-haspopup="dialog"><i data-i="rewind"></i>처음부터</button>
+  </div>
   <nav id="briefing">
    <button id="missions"><i data-i="map"></i>작전 선택</button>
    <button id="store"><i data-i="coin"></i>특별 보급</button>
@@ -2546,6 +2583,7 @@ c.restore()
 const $=id=>document.getElementById(id),D=document,root=$('root'),stage=$('stage'),ctx=stage.getContext('2d'),PI=Math.PI,TAU=PI*2,Y=.68,
 clamp=(n,l=0,h=1)=>Math.min(h,Math.max(l,n)),mix=(a,b,k)=>a+(b-a)*k,rand=(l,h)=>mix(l,h,Math.random()),pick=a=>a[Math.floor(Math.random()*a.length)],pad=n=>(''+n).padStart(2,'0'),num=v=>Math.floor(v).toLocaleString('en-US'),hyp=Math.hypot,sin=Math.sin,cos=Math.cos,angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x),dist=(a,b)=>hyp(a.x-b.x,a.y-b.y);
 const glyph={
+rewind:'M3 4v6h6M3.5 10a9 9 0 1 1 .7 6M12 7v5l4 2',
 map:'M2 6 8.5 3 15.5 6 22 3V18L15.5 21 8.5 18 2 21ZM8.5 3V18M15.5 6V21',
 lock:'M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17',
 check:'M3 12 9 18 21 5',
@@ -2590,16 +2628,28 @@ titleArt();
 const portrait=()=>{const cv=$('cover');if(cv.naturalWidth)$('portrait').getContext('2d').drawImage(cv,cv.naturalWidth*.661,0,cv.naturalWidth*.217,cv.naturalWidth*.217,0,0,114,114)};
 $('cover').addEventListener('load',portrait);portrait();
 const HARD=2;
-const prefs={music:.69,fx:.89,mute:false,shake:true,auto:true,diff:HARD,zone:0,unlocked:0,checkpoints:{},records:[0,0,0],waves:[0,0,0]};
+const cleanCampaign=()=>({zone:0,unlocked:0,hunts:0,checkpoints:{},records:[0,0,0],waves:[0,0,0],victories:{},diff:HARD});
+const prefs={music:.69,fx:.89,mute:false,shake:true,auto:true,...cleanCampaign()};
 const storeKey='dead_winter_campaign_v2';
+function parseSave(raw){
+try{return JSON.parse(raw||'null')}catch{return null}
+}
 try{
-const old=JSON.parse(localStorage.getItem('dead_winter_07_v1')||'{}');
-const saved=JSON.parse(localStorage.getItem(storeKey)||'null');
+const saved=parseSave(localStorage.getItem(storeKey));
+const old=saved?.resetSeq?{}:(parseSave(localStorage.getItem('dead_winter_07_v1'))||{});
 Object.assign(prefs,saved||old);
 for(const k of ['records','waves'])prefs[k]=[0,1,2].map(i=>Math.max(0,prefs[k]?.[i]||0,old[k]?.[i]||0));
 }catch{}
 let savedLocally=true;
-function save(){try{localStorage.setItem(storeKey,JSON.stringify(prefs));savedLocally=true}catch{savedLocally=false}}
+function save(next=prefs){
+try{
+const previous=parseSave(localStorage.getItem(storeKey));
+if((previous?.resetSeq||0)!==(prefs.resetSeq||0)){
+savedLocally=false;return false
+}
+localStorage.setItem(storeKey,JSON.stringify(next));savedLocally=true;return true
+}catch{savedLocally=false;return false}
+}
 prefs.diff=HARD;
 if(!prefs.checkpoints || typeof prefs.checkpoints!=='object' || Array.isArray(prefs.checkpoints))prefs.checkpoints={};
 function upgradeCheckpoints(){
@@ -13326,6 +13376,29 @@ if(!canVisit(zone))return;
 const cp=getCp(zone);
 resetGame(zone,'story',cp?cp.wave:0,cp)
 }
+function askNewGame(){
+if(state!=='menu')return;
+setScene('help');
+dialog('NEW GAME   /   SEOUL  01','처음부터 시작할까요?',
+'<p class="resetIntro">이 기기의 모든 작전 기록을 초기화하고<br>서울 제7검문소 1웨이브부터 시작합니다.</p>'+
+'<div class="resetInfo"><strong>초기화</strong><span>구역 진행도, 보급소, 크레딧, 강화, 보스 처치로 얻은 무기, 최고 기록</span></div>'+
+'<div class="resetInfo keep"><strong>유지</strong><span>구매한 상품과 혜택, 소리와 조작 설정</span></div>'+
+'<p class="resetWarning">지운 기록은 복구할 수 없습니다.</p>',
+action('cancelReset','취소')+action('resetAll','초기화 후 시작',true),'newGame');
+}
+function handleNewGame(confirm){
+if(state!=='help'||$('box').className!=='newGame')return;
+if(!confirm){setScene('menu');return}
+const fresh={...cleanCampaign(),singleDifficulty:1,resetSeq:(prefs.resetSeq||0)+1};
+for(const k of ['music','fx','shake','mute','auto','view'])if(k in prefs)fresh[k]=prefs[k];
+if(!save(fresh)){
+toast('초기화할 수 없습니다. 저장 공간을 확인하고 게임을 다시 열어 주세요.');
+return
+}
+for(const key of Object.keys(prefs))delete prefs[key];
+Object.assign(prefs,fresh);
+launchCampaign(0)
+}
 function confirmReset(zone){
 dialog('RESET',areas[zone],
 '<p>이 구역의 보급소 기록을 지우고 1웨이브부터 시작할까요? 해금한 구역과 무기, 최고 기록은 유지됩니다.</p>',
@@ -14246,6 +14319,9 @@ if(d.pref){let v=prefs[d.pref]=!prefs[d.pref];b.classList.toggle('on',v);b.textC
 switch(d.a||b.id){
 case 'sound':mute();break;
 case 'start':launchCampaign(prefs.zone);break;
+case 'newGame':askNewGame();break;
+case 'cancelReset':handleNewGame(false);break;
+case 'resetAll':handleNewGame(true);break;
 case 'restart':if(G.mode==='story')launchCampaign(G.zone);else resetGame(G.zone,G.mode);break;
 case 'missions':missionSelect();break;
 case 'select':if(canVisit(+d.zone)){prefs.zone=+d.zone;save();launchCampaign(prefs.zone)}break;
