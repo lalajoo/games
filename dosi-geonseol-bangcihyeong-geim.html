@@ -1,0 +1,1404 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>도시 건설 방치형 게임</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;
+    background:#0d1524;color:#eef3fb;min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+  button:disabled{cursor:default}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* ---------- HUD ---------- */
+  header{
+    position:sticky;top:0;z-index:40;
+    background:rgba(13,21,36,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid #22345a;
+    padding:10px 14px 9px;
+  }
+  .hud-top{display:flex;align-items:center;gap:10px;max-width:1120px;margin:0 auto}
+  .gold-box{flex:1;min-width:0}
+  .gold-label{font-size:11px;color:#9db4d8;font-weight:600;letter-spacing:.02em}
+  .gold-amt{font-size:26px;font-weight:800;color:#ffc94d;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gold-amt small{font-size:14px;color:#ffdf94}
+  .per-sec{font-size:12.5px;color:#8fe3c0;font-weight:700}
+  .icon-btn{
+    width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:#1a2a47;
+    border:1px solid #2b4470;font-size:18px;display:flex;align-items:center;justify-content:center;
+  }
+  .icon-btn:active{background:#243a63}
+  .chips{display:flex;gap:6px;max-width:1120px;margin:8px auto 0;flex-wrap:wrap}
+  .chip{
+    background:#16233c;border:1px solid #263c63;border-radius:999px;
+    padding:5px 10px;font-size:12px;font-weight:600;color:#c8d8f2;white-space:nowrap;
+  }
+  .chip b{color:#fff}
+  .chip.frenzy{background:#5a2d12;border-color:#a35a1e;color:#ffd9a8;display:none}
+  .chip.frenzy.on{display:block}
+
+  /* ---------- Layout ---------- */
+  main{max-width:1120px;margin:0 auto;padding:12px 12px 40px;display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:900px){
+    main{grid-template-columns:470px 1fr;align-items:start;padding-top:18px}
+    .city-col{position:sticky;top:118px}
+  }
+
+  /* ---------- City ---------- */
+  .city-wrap{
+    position:relative;border-radius:20px;overflow:hidden;
+    border:1px solid #2b4470;box-shadow:0 14px 34px rgba(0,0,0,.45);
+    background:#87bfe8;
+  }
+  canvas#city{display:block;width:100%;height:320px;touch-action:manipulation;cursor:pointer}
+  @media(min-width:900px){canvas#city{height:380px}}
+  .rank-bar{
+    position:absolute;left:10px;right:10px;top:10px;z-index:5;
+    background:rgba(10,18,34,.72);border:1px solid rgba(255,255,255,.18);
+    border-radius:14px;padding:8px 12px;backdrop-filter:blur(6px);pointer-events:none;
+  }
+  .rank-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .rank-name{font-size:16px;font-weight:800;color:#fff}
+  .rank-mult{font-size:11.5px;color:#ffc94d;font-weight:700}
+  .rank-next{font-size:11.5px;color:#b9cbe9;margin-top:1px}
+  .rank-track{height:7px;background:rgba(255,255,255,.18);border-radius:99px;margin-top:6px;overflow:hidden}
+  .rank-fill{height:100%;background:linear-gradient(90deg,#ffb84d,#ff7e5f);border-radius:99px;transition:width .4s}
+  .hint{
+    position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:5;
+    background:rgba(10,18,34,.8);color:#ffe9b8;font-size:13px;font-weight:700;
+    padding:8px 14px;border-radius:999px;pointer-events:none;white-space:nowrap;
+    animation:bob 1.6s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
+  .collect-btn{
+    display:block;width:100%;margin-top:10px;
+    min-height:56px;border-radius:16px;
+    background:linear-gradient(180deg,#ffd35c,#f5a623);
+    color:#4a2c00;font-size:17px;font-weight:800;
+    box-shadow:0 6px 0 #b97a10,0 12px 22px rgba(0,0,0,.35);
+    transition:transform .05s,box-shadow .05s;
+  }
+  .collect-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b97a10,0 6px 14px rgba(0,0,0,.35)}
+  .collect-btn small{display:block;font-size:12px;font-weight:700;color:#7a5200}
+  .float-layer{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden}
+  .float-txt{
+    position:absolute;font-weight:800;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.55);
+    animation:floatUp 1s ease-out forwards;white-space:nowrap;
+  }
+  @keyframes floatUp{0%{opacity:0;transform:translate(-50%,0) scale(.8)}15%{opacity:1;transform:translate(-50%,-14px) scale(1.08)}100%{opacity:0;transform:translate(-50%,-74px) scale(1)}}
+  .coin-p{
+    position:absolute;width:9px;height:9px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#fff2b8,#ffc94d 60%,#e09a12);
+    animation:coinFly .75s ease-out forwards;pointer-events:none;
+  }
+  @keyframes coinFly{to{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}}
+  #heli{
+    position:absolute;z-index:8;width:64px;height:48px;background:none;display:none;
+    filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));padding:0;
+  }
+  #heli.on{display:block;animation:heliBob .5s ease-in-out infinite alternate}
+  @keyframes heliBob{from{margin-top:0}to{margin-top:-7px}}
+  .city-stats{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;
+  }
+  .stat{background:#141f36;border:1px solid #22345a;border-radius:14px;padding:9px 10px;text-align:center}
+  .stat .v{font-size:16px;font-weight:800}
+  .stat .k{font-size:11px;color:#93a9cc;margin-top:2px;font-weight:600}
+
+  /* ---------- Panel / tabs ---------- */
+  .panel{background:#111c31;border:1px solid #22345a;border-radius:20px;overflow:hidden}
+  .tabs{display:flex;background:#0d1729;border-bottom:1px solid #22345a}
+  .tab{
+    flex:1;min-height:50px;background:none;font-size:14.5px;font-weight:700;color:#8fa5c9;
+    border-bottom:3px solid transparent;position:relative;padding:6px 2px;
+  }
+  .tab.active{color:#ffc94d;border-bottom-color:#ffc94d}
+  .tab .badge{
+    position:absolute;top:6px;right:calc(50% - 26px);min-width:18px;height:18px;padding:0 5px;
+    background:#ff5f57;color:#fff;border-radius:99px;font-size:11px;font-weight:800;
+    display:none;align-items:center;justify-content:center;
+  }
+  .tab .badge.on{display:inline-flex}
+  .tab-body{padding:12px;display:none}
+  .tab-body.active{display:block}
+  .buy-toggle{display:flex;gap:6px;margin-bottom:12px}
+  .buy-toggle button{
+    flex:1;min-height:42px;border-radius:12px;background:#182741;border:1px solid #2b4470;
+    font-size:14px;font-weight:800;color:#a9bede;
+  }
+  .buy-toggle button.active{background:#ffc94d;color:#4a2c00;border-color:#ffc94d}
+  .section-note{font-size:12.5px;color:#93a9cc;line-height:1.55;margin:0 2px 12px}
+  .section-note b{color:#d7e4fa}
+
+  /* building cards */
+  .b-grid{display:grid;grid-template-columns:1fr;gap:9px}
+  @media(min-width:640px){.b-grid{grid-template-columns:1fr 1fr}}
+  .b-card{
+    display:flex;gap:11px;align-items:center;text-align:left;width:100%;
+    background:#182741;border:1px solid #2b4470;border-radius:16px;padding:11px 12px;
+    transition:border-color .15s,background .15s;position:relative;overflow:hidden;
+  }
+  .b-card.can{border-color:#c98f1f;background:#1d2c49}
+  .b-card.can:active{transform:scale(.985)}
+  .b-card.locked{opacity:.55}
+  .b-icon{width:50px;height:50px;flex:0 0 50px;border-radius:13px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+  .b-main{flex:1;min-width:0}
+  .b-name{font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:7px}
+  .b-count{font-size:12px;background:#0d1729;color:#ffc94d;border-radius:99px;padding:2px 8px;font-weight:800}
+  .b-desc{font-size:12px;color:#93a9cc;margin-top:2px;line-height:1.4}
+  .b-inc{font-size:12px;color:#8fe3c0;font-weight:700;margin-top:3px}
+  .b-mile{height:5px;background:#0d1729;border-radius:99px;margin-top:7px;overflow:hidden}
+  .b-mile i{display:block;height:100%;background:#57c8f2;border-radius:99px}
+  .b-mile-txt{font-size:10.5px;color:#7e95ba;margin-top:3px}
+  .b-cost{text-align:right;flex:0 0 auto}
+  .b-cost .amt{font-size:15px;font-weight:800;color:#ffc94d;white-space:nowrap}
+  .b-cost .amt.cant{color:#ff8a80}
+  .b-cost .per{font-size:11px;color:#93a9cc;margin-top:2px}
+
+  /* policy / mission cards */
+  .p-card{
+    display:flex;gap:11px;align-items:center;width:100%;text-align:left;
+    background:#182741;border:1px solid #2b4470;border-radius:16px;padding:12px;margin-bottom:9px;
+  }
+  .p-card.can{border-color:#3fae7c}
+  .p-card.can:active{transform:scale(.985)}
+  .p-card.done{opacity:.55}
+  .p-ico{width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:#0d1729;display:flex;align-items:center;justify-content:center}
+  .p-main{flex:1;min-width:0}
+  .p-name{font-size:15px;font-weight:800}
+  .p-desc{font-size:12.5px;color:#a9bede;margin-top:2px;line-height:1.45}
+  .p-cost{font-size:14.5px;font-weight:800;color:#ffc94d;white-space:nowrap;text-align:right}
+  .p-cost.cant{color:#ff8a80}
+  .p-cost small{display:block;font-size:11px;color:#93a9cc;font-weight:600;margin-top:2px}
+  .empty-note{text-align:center;color:#7e95ba;font-size:13.5px;padding:26px 10px;line-height:1.6}
+
+  /* trait tree */
+  .core-box{
+    background:linear-gradient(135deg,#2a1e4d,#182741);border:1px solid #4b3a85;
+    border-radius:16px;padding:14px;margin-bottom:14px;text-align:center;
+  }
+  .core-box .big{font-size:24px;font-weight:800;color:#c9a8ff}
+  .core-box .sub{font-size:12.5px;color:#b3a4dd;margin-top:3px;line-height:1.5}
+  .tree{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .branch{display:flex;flex-direction:column;gap:0;align-items:stretch}
+  .branch-head{text-align:center;font-size:13.5px;font-weight:800;padding:7px 2px;border-radius:10px;margin-bottom:4px}
+  .branch-head.econ{background:#173a2a;color:#7fe3b2}
+  .branch-head.pop{background:#17304d;color:#8fc9ff}
+  .branch-head.happy{background:#3d2a12;color:#ffcf87}
+  .node{
+    background:#182741;border:1.5px solid #2b4470;border-radius:14px;padding:10px 7px;
+    text-align:center;min-height:104px;display:flex;flex-direction:column;justify-content:center;gap:3px;width:100%;
+  }
+  .node .n-name{font-size:13px;font-weight:800;line-height:1.3}
+  .node .n-desc{font-size:11px;color:#a9bede;line-height:1.4}
+  .node .n-cost{font-size:12px;font-weight:800;color:#c9a8ff;margin-top:3px}
+  .node.can{border-color:#8b6fe8;background:#221b42}
+  .node.can:active{transform:scale(.97)}
+  .node.owned{border-color:#3fae7c;background:#14301f}
+  .node.owned .n-cost{color:#7fe3b2}
+  .node.locked{opacity:.45}
+  .connector{width:3px;height:16px;background:#2b4470;margin:0 auto;border-radius:2px}
+  .connector.lit{background:#3fae7c}
+
+  /* prestige */
+  .prestige-hero{
+    background:linear-gradient(160deg,#33215e,#182741 70%);border:1px solid #4b3a85;
+    border-radius:18px;padding:18px 16px;text-align:center;margin-bottom:12px;
+  }
+  .prestige-hero h2{margin:0 0 6px;font-size:20px}
+  .prestige-hero p{margin:0;font-size:13px;color:#c3b6e8;line-height:1.65}
+  .gain-big{font-size:34px;font-weight:800;color:#c9a8ff;margin:12px 0 2px}
+  .gain-sub{font-size:12.5px;color:#b3a4dd}
+  .prestige-btn{
+    width:100%;min-height:56px;border-radius:16px;margin-top:14px;
+    background:linear-gradient(180deg,#a884f5,#7c4dff);color:#fff;
+    font-size:17px;font-weight:800;box-shadow:0 6px 0 #4b2a9e;
+  }
+  .prestige-btn:active{transform:translateY(3px);box-shadow:0 3px 0 #4b2a9e}
+  .prestige-btn:disabled{background:#2a3550;color:#7e95ba;box-shadow:none}
+  .stat-rows{background:#182741;border:1px solid #2b4470;border-radius:16px;padding:6px 14px}
+  .stat-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #22345a;font-size:13.5px}
+  .stat-row:last-child{border-bottom:none}
+  .stat-row .k{color:#93a9cc;font-weight:600}
+  .stat-row .v{font-weight:800}
+
+  /* toast + modal */
+  #toast{
+    position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,20px);z-index:80;background:#1d2c49;border:1px solid #3a5a96;
+    color:#fff;font-size:14px;font-weight:700;padding:13px 18px;border-radius:14px;
+    opacity:0;pointer-events:none;transition:.25s;max-width:min(92vw,440px);text-align:center;
+    box-shadow:0 14px 34px rgba(0,0,0,.5);line-height:1.5;
+  }
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(5,9,18,.72);z-index:90;display:none;
+    align-items:center;justify-content:center;padding:18px;
+  }
+  .modal-bg.on{display:flex}
+  .modal{
+    background:#16233c;border:1px solid #33497a;border-radius:20px;max-width:420px;width:100%;
+    padding:22px 20px;max-height:86vh;overflow:auto;
+  }
+  .modal h2{margin:0 0 10px;font-size:19px}
+  .modal p{font-size:14px;line-height:1.7;color:#c8d8f2;margin:0 0 10px}
+  .modal .warn{color:#ffab91}
+  .modal-btns{display:flex;gap:9px;margin-top:16px}
+  .modal-btns button{flex:1;min-height:50px;border-radius:14px;font-size:15px;font-weight:800}
+  .btn-cancel{background:#22345a;color:#c8d8f2}
+  .btn-go{background:linear-gradient(180deg,#a884f5,#7c4dff);color:#fff}
+  .help-list{margin:0;padding-left:18px;font-size:14px;line-height:1.85;color:#c8d8f2}
+  .help-list b{color:#ffc94d}
+  .foot-note{text-align:center;font-size:11.5px;color:#5f759c;margin-top:14px}
+  @media(prefers-reduced-motion:reduce){
+    .hint,#heli.on{animation:none}
+    .float-txt,.coin-p{animation-duration:.01s}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hud-top">
+    <div class="gold-box">
+      <div class="gold-label">도시 금고</div>
+      <div class="gold-amt num"><span id="gold">0</span> <small>골드</small></div>
+      <div class="per-sec num" id="perSec">초당 +0</div>
+    </div>
+    <button class="icon-btn" id="soundBtn" aria-label="소리 켜기 끄기">🔊</button>
+    <button class="icon-btn" id="helpBtn" aria-label="게임 방법">?</button>
+  </div>
+  <div class="chips">
+    <span class="chip">인구 <b class="num" id="chipPop">0</b></span>
+    <span class="chip">행복도 <b class="num" id="chipHappy">50%</b></span>
+    <span class="chip">수익 배율 <b class="num" id="chipMult">×1.0</b></span>
+    <span class="chip">도시 코어 <b class="num" id="chipCore">0</b></span>
+    <span class="chip frenzy" id="chipFrenzy">축제 중 ×3</span>
+  </div>
+</header>
+
+<main>
+  <div class="city-col">
+    <div class="city-wrap" id="cityWrap">
+      <canvas id="city" aria-label="도시 전경. 눌러서 세금을 걷으세요"></canvas>
+      <div class="rank-bar">
+        <div class="rank-row">
+          <span class="rank-name" id="rankName">작은 마을</span>
+          <span class="rank-mult" id="rankMult">도시 등급 배율 ×1</span>
+        </div>
+        <div class="rank-next" id="rankNext">인구 100명이 되면 소도시로 승격</div>
+        <div class="rank-track"><div class="rank-fill" id="rankFill" style="width:0%"></div></div>
+      </div>
+      <div class="hint" id="hint">도시를 눌러 세금을 걷어보세요</div>
+      <button id="heli" aria-label="황금 헬기 잡기"></button>
+      <div class="float-layer" id="floatLayer"></div>
+    </div>
+    <button class="collect-btn" id="collectBtn">세금 징수<small id="collectSub">한 번에 +1 골드</small></button>
+    <div class="city-stats">
+      <div class="stat"><div class="v num" id="stBuildings">0</div><div class="k">전체 건물</div></div>
+      <div class="stat"><div class="v num" id="stClick">+1</div><div class="k">징수 1회</div></div>
+      <div class="stat"><div class="v num" id="stTime">0:00</div><div class="k">플레이 시간</div></div>
+    </div>
+    <p class="foot-note">진행 상황은 이 화면을 열어둔 동안만 유지돼요.</p>
+  </div>
+
+  <section class="panel">
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="build" role="tab">건설</button>
+      <button class="tab" data-tab="policy" role="tab">정책<span class="badge" id="badgePolicy"></span></button>
+      <button class="tab" data-tab="mission" role="tab">목표<span class="badge" id="badgeMission"></span></button>
+      <button class="tab" data-tab="trait" role="tab">특성<span class="badge" id="badgeTrait"></span></button>
+      <button class="tab" data-tab="prestige" role="tab">재개발</button>
+    </nav>
+
+    <div class="tab-body active" id="tab-build">
+      <div class="buy-toggle" id="buyToggle">
+        <button data-amt="1" class="active">×1</button>
+        <button data-amt="10">×10</button>
+        <button data-amt="100">×100</button>
+        <button data-amt="max">최대</button>
+      </div>
+      <p class="section-note">건물은 <b>알아서 세금</b>을 벌어와요. 같은 건물을 <b>10·25·50·100채</b> 모을 때마다 그 건물 수익이 <b>2배</b>가 됩니다.</p>
+      <div class="b-grid" id="bGrid"></div>
+    </div>
+
+    <div class="tab-body" id="tab-policy">
+      <p class="section-note">골드로 사는 <b>일회성 강화</b>예요. 조건을 채우면 새 정책이 열립니다. 재개발하면 초기화돼요.</p>
+      <div id="policyList"></div>
+    </div>
+
+    <div class="tab-body" id="tab-mission">
+      <p class="section-note">목표를 달성하면 <b>보상 골드</b>를 받아요. 다음 건물을 사기 애매할 때 큰 도움이 됩니다.</p>
+      <div id="missionList"></div>
+    </div>
+
+    <div class="tab-body" id="tab-trait">
+      <div class="core-box">
+        <div class="big num">◆ <span id="coreAvail">0</span> 코어</div>
+        <div class="sub" id="coreSub">재개발로 얻는 영구 특성 포인트예요.<br>지금까지 모은 코어 총합이 수익 배율도 올려줍니다.</div>
+      </div>
+      <div class="tree" id="tree"></div>
+    </div>
+
+    <div class="tab-body" id="tab-prestige">
+      <div class="prestige-hero">
+        <h2>도시 재개발</h2>
+        <p>도시를 처음부터 다시 짓는 대신 <b>도시 코어</b>를 얻어요.<br>
+        코어로 찍은 특성과 코어 배율은 영원히 남습니다.</p>
+        <div class="gain-big num">◆ +<span id="prestigeGain">0</span></div>
+        <div class="gain-sub" id="prestigeNext">이번 판에서 번 골드가 많을수록 코어가 늘어요</div>
+        <button class="prestige-btn" id="prestigeBtn" disabled>아직 재개발할 수 없어요</button>
+      </div>
+      <div class="stat-rows" id="statRows"></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" role="status"></div>
+
+<div class="modal-bg" id="prestigeModal">
+  <div class="modal">
+    <h2>정말 재개발할까요?</h2>
+    <p>골드, 건물, 정책이 모두 초기화되고 <b style="color:#c9a8ff">도시 코어 ◆<span id="modalGain">0</span>개</b>를 얻어요.</p>
+    <p>특성 트리와 코어 배율, 재개발 횟수는 그대로 남습니다. 특성 덕분에 다음 도시는 훨씬 빠르게 커요.</p>
+    <p class="warn">이 작업은 되돌릴 수 없어요.</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" id="prestigeCancel">취소</button>
+      <button class="btn-go" id="prestigeConfirm">재개발 시작</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="helpModal">
+  <div class="modal">
+    <h2>도시 키우는 법</h2>
+    <ul class="help-list">
+      <li><b>세금 징수</b> 버튼이나 도시를 눌러 골드를 모으세요.</li>
+      <li><b>건설</b>에서 건물을 사면 알아서 초당 세금이 들어와요.</li>
+      <li>같은 건물 <b>10·25·50·100채</b>마다 그 건물 수익이 2배가 돼요.</li>
+      <li>인구가 차면 <b>도시 등급</b>이 올라 전체 수익이 커져요.</li>
+      <li>건물 종류가 다양할수록 <b>행복도</b>가 올라 수익이 늘어요.</li>
+      <li><b>황금 헬기</b>가 날아오면 눌러서 보너스를 받으세요.</li>
+      <li>막히면 <b>재개발</b>로 코어를 얻어 영구 특성을 찍으세요.</li>
+    </ul>
+    <div class="modal-btns">
+      <button class="btn-go" id="helpClose">알겠어요</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= 데이터 ================= */
+var BUILDINGS = [
+  {id:"house",  name:"주택",        desc:"시민이 사는 기본 집",        cost:15,     inc:1,      pop:4,     color:"#f2a65a", roof:"#c65d3b"},
+  {id:"shop",   name:"상점",        desc:"동네 가게의 매출세",         cost:100,    inc:6,      pop:3,     color:"#f7d154", roof:"#e08a1e"},
+  {id:"cafe",   name:"카페",        desc:"커피 한 잔의 여유와 세금",   cost:1100,   inc:32,     pop:5,     color:"#c98d64", roof:"#7a4a2b"},
+  {id:"office", name:"사무실",      desc:"직장인들의 소득세",          cost:12000,  inc:170,    pop:20,    color:"#7fb3d5", roof:"#4a7ba6"},
+  {id:"apt",    name:"아파트",      desc:"수백 가구가 한 건물에",      cost:130000, inc:950,    pop:150,   color:"#a8c3a0", roof:"#5f7f56"},
+  {id:"factory",name:"공장",        desc:"굴뚝에서 연기와 돈이",       cost:1.4e6,  inc:5500,   pop:80,    color:"#b08968", roof:"#6f4e37"},
+  {id:"mall",   name:"백화점",      desc:"쇼핑의 성지, 부가세의 보고", cost:2e7,    inc:32000,  pop:200,   color:"#e5989b", roof:"#b56576"},
+  {id:"hotel",  name:"호텔",        desc:"관광객이 지갑을 여는 곳",    cost:3.3e8,  inc:190000, pop:300,   color:"#f4c95d", roof:"#c98f1f"},
+  {id:"lab",    name:"연구소",      desc:"특허료가 쏟아진다",          cost:5.1e9,  inc:1.1e6,  pop:150,   color:"#8fd0c5", roof:"#3d8b7d"},
+  {id:"tower",  name:"방송국",      desc:"광고비가 도시를 먹여살린다", cost:7.5e10, inc:6.8e6,  pop:100,   color:"#9d8df1", roof:"#5e4bb5"},
+  {id:"sky",    name:"마천루",      desc:"구름 위의 사무실 임대료",    cost:1.1e12, inc:4.2e7,  pop:2000,  color:"#6ea8fe", roof:"#35589e"},
+  {id:"port",   name:"우주항",      desc:"우주 관광객의 출국세",       cost:1.6e13, inc:2.6e8,  pop:500,   color:"#c0c8d8", roof:"#5a6a8a"},
+  {id:"orbit",  name:"궤도 엘리베이터", desc:"하늘로 오르는 통행료",   cost:2.4e14, inc:1.6e9,  pop:1000,  color:"#7fe3d0", roof:"#2b8a76"},
+  {id:"cloud",  name:"하늘도시",    desc:"구름 위에 세운 또 하나의 도시", cost:3.6e15, inc:1e10, pop:10000, color:"#ffd6f2", roof:"#c26bb5"}
+];
+var COST_GROWTH = 1.15;
+var MILESTONES = [10,25,50,100,150,200,300,400,500];
+
+var RANKS = [
+  {pop:0,     name:"작은 마을"},
+  {pop:100,   name:"소도시"},
+  {pop:1000,  name:"도시"},
+  {pop:10000, name:"대도시"},
+  {pop:100000,name:"메트로폴리스"},
+  {pop:1e6,   name:"메가시티"},
+  {pop:1e7,   name:"글로벌 허브"},
+  {pop:1e8,   name:"하늘의 수도"}
+];
+
+var TRAITS = [
+  {branch:"econ", head:"경제", cls:"econ", nodes:[
+    {id:"e1", name:"절세 행정",     desc:"전체 수익 ×1.5",            cost:3},
+    {id:"e2", name:"대기업 유치",   desc:"전체 수익 ×2",              cost:10},
+    {id:"e3", name:"금융 허브",     desc:"전체 수익 ×2.5",            cost:30},
+    {id:"e4", name:"세계 경제 수도",desc:"전체 수익 ×4",              cost:80}
+  ]},
+  {branch:"pop", head:"인구", cls:"pop", nodes:[
+    {id:"p1", name:"출산 장려",     desc:"인구 ×1.5",                 cost:3},
+    {id:"p2", name:"이민 개방",     desc:"인구 ×2, 시작 골드 1만",    cost:10},
+    {id:"p3", name:"메가시티 계획", desc:"인구 ×2.5",                 cost:30},
+    {id:"p4", name:"하늘 거주권",   desc:"인구 ×4",                   cost:80}
+  ]},
+  {branch:"happy", head:"운영", cls:"happy", nodes:[
+    {id:"h1", name:"축제 정례화",   desc:"행복도 +15",                cost:3},
+    {id:"h2", name:"황금 헬기 노선",desc:"헬기 자주, 보상 ×2",        cost:10},
+    {id:"h3", name:"스마트 시청",   desc:"징수 ×3 + 초당수익 2% 추가",cost:30},
+    {id:"h4", name:"재개발 전문가", desc:"코어 +50%, 시작 골드 100만",cost:80}
+  ]}
+];
+
+var POLICIES = [
+  {id:"click1", name:"세금 고지서 발송", desc:"징수 금액 ×2", cost:500,   cond:function(s){return s.lifetimeRun>=300;}, hint:"이번 판 누적 300 골드"},
+  {id:"click2", name:"모바일 납세 앱",   desc:"징수 금액 ×2", cost:20000, cond:function(s){return s.lifetimeRun>=15000;}, hint:"이번 판 누적 1.5만 골드"},
+  {id:"click3", name:"자동이체 의무화",  desc:"징수에 초당 수익의 1% 추가", cost:2e6, cond:function(s){return s.lifetimeRun>=1.5e6;}, hint:"이번 판 누적 150만 골드"},
+  {id:"click4", name:"AI 세무 감사",     desc:"징수 금액 ×3", cost:5e8,   cond:function(s){return s.lifetimeRun>=4e8;}, hint:"이번 판 누적 4억 골드"},
+  {id:"g1", name:"도로 정비",       desc:"전체 수익 ×1.5", cost:8000,   cond:function(s){return population()>=50;}, hint:"인구 50명"},
+  {id:"g2", name:"지하철 개통",     desc:"전체 수익 ×2",   cost:6e5,    cond:function(s){return population()>=500;}, hint:"인구 500명"},
+  {id:"g3", name:"국제공항 유치",   desc:"전체 수익 ×2",   cost:4e7,    cond:function(s){return population()>=5000;}, hint:"인구 5,000명"},
+  {id:"g4", name:"자유무역지대",    desc:"전체 수익 ×2.5", cost:3e9,    cond:function(s){return population()>=50000;}, hint:"인구 5만 명"},
+  {id:"g5", name:"세계박람회 개최", desc:"전체 수익 ×3",   cost:2e11,   cond:function(s){return population()>=500000;}, hint:"인구 50만 명"},
+  {id:"happy1", name:"도시 공원 조성", desc:"행복도 +10", cost:30000,  cond:function(s){return distinctTypes()>=4;}, hint:"건물 종류 4가지 보유"},
+  {id:"happy2", name:"문화예술 축제",  desc:"행복도 +10", cost:5e6,    cond:function(s){return distinctTypes()>=7;}, hint:"건물 종류 7가지 보유"},
+  {id:"happy3", name:"복지 도시 선언", desc:"행복도 +15", cost:8e8,    cond:function(s){return distinctTypes()>=10;}, hint:"건물 종류 10가지 보유"}
+];
+/* 건물별 정책 자동 생성: 10채 / 25채 달성 시 그 건물 ×2 */
+BUILDINGS.forEach(function(b){
+  POLICIES.push({id:"b10_"+b.id, name:b.name+" 전문 행정", desc:b.name+" 수익 ×2", cost:b.cost*25,
+    cond:(function(id){return function(s){return s.counts[id]>=10;};})(b.id), hint:b.name+" 10채"});
+  POLICIES.push({id:"b25_"+b.id, name:b.name+" 특화 지구", desc:b.name+" 수익 ×2", cost:b.cost*300,
+    cond:(function(id){return function(s){return s.counts[id]>=25;};})(b.id), hint:b.name+" 25채"});
+});
+
+var MISSIONS = [
+  {id:"m1", name:"첫 삽 뜨기",     desc:"건물 총 10채 짓기",      check:function(s){return totalBuildings()>=10;},   rewardSec:60,  minReward:200},
+  {id:"m2", name:"동네가 북적인다",desc:"인구 100명 달성",        check:function(s){return population()>=100;},    rewardSec:90,  minReward:1500},
+  {id:"m3", name:"번화가 탄생",    desc:"건물 총 50채 짓기",      check:function(s){return totalBuildings()>=50;},   rewardSec:120, minReward:20000},
+  {id:"m4", name:"도시 승격",      desc:"인구 1,000명 달성",      check:function(s){return population()>=1000;},   rewardSec:150, minReward:200000},
+  {id:"m5", name:"백만장자 시청",  desc:"이번 판 누적 100만 골드",check:function(s){return s.lifetimeRun>=1e6;},   rewardSec:180, minReward:1e6},
+  {id:"m6", name:"건물 백 채",     desc:"건물 총 100채 짓기",     check:function(s){return totalBuildings()>=100;},  rewardSec:240, minReward:5e6},
+  {id:"m7", name:"대도시의 꿈",    desc:"인구 1만 명 달성",       check:function(s){return population()>=10000;},  rewardSec:300, minReward:5e7},
+  {id:"m8", name:"억만장자 시청",  desc:"이번 판 누적 1억 골드",  check:function(s){return s.lifetimeRun>=1e8;},   rewardSec:360, minReward:2e8},
+  {id:"m9", name:"하늘을 찌르다",  desc:"마천루 1채 짓기",        check:function(s){return s.counts.sky>=1;},       rewardSec:420, minReward:5e11},
+  {id:"m10",name:"메트로폴리스",   desc:"인구 10만 명 달성",      check:function(s){return population()>=100000;}, rewardSec:480, minReward:1e10},
+  {id:"m11",name:"우주 진출",      desc:"우주항 1채 짓기",        check:function(s){return s.counts.port>=1;},      rewardSec:600, minReward:1e13},
+  {id:"m12",name:"새로운 시작",    desc:"재개발 1회 하기",        check:function(s){return s.prestiges>=1;},         rewardSec:300, minReward:50000, permanent:true}
+];
+
+/* ================= 상태 ================= */
+var S = {
+  gold:0, counts:{}, policies:{}, traits:{}, missionsClaimed:{},
+  lifetimeRun:0, lifetimeAll:0, playTime:0,
+  cores:0, coresTotal:0, prestiges:0,
+  frenzyUntil:0, clickFrenzyUntil:0,
+  buyAmt:1, sound:true, startedAt:Date.now()
+};
+BUILDINGS.forEach(function(b){ S.counts[b.id]=0; });
+
+/* ================= 유틸 ================= */
+var UNITS = ["","만","억","조","경","해","자","양","구","간","정","재"];
+function fmt(n){
+  if(!isFinite(n)) return "∞";
+  if(n<0) return "-"+fmt(-n);
+  if(n<10) return (Math.floor(n*100)/100).toString().replace(/\.?0+$/,"")||"0";
+  if(n<100) return (Math.floor(n*10)/10).toString().replace(/\.0$/,"");
+  if(n<1000) return Math.floor(n).toString();
+  var tier = Math.floor(Math.log10(n)/4);
+  if(tier>=UNITS.length) return n.toExponential(2);
+  var scaled = n/Math.pow(10,tier*4);
+  var str = scaled>=100 ? Math.floor(scaled).toString()
+          : scaled>=10  ? (Math.floor(scaled*10)/10).toString().replace(/\.0$/,"")
+          : (Math.floor(scaled*100)/100).toString().replace(/\.?0+$/,"");
+  return str+UNITS[tier];
+}
+function fmtInt(n){ return fmt(Math.floor(n)); }
+function $(id){ return document.getElementById(id); }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function seeded(seed){ var t=seed+0x6D2B79F5; return function(){ t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
+
+/* ================= 계산 ================= */
+function hasTrait(id){ return !!S.traits[id]; }
+function hasPolicy(id){ return !!S.policies[id]; }
+function totalBuildings(){ var t=0; BUILDINGS.forEach(function(b){t+=S.counts[b.id];}); return t; }
+function distinctTypes(){ var t=0; BUILDINGS.forEach(function(b){ if(S.counts[b.id]>0) t++; }); return t; }
+function milestoneMult(count){
+  var m=1;
+  for(var i=0;i<MILESTONES.length;i++) if(count>=MILESTONES[i]) m*=2;
+  return m;
+}
+function nextMilestone(count){
+  for(var i=0;i<MILESTONES.length;i++) if(count<MILESTONES[i]) return MILESTONES[i];
+  return null;
+}
+function popMult(){
+  var m=1;
+  if(hasTrait("p1")) m*=1.5;
+  if(hasTrait("p2")) m*=2;
+  if(hasTrait("p3")) m*=2.5;
+  if(hasTrait("p4")) m*=4;
+  return m;
+}
+function population(){
+  var p=0;
+  BUILDINGS.forEach(function(b){ p+=b.pop*S.counts[b.id]; });
+  return Math.floor(p*popMult());
+}
+function rankIndex(){
+  var p=population(), idx=0;
+  for(var i=0;i<RANKS.length;i++) if(p>=RANKS[i].pop) idx=i;
+  return idx;
+}
+function happiness(){
+  var h=50 + distinctTypes()*2;
+  if(hasPolicy("happy1")) h+=10;
+  if(hasPolicy("happy2")) h+=10;
+  if(hasPolicy("happy3")) h+=15;
+  if(hasTrait("h1")) h+=15;
+  return Math.min(h,150);
+}
+function globalMult(){
+  var m=1;
+  m*=Math.pow(1.4,rankIndex());            /* 도시 등급 */
+  m*=happiness()/50;                        /* 행복도 */
+  m*=1+S.coresTotal*0.02;                   /* 코어 총합 */
+  if(hasPolicy("g1")) m*=1.5;
+  if(hasPolicy("g2")) m*=2;
+  if(hasPolicy("g3")) m*=2;
+  if(hasPolicy("g4")) m*=2.5;
+  if(hasPolicy("g5")) m*=3;
+  if(hasTrait("e1")) m*=1.5;
+  if(hasTrait("e2")) m*=2;
+  if(hasTrait("e3")) m*=2.5;
+  if(hasTrait("e4")) m*=4;
+  if(Date.now()<S.frenzyUntil) m*=3;        /* 축제 */
+  return m;
+}
+function buildingMult(b){
+  var m=milestoneMult(S.counts[b.id]);
+  if(hasPolicy("b10_"+b.id)) m*=2;
+  if(hasPolicy("b25_"+b.id)) m*=2;
+  return m;
+}
+function incomePerSec(){
+  var sum=0;
+  BUILDINGS.forEach(function(b){ sum+=b.inc*S.counts[b.id]*buildingMult(b); });
+  return sum*globalMult();
+}
+function clickValue(){
+  var v=1;
+  if(hasPolicy("click1")) v*=2;
+  if(hasPolicy("click2")) v*=2;
+  if(hasPolicy("click4")) v*=3;
+  if(hasTrait("h3")) v*=3;
+  var share=0;
+  if(hasPolicy("click3")) share+=0.01;
+  if(hasTrait("h3")) share+=0.02;
+  v+=incomePerSec()*share;
+  v*= (1+S.coresTotal*0.02);
+  if(Date.now()<S.clickFrenzyUntil) v*=10;
+  return v;
+}
+function buildingCost(b,from,count){
+  /* 등비수열 합 */
+  var first=b.cost*Math.pow(COST_GROWTH,from);
+  return first*(Math.pow(COST_GROWTH,count)-1)/(COST_GROWTH-1);
+}
+function maxAffordable(b){
+  var from=S.counts[b.id];
+  var first=b.cost*Math.pow(COST_GROWTH,from);
+  if(S.gold<first) return 0;
+  var n=Math.floor(Math.log(S.gold*(COST_GROWTH-1)/first+1)/Math.log(COST_GROWTH));
+  return Math.max(0,Math.min(n,1000));
+}
+function prestigeGain(){
+  var base=10*Math.sqrt(S.lifetimeRun/5e6);
+  if(hasTrait("h4")) base*=1.5;
+  return Math.floor(base);
+}
+function coreAtGain(g){
+  var mult=hasTrait("h4")?1.5:1;
+  return Math.pow(g/(10*mult),2)*5e6;
+}
+function nextCoreAt(){
+  return coreAtGain(Math.max(5,prestigeGain()+1));
+}
+function startGold(){
+  var g=0;
+  if(hasTrait("p2")) g=Math.max(g,10000);
+  if(hasTrait("h4")) g=Math.max(g,1000000);
+  return g;
+}
+
+/* ================= 사운드 ================= */
+var audioCtx=null;
+function beep(freq,dur,type,vol){
+  if(!S.sound) return;
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type||"sine"; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.06,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+(dur||0.12));
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+(dur||0.12));
+  }catch(e){}
+}
+function sndClick(){ beep(880+Math.random()*220,0.08,"sine",0.045); }
+function sndBuy(){ beep(523,0.1,"triangle",0.07); setTimeout(function(){beep(784,0.14,"triangle",0.07);},60); }
+function sndFanfare(){ [523,659,784,1046].forEach(function(f,i){ setTimeout(function(){beep(f,0.22,"triangle",0.08);},i*110); }); }
+
+/* ================= 토스트 / 플로팅 ================= */
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast"); t.innerHTML=msg; t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove("on"); },3200);
+}
+function floatText(x,y,text,color,size){
+  var el=document.createElement("div");
+  el.className="float-txt"; el.textContent=text;
+  el.style.left=x+"px"; el.style.top=y+"px";
+  el.style.color=color||"#fff"; el.style.fontSize=(size||19)+"px";
+  $("floatLayer").appendChild(el);
+  setTimeout(function(){ el.remove(); },1050);
+}
+function coinBurst(x,y,n){
+  for(var i=0;i<(n||7);i++){
+    var c=document.createElement("div"); c.className="coin-p";
+    c.style.left=x+"px"; c.style.top=y+"px";
+    c.style.setProperty("--dx",(Math.random()*130-65)+"px");
+    c.style.setProperty("--dy",(-(40+Math.random()*80))+"px");
+    $("floatLayer").appendChild(c);
+    setTimeout((function(el){return function(){el.remove();};})(c),800);
+  }
+}
+
+/* ================= 건물 카드 ================= */
+function buildingIconSVG(b,idx){
+  var h=[30,26,24,34,38,24,28,36,26,40,44,26,44,34][idx]||30;
+  var w=[30,34,30,26,24,36,36,28,32,22,24,34,16,34][idx]||28;
+  var x=(50-w)/2, y=50-h;
+  var wins="";
+  var rng=seeded(idx*977+13);
+  for(var r=0;r<Math.floor(h/9);r++) for(var c=0;c<Math.floor(w/9);c++){
+    if(rng()>0.35) wins+='<rect x="'+(x+4+c*9)+'" y="'+(y+5+r*9)+'" width="5" height="5" rx="1" fill="rgba(255,240,180,.9)"/>';
+  }
+  var roof="";
+  if(idx===0) roof='<polygon points="'+(x-3)+','+y+' 25,'+(y-11)+' '+(x+w+3)+','+y+'" fill="'+b.roof+'"/>';
+  else if(idx===5) roof='<rect x="'+(x+w-11)+'" y="'+(y-13)+'" width="7" height="14" fill="'+b.roof+'"/>';
+  else if(idx===9||idx===10) roof='<rect x="24" y="'+(y-10)+'" width="2.5" height="11" fill="'+b.roof+'"/><circle cx="25.2" cy="'+(y-11)+'" r="2.6" fill="#ff5f57"/>';
+  else if(idx===11) roof='<polygon points="25,'+(y-14)+' 31,'+y+' 19,'+y+'" fill="#e8edf5"/><circle cx="25" cy="'+(y-6)+'" r="2.6" fill="#57c8f2"/>';
+  else if(idx===13) roof='<ellipse cx="25" cy="47" rx="19" ry="5" fill="rgba(255,255,255,.85)"/>';
+  else roof='<rect x="'+(x-2)+'" y="'+(y-4)+'" width="'+(w+4)+'" height="5" rx="2" fill="'+b.roof+'"/>';
+  return '<svg width="50" height="50" viewBox="0 0 50 50" aria-hidden="true">'
+    +'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2" fill="'+b.color+'"/>'
+    +'<rect x="'+(x+w*0.62)+'" y="'+y+'" width="'+(w*0.38)+'" height="'+h+'" fill="rgba(0,0,0,.14)"/>'
+    +wins+roof+'</svg>';
+}
+var bCardEls={};
+function renderBuildings(){
+  var grid=$("bGrid"); grid.innerHTML=""; bCardEls={};
+  BUILDINGS.forEach(function(b,idx){
+    var btn=document.createElement("button");
+    btn.className="b-card";
+    btn.innerHTML=
+      '<span class="b-icon" style="background:linear-gradient(180deg,#274067,#16263f)">'+buildingIconSVG(b,idx)+'</span>'
+      +'<span class="b-main">'
+      +  '<span class="b-name">'+b.name+' <span class="b-count num" data-f="count">0</span></span>'
+      +  '<span class="b-desc" style="display:block">'+b.desc+'</span>'
+      +  '<span class="b-inc num" data-f="inc"></span>'
+      +  '<span class="b-mile" style="display:block"><i data-f="mileFill"></i></span>'
+      +  '<span class="b-mile-txt" data-f="mileTxt" style="display:block"></span>'
+      +'</span>'
+      +'<span class="b-cost"><span class="amt num" data-f="cost"></span><span class="per" data-f="per" style="display:block"></span></span>';
+    btn.addEventListener("click",function(){ buyBuilding(b); });
+    grid.appendChild(btn);
+    bCardEls[b.id]={
+      root:btn,
+      count:btn.querySelector('[data-f="count"]'),
+      inc:btn.querySelector('[data-f="inc"]'),
+      mileFill:btn.querySelector('[data-f="mileFill"]'),
+      mileTxt:btn.querySelector('[data-f="mileTxt"]'),
+      cost:btn.querySelector('[data-f="cost"]'),
+      per:btn.querySelector('[data-f="per"]')
+    };
+  });
+}
+function buyCountFor(b){
+  if(S.buyAmt==="max") return Math.max(1,maxAffordable(b));
+  return S.buyAmt;
+}
+function updateBuildingCards(){
+  var gm=globalMult();
+  BUILDINGS.forEach(function(b){
+    var el=bCardEls[b.id]; if(!el) return;
+    var cnt=S.counts[b.id];
+    var n=buyCountFor(b);
+    var cost=buildingCost(b,cnt,n);
+    var can=S.gold>=cost && !(S.buyAmt==="max"&&maxAffordable(b)===0);
+    el.count.textContent=cnt;
+    var each=b.inc*buildingMult(b)*gm;
+    el.inc.textContent = cnt>0
+      ? "채당 초당 "+fmt(each)+" · 합계 "+fmt(each*cnt)
+      : "채당 초당 "+fmt(b.inc*gm)+" · 인구 +"+fmtInt(b.pop*popMult());
+    var nm=nextMilestone(cnt);
+    if(nm){
+      var prev=0;
+      MILESTONES.forEach(function(m){ if(m<nm&&cnt>=m) prev=m; });
+      el.mileFill.style.width=clamp((cnt-prev)/(nm-prev)*100,0,100)+"%";
+      el.mileTxt.textContent=nm+"채 달성 시 이 건물 수익 ×2 ("+cnt+"/"+nm+")";
+    }else{
+      el.mileFill.style.width="100%";
+      el.mileTxt.textContent="마일스톤 전부 달성!";
+    }
+    el.cost.textContent=fmt(cost)+" 골드";
+    el.cost.className="amt num"+(can?"":" cant");
+    el.per.textContent="×"+n+"채 구매";
+    el.root.className="b-card"+(can?" can":(cnt===0&&S.gold<b.cost*0.4?" locked":""));
+  });
+}
+var cityDirty=true;
+function buyBuilding(b){
+  var n=buyCountFor(b);
+  if(S.buyAmt==="max") n=maxAffordable(b);
+  if(n<=0) return;
+  var cost=buildingCost(b,S.counts[b.id],n);
+  if(S.gold<cost) return;
+  var before=S.counts[b.id];
+  S.gold-=cost; S.counts[b.id]+=n;
+  cityDirty=true; sndBuy();
+  var crossed=MILESTONES.filter(function(m){ return before<m&&S.counts[b.id]>=m; });
+  if(crossed.length){
+    toast("🎉 "+b.name+" "+crossed[crossed.length-1]+"채 달성! 이 건물 수익이 2배가 됐어요");
+    sndFanfare();
+  }
+  if(totalBuildings()===n && before===0) $("hint").style.display="none";
+  refreshAll();
+}
+
+/* ================= 정책 ================= */
+var policySig="";
+function availablePolicies(){
+  return POLICIES.filter(function(p){ return !hasPolicy(p.id)&&p.cond(S); })
+                 .sort(function(a,b){ return a.cost-b.cost; });
+}
+function renderPolicies(){
+  var list=availablePolicies();
+  var sig=list.map(function(p){return p.id;}).join(",")+"|"+Object.keys(S.policies).length;
+  /* 구매 가능 여부 색상은 매 틱 갱신하므로 시그니처에 골드 구간 포함하지 않음 */
+  if(sig!==policySig){
+    policySig=sig;
+    var box=$("policyList"); box.innerHTML="";
+    if(!list.length){
+      box.innerHTML='<div class="empty-note">아직 열린 정책이 없어요.<br>건물을 짓고 인구를 늘리면 새 정책이 열립니다.</div>';
+    }
+    list.forEach(function(p){
+      var btn=document.createElement("button");
+      btn.className="p-card"; btn.dataset.pid=p.id;
+      btn.innerHTML='<span class="p-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffc94d" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg></span>'
+        +'<span class="p-main"><span class="p-name">'+p.name+'</span>'
+        +'<span class="p-desc" style="display:block">'+p.desc+'</span></span>'
+        +'<span class="p-cost num" data-f="cost">'+fmt(p.cost)+' 골드</span>';
+      btn.addEventListener("click",function(){ buyPolicy(p); });
+      box.appendChild(btn);
+    });
+    var locked=POLICIES.filter(function(p){ return !hasPolicy(p.id)&&!p.cond(S); })
+                       .sort(function(a,b){ return a.cost-b.cost; }).slice(0,3);
+    locked.forEach(function(p){
+      var div=document.createElement("div");
+      div.className="p-card done";
+      div.innerHTML='<span class="p-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7e95ba" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>'
+        +'<span class="p-main"><span class="p-name">'+p.name+'</span>'
+        +'<span class="p-desc" style="display:block">'+p.desc+' · 조건: '+p.hint+'</span></span>'
+        +'<span class="p-cost num">'+fmt(p.cost)+'<small>골드</small></span>';
+      box.appendChild(div);
+    });
+  }
+  /* 색상 갱신 */
+  var cards=$("policyList").querySelectorAll(".p-card[data-pid]");
+  cards.forEach(function(card){
+    var p=POLICIES.filter(function(x){return x.id===card.dataset.pid;})[0];
+    if(!p) return;
+    var can=S.gold>=p.cost;
+    card.className="p-card"+(can?" can":"");
+    var c=card.querySelector('[data-f="cost"]');
+    if(c) c.className="p-cost num"+(can?"":" cant");
+  });
+  var afford=availablePolicies().filter(function(p){return S.gold>=p.cost;}).length;
+  var badge=$("badgePolicy");
+  badge.textContent=afford; badge.className="badge"+(afford>0?" on":"");
+}
+function buyPolicy(p){
+  if(S.gold<p.cost||hasPolicy(p.id)) return;
+  S.gold-=p.cost; S.policies[p.id]=true;
+  policySig=""; sndBuy();
+  toast("📜 정책 시행: <b>"+p.name+"</b><br>"+p.desc);
+  refreshAll();
+}
+
+/* ================= 목표 ================= */
+var missionSig="";
+function missionReward(m){
+  return Math.max(m.minReward, incomePerSec()*m.rewardSec);
+}
+function renderMissions(){
+  var sig=MISSIONS.map(function(m){
+    return (S.missionsClaimed[m.id]?"2":(m.check(S)?"1":"0"));
+  }).join("");
+  if(sig!==missionSig){
+    missionSig=sig;
+    var box=$("missionList"); box.innerHTML="";
+    var sorted=MISSIONS.slice().sort(function(a,b){
+      function rank(m){ return S.missionsClaimed[m.id]?2:(m.check(S)?0:1); }
+      return rank(a)-rank(b);
+    });
+    sorted.forEach(function(m){
+      var claimed=!!S.missionsClaimed[m.id];
+      var done=!claimed&&m.check(S);
+      var btn=document.createElement("button");
+      btn.className="p-card"+(done?" can":(claimed?" done":""));
+      btn.disabled=!done;
+      btn.innerHTML='<span class="p-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="'+(claimed?"#7fe3b2":done?"#ffc94d":"#7e95ba")+'" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span>'
+        +'<span class="p-main"><span class="p-name">'+m.name+(claimed?" ✓":"")+'</span>'
+        +'<span class="p-desc" style="display:block">'+m.desc+'</span></span>'
+        +'<span class="p-cost num">'+(claimed?"완료":"+"+fmt(missionReward(m))+"<small>골드 보상</small>")+'</span>';
+      if(done) btn.addEventListener("click",function(){ claimMission(m); });
+      box.appendChild(btn);
+    });
+  }
+  var claimable=MISSIONS.filter(function(m){ return !S.missionsClaimed[m.id]&&m.check(S); }).length;
+  var badge=$("badgeMission");
+  badge.textContent=claimable; badge.className="badge"+(claimable>0?" on":"");
+}
+function claimMission(m){
+  if(S.missionsClaimed[m.id]||!m.check(S)) return;
+  var reward=missionReward(m);
+  S.gold+=reward; S.lifetimeRun+=reward; S.lifetimeAll+=reward;
+  S.missionsClaimed[m.id]=true; missionSig="";
+  sndFanfare();
+  toast("🎯 목표 달성: <b>"+m.name+"</b><br>+"+fmt(reward)+" 골드");
+  refreshAll();
+}
+
+/* ================= 특성 트리 ================= */
+function renderTraits(){
+  var tree=$("tree"); tree.innerHTML="";
+  TRAITS.forEach(function(branch){
+    var col=document.createElement("div"); col.className="branch";
+    var head=document.createElement("div");
+    head.className="branch-head "+branch.cls; head.textContent=branch.head;
+    col.appendChild(head);
+    branch.nodes.forEach(function(node,i){
+      if(i>0){
+        var conn=document.createElement("div");
+        conn.className="connector"+(hasTrait(branch.nodes[i-1].id)?" lit":"");
+        col.appendChild(conn);
+      }
+      var owned=hasTrait(node.id);
+      var unlocked=i===0||hasTrait(branch.nodes[i-1].id);
+      var can=!owned&&unlocked&&S.cores>=node.cost;
+      var btn=document.createElement("button");
+      btn.className="node"+(owned?" owned":can?" can":(!unlocked?" locked":""));
+      btn.disabled=!can;
+      btn.innerHTML='<span class="n-name">'+node.name+'</span>'
+        +'<span class="n-desc">'+node.desc+'</span>'
+        +'<span class="n-cost num">'+(owned?"✓ 보유 중":(!unlocked?"🔒 이전 특성 필요":"◆ "+node.cost+" 코어"))+'</span>';
+      if(can) btn.addEventListener("click",function(){ buyTrait(node); });
+      col.appendChild(btn);
+    });
+    tree.appendChild(col);
+  });
+  $("coreAvail").textContent=fmtInt(S.cores);
+  $("coreSub").innerHTML="재개발로 얻는 영구 특성 포인트예요.<br>지금까지 모은 코어 ◆"+fmtInt(S.coresTotal)
+    +"개가 전체 수익을 <b>×"+(1+S.coresTotal*0.02).toFixed(2)+"</b>로 올려주고 있어요.";
+  var anyCan=false;
+  TRAITS.forEach(function(br){ br.nodes.forEach(function(n,i){
+    if(!hasTrait(n.id)&&(i===0||hasTrait(br.nodes[i-1].id))&&S.cores>=n.cost) anyCan=true;
+  });});
+  var badge=$("badgeTrait");
+  badge.textContent="!"; badge.className="badge"+(anyCan?" on":"");
+}
+function buyTrait(node){
+  if(S.cores<node.cost||hasTrait(node.id)) return;
+  S.cores-=node.cost; S.traits[node.id]=true;
+  sndFanfare();
+  toast("◆ 특성 획득: <b>"+node.name+"</b><br>"+node.desc);
+  refreshAll();
+}
+
+/* ================= 재개발 ================= */
+function renderPrestige(){
+  var gain=prestigeGain();
+  $("prestigeGain").textContent=fmtInt(gain);
+  var btn=$("prestigeBtn");
+  if(gain>=5){
+    btn.disabled=false;
+    btn.textContent="재개발하고 ◆"+fmtInt(gain)+" 코어 받기";
+    $("prestigeNext").textContent="다음 코어까지 이번 판 누적 "+fmt(nextCoreAt())+" 골드 필요 (현재 "+fmt(S.lifetimeRun)+")";
+  }else{
+    btn.disabled=true;
+    btn.textContent="코어 5개부터 재개발할 수 있어요";
+    $("prestigeNext").textContent="이번 판 누적 "+fmt(nextCoreAt())+" 골드를 벌면 코어 5개로 재개발할 수 있어요 (현재 "+fmt(S.lifetimeRun)+")";
+  }
+  var rows=[
+    ["이번 판 누적 수익", fmt(S.lifetimeRun)+" 골드"],
+    ["전체 누적 수익", fmt(S.lifetimeAll)+" 골드"],
+    ["인구", fmtInt(population())+"명"],
+    ["전체 건물", fmtInt(totalBuildings())+"채"],
+    ["시행 중인 정책", Object.keys(S.policies).length+"개"],
+    ["보유 코어 / 총 획득", "◆"+fmtInt(S.cores)+" / ◆"+fmtInt(S.coresTotal)],
+    ["코어 수익 배율", "×"+(1+S.coresTotal*0.02).toFixed(2)],
+    ["재개발 횟수", S.prestiges+"회"],
+    ["플레이 시간", fmtTime(S.playTime)]
+  ];
+  $("statRows").innerHTML=rows.map(function(r){
+    return '<div class="stat-row"><span class="k">'+r[0]+'</span><span class="v num">'+r[1]+'</span></div>';
+  }).join("");
+}
+function fmtTime(sec){
+  sec=Math.floor(sec);
+  var h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60;
+  if(h>0) return h+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  return m+":"+String(s).padStart(2,"0");
+}
+function doPrestige(){
+  var gain=prestigeGain();
+  if(gain<5) return;
+  S.cores+=gain; S.coresTotal+=gain; S.prestiges++;
+  S.gold=startGold(); S.lifetimeRun=0;
+  BUILDINGS.forEach(function(b){ S.counts[b.id]=0; });
+  S.policies={};
+  var keep={};
+  MISSIONS.forEach(function(m){ if(m.permanent&&S.missionsClaimed[m.id]) keep[m.id]=true; });
+  S.missionsClaimed=keep;
+  S.frenzyUntil=0; S.clickFrenzyUntil=0;
+  policySig=""; missionSig=""; cityDirty=true;
+  $("prestigeModal").classList.remove("on");
+  sndFanfare();
+  toast("🏗️ 재개발 완료! ◆"+fmtInt(gain)+" 코어 획득<br>특성 탭에서 영구 특성을 찍어보세요");
+  switchTab("trait");
+  refreshAll();
+}
+
+/* ================= HUD ================= */
+var lastRank=0;
+function updateHUD(){
+  $("gold").textContent=fmt(S.gold);
+  $("perSec").textContent="초당 +"+fmt(incomePerSec())+" 골드";
+  $("chipPop").textContent=fmtInt(population())+"명";
+  $("chipHappy").textContent=happiness()+"%";
+  $("chipMult").textContent="×"+fmt(globalMult());
+  $("chipCore").textContent=fmtInt(S.cores);
+  var frenzyLeft=Math.max(0,(S.frenzyUntil-Date.now())/1000);
+  var clickLeft=Math.max(0,(S.clickFrenzyUntil-Date.now())/1000);
+  var chip=$("chipFrenzy");
+  if(frenzyLeft>0){ chip.className="chip frenzy on"; chip.textContent="🎉 축제 중 전체 수익 ×3 · "+Math.ceil(frenzyLeft)+"초"; }
+  else if(clickLeft>0){ chip.className="chip frenzy on"; chip.textContent="💰 징수 ×10 · "+Math.ceil(clickLeft)+"초"; }
+  else chip.className="chip frenzy";
+
+  var ri=rankIndex();
+  if(ri>lastRank&&S.playTime>5){
+    toast("🏙️ 도시 승격! <b>"+RANKS[ri].name+"</b>이 됐어요<br>전체 수익 배율이 올랐습니다");
+    sndFanfare();
+  }
+  lastRank=ri;
+  $("rankName").textContent=RANKS[ri].name;
+  $("rankMult").textContent="도시 등급 배율 ×"+Math.pow(1.4,ri).toFixed(2).replace(/\.?0+$/,"");
+  if(ri<RANKS.length-1){
+    var cur=RANKS[ri].pop, nxt=RANKS[ri+1].pop, p=population();
+    $("rankNext").textContent="인구 "+fmtInt(nxt)+"명이 되면 "+RANKS[ri+1].name+"로 승격 (현재 "+fmtInt(p)+"명)";
+    $("rankFill").style.width=clamp((p-cur)/(nxt-cur)*100,0,100)+"%";
+  }else{
+    $("rankNext").textContent="최고 등급 도시예요. 이제 하늘 너머로!";
+    $("rankFill").style.width="100%";
+  }
+  $("collectSub").textContent="한 번에 +"+fmt(clickValue())+" 골드";
+  $("stBuildings").textContent=fmtInt(totalBuildings())+"채";
+  $("stClick").textContent="+"+fmt(clickValue());
+  $("stTime").textContent=fmtTime(S.playTime);
+}
+function refreshAll(){
+  updateHUD(); updateBuildingCards(); renderPolicies(); renderMissions(); renderTraits(); renderPrestige();
+}
+
+/* ================= 징수 ================= */
+function collect(x,y){
+  var v=clickValue();
+  S.gold+=v; S.lifetimeRun+=v; S.lifetimeAll+=v;
+  sndClick();
+  var wrap=$("cityWrap"), rect=wrap.getBoundingClientRect();
+  var px=(x!=null?x:rect.width/2+(Math.random()*80-40));
+  var py=(y!=null?y:rect.height-90);
+  floatText(px,py,"+"+fmt(v),"#ffe27a",20);
+  coinBurst(px,py,6);
+  if(S.lifetimeRun>0&&totalBuildings()===0&&S.gold>=15) $("hint").textContent="이제 아래에서 주택을 지어보세요";
+  updateHUD(); updateBuildingCards();
+}
+$("collectBtn").addEventListener("click",function(e){
+  var rect=$("cityWrap").getBoundingClientRect();
+  collect(e.clientX-rect.left, rect.height-46);
+});
+$("city").addEventListener("pointerdown",function(e){
+  var rect=$("cityWrap").getBoundingClientRect();
+  collect(e.clientX-rect.left, e.clientY-rect.top);
+});
+
+/* ================= 황금 헬기 이벤트 ================= */
+var heli={active:false,x:-80,y:90,dir:1,speed:55,nextAt:Date.now()+35000};
+function heliSVG(){
+  return '<svg width="64" height="48" viewBox="0 0 64 48">'
+    +'<rect x="8" y="6" width="48" height="4" rx="2" fill="#8a6a1f"/>'
+    +'<rect x="30" y="9" width="4" height="7" fill="#8a6a1f"/>'
+    +'<ellipse cx="30" cy="27" rx="17" ry="12" fill="#ffc94d"/>'
+    +'<ellipse cx="24" cy="25" rx="8" ry="7" fill="#aee3ff"/>'
+    +'<rect x="44" y="23" width="16" height="5" rx="2" fill="#f5a623"/>'
+    +'<rect x="57" y="16" width="4" height="15" rx="2" fill="#f5a623"/>'
+    +'<path d="M18 39h24M22 35v4M38 35v4" stroke="#8a6a1f" stroke-width="3" stroke-linecap="round"/>'
+    +'<text x="30" y="31" text-anchor="middle" font-size="13" font-weight="800" fill="#7a5200">₩</text></svg>';
+}
+$("heli").innerHTML=heliSVG();
+function spawnHeli(){
+  var wrap=$("cityWrap");
+  heli.active=true;
+  heli.dir=Math.random()<0.5?1:-1;
+  heli.x=heli.dir>0?-75:wrap.clientWidth+10;
+  heli.y=88+Math.random()*56;
+  heli.speed=48+Math.random()*30;
+  var el=$("heli");
+  el.classList.add("on");
+  el.style.transform=heli.dir>0?"scaleX(1)":"scaleX(-1)";
+}
+function hideHeli(){
+  heli.active=false;
+  $("heli").classList.remove("on");
+  var base=hasTrait("h2")?38000:65000;
+  heli.nextAt=Date.now()+base+Math.random()*45000;
+}
+$("heli").addEventListener("click",function(e){
+  e.stopPropagation();
+  if(!heli.active) return;
+  var rect=$("cityWrap").getBoundingClientRect();
+  var px=heli.x+32, py=heli.y+20;
+  hideHeli();
+  var mult=hasTrait("h2")?2:1;
+  var roll=Math.random();
+  if(roll<0.45){
+    var gain=Math.max(incomePerSec()*90, clickValue()*60, 300)*mult;
+    S.gold+=gain; S.lifetimeRun+=gain; S.lifetimeAll+=gain;
+    floatText(px,py,"+"+fmt(gain),"#ffc94d",24);
+    toast("🚁 황금 헬기 보너스!<br>즉시 +"+fmt(gain)+" 골드");
+  }else if(roll<0.75){
+    S.frenzyUntil=Date.now()+30000*mult;
+    floatText(px,py,"축제 ×3!","#ffab91",24);
+    toast("🎉 도시 축제 시작!<br>"+(30*mult)+"초 동안 전체 수익 ×3");
+  }else{
+    S.clickFrenzyUntil=Date.now()+20000*mult;
+    floatText(px,py,"징수 ×10!","#8fe3c0",24);
+    toast("💰 세금 징수 강화!<br>"+(20*mult)+"초 동안 징수 금액 ×10");
+  }
+  coinBurst(px,py,14);
+  sndFanfare();
+  refreshAll();
+});
+
+/* ================= 도시 캔버스 ================= */
+var canvas=$("city"), ctx=canvas.getContext("2d");
+var visualBuildings=[], visualKey="";
+var clouds=[], cars=[], smokes=[];
+(function initAmbient(){
+  var rng=seeded(42);
+  for(var i=0;i<6;i++) clouds.push({x:rng(),y:0.06+rng()*0.22,s:0.6+rng()*0.9,v:0.004+rng()*0.008});
+  var carColors=["#ff6b5e","#ffd35c","#57c8f2","#8fe3c0","#f2f2f2","#c9a8ff"];
+  for(var j=0;j<7;j++) cars.push({x:rng(),lane:j%2,v:(0.05+rng()*0.07)*(j%2? -1:1),color:carColors[j%carColors.length]});
+})();
+function rebuildVisual(){
+  var key=BUILDINGS.map(function(b){return S.counts[b.id];}).join(",");
+  if(key===visualKey&&!cityDirty) return;
+  visualKey=key; cityDirty=false;
+  visualBuildings=[];
+  var total=totalBuildings();
+  if(total===0) return;
+  var entries=[];
+  BUILDINGS.forEach(function(b,idx){
+    var cnt=S.counts[b.id];
+    if(cnt===0) return;
+    var n=Math.max(1,Math.round(26*Math.sqrt(cnt)/Math.sqrt(Math.max(total,26))));
+    n=Math.min(n,14,cnt);
+    for(var i=0;i<n;i++) entries.push(idx);
+  });
+  /* 높은 건물일수록 앞쪽에 */
+  entries.sort(function(a,b){ return a-b; });
+  var rng=seeded(1234+total);
+  var spacing=Math.min(0.085,0.94/Math.max(entries.length,1));
+  entries.forEach(function(idx,i){
+    var t=entries.length>1?i/(entries.length-1):0.5;
+    var row=entries.length<=6?2:(t<0.38?0:(t<0.72?1:2));
+    visualBuildings.push({
+      idx:idx,
+      x:0.5+(i-(entries.length-1)/2)*spacing+(rng()-0.5)*0.015,
+      row:row,
+      wVar:0.8+rng()*0.5,
+      hVar:0.82+rng()*0.42,
+      seed:Math.floor(rng()*100000)
+    });
+  });
+  visualBuildings.sort(function(a,b){ return a.row-b.row||a.x-b.x; });
+}
+function lerp(a,b,t){ return a+(b-a)*t; }
+function lerpColor(c1,c2,t){
+  return "rgb("+Math.round(lerp(c1[0],c2[0],t))+","+Math.round(lerp(c1[1],c2[1],t))+","+Math.round(lerp(c1[2],c2[2],t))+")";
+}
+var SKY=[
+  {top:[70,140,220], mid:[150,200,245], bot:[215,240,252]},   /* 낮 */
+  {top:[90,80,160],  mid:[240,140,110], bot:[255,205,140]},   /* 노을 */
+  {top:[10,16,44],   mid:[26,38,80],    bot:[52,66,110]},     /* 밤 */
+  {top:[120,110,180],mid:[245,170,150], bot:[255,225,180]}    /* 새벽 */
+];
+function skyAt(t){
+  /* t: 0~1 하루 주기, 구간 보간 */
+  var seg=t*4, i=Math.floor(seg)%4, f=seg-Math.floor(seg);
+  var a=SKY[i], b=SKY[(i+1)%4];
+  return {top:lerpColor(a.top,b.top,f),mid:lerpColor(a.mid,b.mid,f),bot:lerpColor(a.bot,b.bot,f),
+          night:clamp(Math.sin((t-0.42)*Math.PI*2)*0.5+0.5,0,1)};
+}
+function drawBuilding(vb,W,H,night,time){
+  var b=BUILDINGS[vb.idx];
+  var baseY=[0.70,0.80,0.90][vb.row]*H;
+  var scale=[0.52,0.78,1.05][vb.row];
+  var heights=[34,30,28,52,58,30,40,56,36,72,88,34,110,52];
+  var widths=[34,38,34,30,30,44,42,34,38,26,30,44,15,46];
+  var w=widths[vb.idx]*scale*vb.wVar*(W/460);
+  var h=heights[vb.idx]*scale*vb.hVar*(H/340);
+  var x=vb.x*W-w/2, y=baseY-h;
+  var rng=seeded(vb.seed);
+  /* 그림자 */
+  ctx.fillStyle="rgba(20,40,30,.18)";
+  ctx.beginPath(); ctx.ellipse(vb.x*W,baseY+3,w*0.62,5*scale,0,0,Math.PI*2); ctx.fill();
+  /* 본체 */
+  ctx.fillStyle=b.color;
+  ctx.fillRect(x,y,w,h);
+  ctx.fillStyle="rgba(0,0,0,.16)";
+  ctx.fillRect(x+w*0.66,y,w*0.34,h);
+  if(night>0.25){ ctx.fillStyle="rgba(8,12,34,"+(night*0.42)+")"; ctx.fillRect(x,y,w,h); }
+  /* 창문 */
+  var cols=Math.max(1,Math.floor(w/11)), rows=Math.max(1,Math.floor(h/13));
+  for(var r=0;r<rows;r++) for(var c=0;c<cols;c++){
+    var lit=rng()<0.25+night*0.65;
+    ctx.fillStyle=lit?"rgba(255,226,140,.95)":"rgba(40,70,110,.55)";
+    ctx.fillRect(x+4+c*(w-8)/cols, y+5+r*(h-9)/rows, Math.max(3,(w-8)/cols-4), 6*scale+2);
+  }
+  /* 지붕/특징 */
+  ctx.fillStyle=b.roof;
+  if(vb.idx===0){
+    ctx.beginPath(); ctx.moveTo(x-3,y); ctx.lineTo(x+w/2,y-13*scale); ctx.lineTo(x+w+3,y); ctx.closePath(); ctx.fill();
+  }else if(vb.idx===5){
+    ctx.fillRect(x+w-13*scale,y-20*scale,8*scale,20*scale);
+    if(Math.random()<0.25&&smokes.length<40)
+      smokes.push({x:x+w-9*scale,y:y-22*scale,r:3+Math.random()*4,v:14+Math.random()*10,life:1});
+  }else if(vb.idx===2||vb.idx===1){
+    for(var s=0;s<4;s++){ ctx.fillStyle=s%2?"#ffffff":b.roof; ctx.fillRect(x+s*w/4,y,w/4,6*scale); }
+  }else if(vb.idx===9||vb.idx===10){
+    ctx.fillRect(x+w/2-1.2,y-18*scale,2.4,18*scale);
+    if(Math.sin(time*3+vb.seed)>0){ ctx.fillStyle="#ff5f57"; ctx.beginPath(); ctx.arc(x+w/2,y-19*scale,3,0,Math.PI*2); ctx.fill(); }
+  }else if(vb.idx===8){
+    ctx.beginPath(); ctx.arc(x+w/2,y,w*0.34,Math.PI,0); ctx.fill();
+  }else if(vb.idx===11){
+    ctx.fillStyle="#e8edf5";
+    ctx.beginPath(); ctx.moveTo(x+w/2,y-30*scale); ctx.lineTo(x+w/2+8*scale,y); ctx.lineTo(x+w/2-8*scale,y); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="#57c8f2"; ctx.beginPath(); ctx.arc(x+w/2,y-14*scale,3.4*scale,0,Math.PI*2); ctx.fill();
+  }else if(vb.idx===12){
+    ctx.strokeStyle="rgba(160,240,225,.8)"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(x+w/2,y); ctx.lineTo(x+w/2+14,y-90*scale); ctx.stroke();
+    ctx.fillStyle="#dffcf5"; ctx.beginPath(); ctx.arc(x+w/2+14,y-92*scale,4,0,Math.PI*2); ctx.fill();
+  }else if(vb.idx===13){
+    ctx.fillStyle="rgba(255,255,255,.92)";
+    ctx.beginPath(); ctx.ellipse(x+w/2,baseY+2,w*0.72,8*scale,0,0,Math.PI*2); ctx.fill();
+  }else{
+    ctx.fillRect(x-2,y-4*scale,w+4,5*scale);
+  }
+}
+var lastFrame=performance.now();
+function drawCity(now){
+  requestAnimationFrame(drawCity);
+  var dt=Math.min(0.05,(now-lastFrame)/1000); lastFrame=now;
+  var wrap=$("cityWrap");
+  var W=wrap.clientWidth, H=canvas.clientHeight;
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  if(canvas.width!==W*dpr||canvas.height!==H*dpr){ canvas.width=W*dpr; canvas.height=H*dpr; }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  rebuildVisual();
+
+  var dayT=((now/1000)%150)/150;
+  var sky=skyAt(dayT), night=sky.night;
+  var grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,sky.top); grad.addColorStop(0.55,sky.mid); grad.addColorStop(1,sky.bot);
+  ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+
+  /* 별 */
+  if(night>0.35){
+    var srng=seeded(7);
+    ctx.fillStyle="rgba(255,255,255,"+((night-0.35)*1.4)+")";
+    for(var i=0;i<60;i++){ var sx=srng()*W, sy=srng()*H*0.5; ctx.fillRect(sx,sy,1.8,1.8); }
+  }
+  /* 해/달 */
+  var ang=dayT*Math.PI*2-Math.PI/2;
+  var sunX=W*0.5+Math.cos(ang)*W*0.42, sunY=H*0.52+Math.sin(ang)*H*0.44;
+  if(sunY<H*0.72){
+    ctx.fillStyle="rgba(255,214,90,.95)";
+    ctx.beginPath(); ctx.arc(sunX,sunY,20,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="rgba(255,214,90,.28)";
+    ctx.beginPath(); ctx.arc(sunX,sunY,31,0,Math.PI*2); ctx.fill();
+  }
+  var moonX=W*0.5-Math.cos(ang)*W*0.42, moonY=H*0.52-Math.sin(ang)*H*0.44;
+  if(moonY<H*0.72&&night>0.2){
+    ctx.fillStyle="rgba(240,244,255,.95)";
+    ctx.beginPath(); ctx.arc(moonX,moonY,14,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=sky.top;
+    ctx.beginPath(); ctx.arc(moonX+6,moonY-4,11,0,Math.PI*2); ctx.fill();
+  }
+  /* 구름 */
+  ctx.fillStyle="rgba(255,255,255,"+(0.85-night*0.5)+")";
+  clouds.forEach(function(c){
+    c.x+=c.v*dt; if(c.x>1.25) c.x=-0.25;
+    var cx=c.x*W, cy=c.y*H+44, s=c.s;
+    ctx.beginPath();
+    ctx.ellipse(cx,cy,30*s,12*s,0,0,Math.PI*2);
+    ctx.ellipse(cx+22*s,cy+3*s,22*s,9*s,0,0,Math.PI*2);
+    ctx.ellipse(cx-24*s,cy+4*s,20*s,8*s,0,0,Math.PI*2);
+    ctx.fill();
+  });
+  /* 먼 산 */
+  ctx.fillStyle=night>0.5?"rgba(30,44,84,.85)":"rgba(110,160,150,.55)";
+  ctx.beginPath(); ctx.moveTo(0,H*0.72);
+  var mrng=seeded(99);
+  for(var mx=0;mx<=10;mx++) ctx.lineTo(mx/10*W, H*(0.60+mrng()*0.10));
+  ctx.lineTo(W,H*0.72); ctx.closePath(); ctx.fill();
+  /* 땅 */
+  var groundGrad=ctx.createLinearGradient(0,H*0.68,0,H);
+  groundGrad.addColorStop(0,night>0.5?"#1d3a2e":"#7ec850");
+  groundGrad.addColorStop(1,night>0.5?"#12261d":"#4e9b3a");
+  ctx.fillStyle=groundGrad; ctx.fillRect(0,H*0.68,W,H*0.32);
+  /* 공원 나무 */
+  var trng=seeded(31);
+  for(var ti=0;ti<16;ti++){
+    var tx=trng()*W, ty=H*(0.72+trng()*0.16), ts=0.7+trng()*0.8;
+    ctx.fillStyle="#6b4a2b"; ctx.fillRect(tx-1.5,ty,3,7*ts);
+    ctx.fillStyle=night>0.5?"#1e5c3a":"#2f9e44";
+    ctx.beginPath(); ctx.arc(tx,ty-5*ts,8*ts,0,Math.PI*2); ctx.fill();
+  }
+  /* 연기 */
+  smokes=smokes.filter(function(p){ return p.life>0; });
+  smokes.forEach(function(p){
+    p.y-=p.v*dt; p.x+=6*dt; p.r+=7*dt; p.life-=dt*0.55;
+    ctx.fillStyle="rgba(235,238,242,"+(p.life*0.5)+")";
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+  });
+  /* 건물 */
+  if(visualBuildings.length===0){
+    /* 빈 부지 표시 */
+    ctx.fillStyle="rgba(18,48,86,.78)";
+    ctx.font="700 14px Pretendard, sans-serif"; ctx.textAlign="center";
+    ctx.fillText("아직 아무것도 없는 땅이에요",W/2,H*0.57);
+  }else{
+    visualBuildings.forEach(function(vb){ drawBuilding(vb,W,H,night,now/1000); });
+  }
+  /* 도로 */
+  var roadY=H*0.925;
+  ctx.fillStyle=night>0.5?"#232b3d":"#3d4659";
+  ctx.fillRect(0,roadY,W,H-roadY);
+  ctx.fillStyle="rgba(255,220,120,.9)";
+  var dashOff=(now/28)%44;
+  for(var dx=-44;dx<W;dx+=44) ctx.fillRect(dx+dashOff,roadY+(H-roadY)/2-1.5,24,3);
+  /* 자동차 */
+  if(totalBuildings()>0){
+    cars.forEach(function(car){
+      car.x+=car.v*dt*(1+rankIndex()*0.25);
+      if(car.x>1.15) car.x=-0.15;
+      if(car.x<-0.15) car.x=1.15;
+      var cx2=car.x*W, cy2=roadY+(car.lane? (H-roadY)*0.62 : (H-roadY)*0.16);
+      var dir=car.v>0?1:-1;
+      ctx.save(); ctx.translate(cx2,cy2); ctx.scale(dir,1);
+      ctx.fillStyle=car.color;
+      ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(-14,-7,28,9,3); else ctx.rect(-14,-7,28,9);
+      ctx.fill();
+      ctx.fillRect(-8,-13,15,7);
+      ctx.fillStyle="rgba(180,225,255,.95)"; ctx.fillRect(-6,-12,5,5); ctx.fillRect(1,-12,5,5);
+      ctx.fillStyle="#141a28";
+      ctx.beginPath(); ctx.arc(-8,3,3.6,0,Math.PI*2); ctx.arc(9,3,3.6,0,Math.PI*2); ctx.fill();
+      if(night>0.4){ ctx.fillStyle="rgba(255,240,170,.85)"; ctx.fillRect(14,-5,3,3); }
+      ctx.restore();
+    });
+  }
+  /* 헬기 이동 */
+  if(heli.active){
+    heli.x+=heli.dir*heli.speed*dt;
+    var el=$("heli");
+    el.style.left=heli.x+"px"; el.style.top=heli.y+"px";
+    if(heli.x<-90||heli.x>W+30) hideHeli();
+  }else if(Date.now()>=heli.nextAt&&totalBuildings()>=3){
+    spawnHeli();
+  }
+}
+
+/* ================= 게임 루프 ================= */
+var lastTick=Date.now();
+setInterval(function(){
+  var now=Date.now();
+  var dt=Math.min(5,(now-lastTick)/1000); lastTick=now;
+  var gain=incomePerSec()*dt;
+  if(gain>0){ S.gold+=gain; S.lifetimeRun+=gain; S.lifetimeAll+=gain; }
+  S.playTime+=dt;
+  updateHUD();
+  updateBuildingCards();
+},120);
+setInterval(function(){ renderPolicies(); renderMissions(); renderPrestige(); },900);
+
+/* ================= UI 이벤트 ================= */
+function switchTab(name){
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.classList.toggle("active",t.dataset.tab===name);
+  });
+  ["build","policy","mission","trait","prestige"].forEach(function(n){
+    $("tab-"+n).classList.toggle("active",n===name);
+  });
+  if(name==="trait") renderTraits();
+  if(name==="prestige") renderPrestige();
+}
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click",function(){ switchTab(t.dataset.tab); });
+});
+$("buyToggle").querySelectorAll("button").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    $("buyToggle").querySelectorAll("button").forEach(function(b){ b.classList.remove("active"); });
+    btn.classList.add("active");
+    S.buyAmt=btn.dataset.amt==="max"?"max":parseInt(btn.dataset.amt,10);
+    updateBuildingCards();
+  });
+});
+$("soundBtn").addEventListener("click",function(){
+  S.sound=!S.sound;
+  $("soundBtn").textContent=S.sound?"🔊":"🔇";
+  if(S.sound) sndClick();
+});
+$("helpBtn").addEventListener("click",function(){ $("helpModal").classList.add("on"); });
+$("helpClose").addEventListener("click",function(){ $("helpModal").classList.remove("on"); });
+$("helpModal").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("on"); });
+$("prestigeBtn").addEventListener("click",function(){
+  $("modalGain").textContent=fmtInt(prestigeGain());
+  $("prestigeModal").classList.add("on");
+});
+$("prestigeCancel").addEventListener("click",function(){ $("prestigeModal").classList.remove("on"); });
+$("prestigeModal").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("on"); });
+$("prestigeConfirm").addEventListener("click",doPrestige);
+
+/* ================= 시작 ================= */
+renderBuildings();
+refreshAll();
+requestAnimationFrame(drawCity);
+</script>
+</body>
+</html>
