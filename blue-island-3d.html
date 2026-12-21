@@ -170,6 +170,13 @@ h2{font-size:21px;margin:0}
  #modal{align-items:center}#sheet{max-height:100%}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.marker.many{background:#246b929c;box-shadow:0 2px 4px #24496740;border-width:2px;animation:none;margin:-18px}
+.marker.many.selected{background:#f7ac22;border:3px solid white;opacity:1}
+#mission>i:first-child svg{width:30px;height:30px}
+#mission>i:last-child svg{width:17px;height:17px}
+@media(max-width:720px),(max-height:565px){#mission>i:first-child svg{width:24px;height:24px}#mission>i:last-child svg{width:15px;height:15px}#profile .townIcon svg{width:32px;height:32px}}
+@media(max-width:380px){#mission>i:first-child svg{display:block;width:20px;height:20px}#mission>i:last-child{display:none}#mission{max-width:calc(100vw - 120px);font-size:12px}}
+@media(max-height:565px) and (orientation:landscape){#profile{border-radius:14px}#profile .townIcon{border-radius:10px}#profile .townIcon svg{width:31px;height:31px}}
 </style>
 <body>
 <canvas id="city" aria-label="3D 해안 도시. 드래그로 이동하고 휠이나 두 손가락으로 확대하세요."></canvas>
@@ -2225,9 +2232,20 @@ for(const el of document.querySelectorAll('[data-icon]'))el.innerHTML=icon(el.da
 <script>
 'use strict';
 function play(){
- const $=id=>document.getElementById(id), ui=$('body'), canvas=$('city'), sound=citySound, key='everpinej-blue-island-3d-1';
+ const $=id=>document.getElementById(id), ui=$('body'), canvas=$('city'), sound=citySound, emptyMode=new URLSearchParams(location.search).get('start')==='empty',key='everpinej-blue-island-3d-1'+(emptyMode?'-empty':'');
+ function freshCity(){
+  const data=initial();
+  if(emptyMode)Object.assign(data,{plots:plotsFor(1),gold:90,name:'새봄섬'});
+  return data
+ }
+ function switchCity(){
+  save();
+  const url=new URL(location.href);
+  if(emptyMode)url.searchParams.delete('start');else url.searchParams.set('start','empty');
+  location.assign(url.href)
+ }
  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v)),ease=(v,t,k)=>v+(t-v)*k;
- let s=initial(),writeOK=true,warned=false;
+ let s=freshCity(),writeOK=true,warned=false;
  try{
   const a=JSON.parse(localStorage.getItem(key)||'null');
   if(a&&a.radius>=1&&a.radius<=3&&a.plots?.length===(a.radius*2+1)**2&&Number.isFinite(a.gold)&&a.plots.every(l=>!l.type||l.type==='park'||catalog[l.type]&&l.level>=1&&l.level<=5))s={...s,...a}
@@ -2303,17 +2321,21 @@ function play(){
   $('labels').replaceChildren();markList=[];
   for(const l of s.plots){
    if(l.type)continue;
-   const el=document.createElement('button');el.className='marker';el.innerHTML=icon('plus');el.setAttribute('aria-label','빈 부지 선택');
+   const el=document.createElement('button');el.className='marker'+(a.free>4?' many':'');el.innerHTML=icon('plus');el.setAttribute('aria-label','빈 부지 선택');
    el.onclick=()=>choose(l);$('labels').appendChild(el);markList.push({el,l})
   }
  }
  function moveMarkers(){
   if(walkMode||pending)return;
   const bottom=$('bar').getBoundingClientRect().top-18;
+  const size=clamp(W/view.span*(a.free>4?.050:.075),.36,a.free>4?.79:1);
+  const room=clamp(W/view.span/12,.4,1);
   for(const {l,el} of markList){
-   const [u,v]=island.screen(l.x,.77,l.z),x=u*W,y=v*H;
-   el.hidden=x<16||x>W-16||y<58||y>bottom||!!selection&&selection!==l;
-   if(!el.hidden)el.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0)'
+   const [u,v]=island.screen(l.x,a.free>4?.44:.77,l.z),x=u*W,y=v*H;
+   el.hidden=x<18*size||x>W-18*size||y<58||y>bottom||!!selection&&selection!==l;
+   const zoom=selection===l?1:size;
+   el.style.opacity=selection===l||a.free<=4?'1':String(room*.9+.09);
+   if(!el.hidden)el.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0) scale('+zoom+')'
   }
  }
  function setSelection(l){
@@ -2323,7 +2345,7 @@ function play(){
  }
  function choose(l){
   if(pending)return;
-  if(!l){setSelection(null);return}
+  if(!l){if(selection)home();return}
   if(l.type==='park'){cityInfo();return}
   if(l.type){info(l);return}
   fx('select');setSelection(selection===l?null:l);
@@ -2415,7 +2437,7 @@ function play(){
   fx('start');island.begin(next);island.progress(0);paint();
   scrollBack=overview();autoReturn=0;
   const prominent=b.index>=3,high=b.index>=9;
-  const span=Math.max(16,Math.min(aim.span,Math.max(18,(prominent?22:17)*W/H*(high?1.37:1))));
+  const span=Math.max(16,Math.max(18,(prominent?22:17)*W/H*(high?1.37:1)));
   Object.assign(aim,{x:l.x,z:l.z,y:high?5:prominent?3.5:2.4,span,E:.58,A:.5,offset});
   // A purchased building is durable even when the page closes during the animation.
   s.construction={next,up};save()
@@ -2435,7 +2457,7 @@ function play(){
   if(scrollBack)autoReturn=clock+1.5;else aim.y=1.05
  }
  $('tax').onclick=()=>{
-  const v=a.tax;earn(v);s.clicks++;fx('tax');paint();
+  const v=a.tax;earn(v);s.clicks++;fx('tax');paint();if(!a.n&&s.gold>=120&&s.gold-v<120)notify('이제 아래에서 주택을 누르세요!');
   const box=$('tax').getBoundingClientRect();floating('+'+fmt(v),box.x+box.width*.5+Math.random()*25-12,box.y-5)
  };
  function cycle(){
@@ -2445,6 +2467,7 @@ function play(){
  $('light').onclick=cycle;
  function walk(mode){
   if(pending){notify('공사가 끝나면 산책을 시작할 수 있어요.');return}
+  if(mode==='follow'&&!a.pop){notify('먼저 주택을 지어 주민을 맞이해 주세요.');return}
   action();setSelection(null);pointers.clear();walkMode=mode;
   $('walk').hidden=!mode;$('hud').hidden=!!mode;$('labels').hidden=!!mode;
   $('fly').querySelector('span').textContent=mode==='follow'?'도시 전경':'주민 따라가기';
@@ -2510,7 +2533,7 @@ function play(){
  function quest(){
   let m=mission(s,a);
   if(!m){show('도시 목표','<p>모든 목표를 달성했어요. 이제 원하는 모습으로 도시를 꾸며 보세요.</p>');button('도시 둘러보기',()=>{close();walk('sky')});return}
-  const tip=['파란색 +로 부지를 고르고 아래의 건물을 누르세요. 바로 건물을 누르면 빈 부지를 자동으로 찾아요.','화면 아래 노란 버튼을 눌러 세금을 거두세요.','이미 지은 건물을 누르고 증축을 선택하세요.','왼쪽 확장 버튼으로 새 부지와 도로를 만드세요.','주택, 사무실, 아파트를 짓거나 증축하면 인구가 늘어요.','왼쪽 정책 버튼에서 영구 혜택을 선택하세요.'];
+  const tip=['세금 징수로 골드를 모아요. 파란색 +로 부지를 고르고 아래의 건물을 누르세요. 바로 건물을 누르면 빈 부지를 자동으로 찾아요.','화면 아래 노란 버튼을 눌러 세금을 거두세요.','이미 지은 건물을 누르고 증축을 선택하세요.','왼쪽 확장 버튼으로 새 부지와 도로를 만드세요.','주택, 사무실, 아파트를 짓거나 증축하면 인구가 늘어요.','왼쪽 정책 버튼에서 영구 혜택을 선택하세요.'];
   show('도시 목표  '+(m.i+1)+' / '+tasks.length,'<div class="hero">'+icon('task')+'<div class="column"><strong>'+m.title+'</strong><small>'+fmt(m.value)+' / '+fmt(m.goal)+'</small></div></div><p>'+(m.done?'목표를 달성했어요!':tip[m.i]||'아래의 건물 목록을 옆으로 넘겨 보세요. 부지가 부족하면 확장하거나 건물을 교체할 수 있어요.')+'</p>');
   if(m.done)button('보상 받기 '+priceText(m.reward),()=>{
    if(s.missions.includes(m.i))return;
@@ -2531,6 +2554,8 @@ function play(){
   button('이름 변경',()=>{
    const name=$('rename').value.trim().slice(0,8);if(name){s.name=name;paint(true);save();close();notify('도시 이름을 바꿨어요.')}
   },'light',0,ui.firstElementChild);
+  const other=row(emptyMode?'푸른섬으로 이동':'빈 섬에서 시작',emptyMode?'주민이 사는 항구 마을로 돌아가요.':'새봄섬은 첫 집부터 직접 지어요. 두 섬은 따로 저장돼요.');
+  button(emptyMode?'푸른섬':'새봄섬',switchCity,'light',0,other);
   const music=row('음악과 효과음','파도 소리와 마을의 연주');
   button(s.sound?'켜짐':'꺼짐',()=>{s.sound=!s.sound;sound.enable(s.sound);save();settings()},s.sound?'':'light',0,music);
   const light=row('시간대','자동 모드에서는 3분마다 하루가 지나가요.');
@@ -2539,10 +2564,10 @@ function play(){
   button('도움말',help,'light',0,h);
   const clear=row('진행 기록',writeOK?'이 브라우저에 자동 저장 중':'이 브라우저에서 저장할 수 없어요.');
   button('초기화',()=>{
-   show('새 도시로 시작할까요?','<p>지금까지 지은 건물, 보유 골드, 완료한 목표와 정책이 모두 사라져요. 이 작업은 되돌릴 수 없어요.</p>');
+   show('현재 섬을 초기화할까요?','<p>지금까지 지은 건물, 보유 골드, 완료한 목표와 정책이 모두 사라져요. 이 작업은 되돌릴 수 없어요.</p>');
    button('취소',settings);button('진행 기록 초기화',()=>{
-    close();island.complete();pending=null;s=initial();sound.enable(false);$('job').hidden=true;$('labels').hidden=false;
-    resync(true);home();$('shelf').scrollLeft=0;notify('새로운 푸른섬이 열렸어요.')
+    close();island.complete();pending=null;s=freshCity();sound.enable(false);$('job').hidden=true;$('labels').hidden=false;
+    resync(true);home();$('shelf').scrollLeft=0;notify(emptyMode?'세금을 두 번 징수하고 첫 주택을 지어보세요.':'새로운 푸른섬이 열렸어요.')
    },'warn')
   },'light',0,clear)
  }
@@ -2616,6 +2641,7 @@ function play(){
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();save();notify('3D 화면을 복구하고 있어요.',10000)});
  canvas.addEventListener('webglcontextrestored',()=>location.reload());
  $('boot').hidden=true;requestAnimationFrame(frame);
+ if(emptyMode&&!a.n&&s.gold<120)notify('세금 징수를 두 번 눌러 첫 집을 지어보세요.',6500);
 }
 try{play()}catch(e){
  console.error(e);
