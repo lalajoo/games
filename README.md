@@ -1,6 +1,6 @@
 # 게임 모음
 
-링크만 공유하면 바로 플레이할 수 있는 웹 게임 33개 모음입니다. 각 게임은 하나의 HTML 파일로, GitHub Pages로 서비스됩니다.
+링크만 공유하면 바로 플레이할 수 있는 웹 게임 34개 모음입니다. 각 게임은 하나의 HTML 파일로, GitHub Pages로 서비스됩니다.
 
 ## 플레이하기
 
@@ -10,6 +10,7 @@ https://lalajoo.github.io/games/ 에서 목록을 보고, 원하는 게임을 �
 
 | 게임 | 파일 |
 |---|---|
+| 블랙홀 삼키기 「Hole Feast」 | blackhole-feast.html |
 | 헥사 소트 「Hexa Sort」 | hexa-sort.html |
 | 게이트 배수 러너 「Gate Runner」 | gate-runner.html |
 | 블록 탈출 「Block Escape」 | block-escape.html |
