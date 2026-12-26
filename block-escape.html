@@ -241,7 +241,7 @@ b{ font-weight:400; }
 @keyframes sparkFly{ to{ transform:translate(var(--dx),var(--dy)) scale(0); opacity:0; } }
 
 .combo-badge{
-  position:absolute; top:4px; left:50%; transform:translateX(-50%) scale(.6); opacity:0; pointer-events:none; z-index:6;
+  position:absolute; left:50%; bottom:calc(var(--gp, 16px) * -1.25); transform:translateX(-50%) scale(.6); opacity:0; pointer-events:none; z-index:8;
   background:linear-gradient(180deg,#ffb04d,#ff6b3d); color:#fff; padding:4px 18px 9px; border-radius:99px; font-size:19px;
   text-shadow:0 2px 0 rgba(160,40,0,.35); box-shadow:0 4px 0 #c8441d, 0 8px 16px rgba(200,60,20,.35); white-space:nowrap;
   transition:transform .18s cubic-bezier(.34,1.7,.5,1), opacity .15s;
@@ -481,8 +481,8 @@ b{ font-weight:400; }
             <div id="blocksLayer"></div>
           </div>
           <div id="gates"></div>
+          <div id="comboBadge" class="combo-badge">콤보 ×<b id="comboNum">2</b><i class="combo-bar" id="comboBar"></i></div>
         </div>
-        <div id="comboBadge" class="combo-badge">콤보 ×<b id="comboNum">2</b><i class="combo-bar" id="comboBar"></i></div>
         <div id="tipBanner" class="tip-banner"></div>
       </div>
 
@@ -1455,6 +1455,7 @@ function layoutBoard(){
   const boardPx = cell * N;
   G.cell = cell; G.gp = gp;
   wrap.style.setProperty('--cell', cell + 'px');
+  wrap.style.setProperty('--gp', gp + 'px');
   wrap.style.width = (boardPx + gp * 2) + 'px';
   wrap.style.height = (boardPx + gp * 2) + 'px';
   wrap.style.padding = gp + 'px';
