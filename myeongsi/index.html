@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf9f5">
+<title>명시 따라쓰기</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' rx='13' fill='%23b23d2e'/%3E%3Ctext x='8' y='49' font-size='47' fill='white'%3E詩%3C/text%3E%3C/svg%3E">
+<style>@font-face{font-family:Poem;src:url("ink.ttf") format("truetype");font-display:swap;font-weight:400}
+:root{--landscape:url("paint.webp");--pictures:url("set.webp");--paper:#faf9f5;--ink:#262722;--ink2:#575850;--line:#dedcd3;--red:#ad3b2e;--dark:#8e3026;--green:#205447;--sans:"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",Arial,sans-serif;--serif:Poem,"AppleMyungjo","Batang",serif;--space:clamp(16px,4vw,64px);--read:1.52rem;--tile:1.92rem;--book:1.35rem;--normal:1.125rem;--max:1096px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 var(--normal)/1.5 var(--sans);letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body[data-size="1"]{--read:1.82rem;--tile:2.26rem;--book:1.55rem;--normal:1.22rem}
+body[data-size="2"]{--read:2.12rem;--tile:2.6rem;--book:1.72rem;--normal:1.34rem}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.32;letter-spacing:-.048em}
+h1{font-size:2.05rem}h2{font-size:1.54rem}h3{font-size:1.32rem}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;padding:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-weight:650;line-height:1.3;transition:background-color .16s,box-shadow .16s,transform .16s;color:var(--ink)}
+button:active{transform:scale(.98)}
+button:disabled{cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #32748b;outline-offset:2px}
+main:focus{outline:none}
+svg{display:inline-block;vertical-align:middle;flex-shrink:0}
+input{width:100%;min-width:0;padding:13px 16px;border:1px solid #aba99f;border-radius:12px;background:#fff}
+input::placeholder{color:#73746c}
+a{color:var(--green);text-underline-offset:4px}
+[hidden]{display:none!important}
+.serif,.verse{font-family:var(--serif)}
+#top{border-bottom:1px solid #e3e0d8;background:#fffefa}
+.topin,main{width:min(calc(100% - 2 * var(--space)),var(--max));margin:auto}
+.topin{height:86px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{font-family:var(--serif);font-size:1.83rem;font-weight:700;gap:11px;letter-spacing:-.085em;white-space:nowrap;-webkit-text-stroke:.55px}
+.seal{display:inline-grid;position:relative;place-items:center;width:37px;height:40px;font-family:"AppleMyungjo","Batang",serif;font-weight:700;font-size:1.75rem;line-height:1;color:#fffcf1;background:var(--red);border-radius:7px 5px 8px 5px;transform:rotate(-3deg);letter-spacing:0;-webkit-text-stroke:0}
+.seal:after{content:"";position:absolute;inset:2px;border:1px solid #fff9e5af;border-radius:5px 3px 6px 3px}
+.nav{display:flex;gap:clamp(16px,3.9vw,56px);height:100%;align-items:stretch}
+.nav button{font-size:1.2rem;position:relative;white-space:nowrap;font-weight:650;color:#57574f;gap:9px;padding:0 4px}
+.nav [aria-current]{color:var(--red);font-weight:750}
+.nav [aria-current]:after{content:"";position:absolute;bottom:-1px;left:0;right:0;background:var(--red);height:3px;border-radius:5px}
+.tools,.row,.bar,.btns,.heading,.choice,.inline{display:flex;align-items:center}
+.tools{gap:13px}.tool{border:1px solid #d5d4cc;border-radius:12px;min-width:46px;height:46px;background:#fff;font-size:1.05rem;padding:0 13px}
+.tool.only{width:46px;padding:0}
+.aa{font-size:1.2rem;font-weight:800;letter-spacing:-.085em}.aa small{font-size:.78em;margin-right:2px}
+main{padding:30px 0 54px}
+.hero{background:#fbf2e4 var(--landscape) center center/cover no-repeat;position:relative;border-radius:23px;isolation:isolate;overflow:hidden;box-shadow:inset 0 0 0 1px #805e3120;display:flex;align-items:center;min-height:clamp(372px,37vw,424px)}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fffbf342 20%,transparent 58%);z-index:-1}
+.copy{padding:37px 5.3% 40px;max-width:68%}
+.tag{color:var(--red);display:flex;align-items:center;gap:9px;font-size:1.19rem;font-weight:750;letter-spacing:.005em}
+.tag:after{content:"";width:35px;height:1px;background:#b86657}
+.name{display:flex;align-items:baseline;gap:20px;margin:12px 0 17px}
+.name h1{font-size:3.22rem;font-family:var(--serif);letter-spacing:-.07em;-webkit-text-stroke:.65px;color:#24241f;line-height:1.23}
+.name h1.long{font-size:2.3rem}
+.name .poet{font-size:1.31rem;font-weight:600;color:#49483f;display:flex;align-items:center;gap:16px;white-space:nowrap}
+.name .poet:before{content:"";height:19px;width:1px;background:#b6ab99}
+.verse{line-height:1.72;font-size:var(--read);font-weight:600;letter-spacing:-.032em}
+.hero .verse{font-size:var(--read);color:#34332b}
+.hero .btns{margin-top:28px}
+.btns{gap:12px;flex-wrap:wrap}
+.btn{min-height:55px;padding:12px 23px;border:1px solid #b9b7ac;background:#fffefa;border-radius:13px;font-size:var(--normal);font-weight:700;gap:10px}
+.primary{background:var(--red);color:#fff;border-color:var(--red);box-shadow:0 3px 6px #80392a14}
+.btn.green{background:var(--green);color:white;border-color:var(--green)}
+.hero .btn{font-size:1.24rem;min-height:59px;padding-left:27px;padding-right:27px}
+.hero .primary{min-width:184px}.hero .btn:not(.primary){border-color:#b7aa95;background:#fffdf6e8}
+.round{background:#fff;border:1px solid #d8d5cb;min-width:46px;height:46px;border-radius:50%;color:#484c45}
+.round.active,.active{color:var(--red)}
+.heroTools{position:absolute;top:22px;right:24px;display:flex;gap:10px}
+.heroTools button{background:#fffdf7f2;border-color:#514a3829;box-shadow:0 2px 6px #523c2012}
+.heading,.bar{justify-content:space-between;gap:12px}
+.heading{margin:27px 0 13px}.heading h2,.row{gap:9px;display:flex;align-items:center}
+.lite{font-size:1.06rem;color:var(--ink2);padding:4px;font-weight:600}
+.recs{display:grid;gap:20px;grid-template-columns:repeat(3,1fr)}
+.rec{position:relative;display:flex;flex-direction:column;align-items:flex-start;isolation:isolate;overflow:hidden;min-height:152px;border-radius:17px;gap:8px;text-align:left;padding:24px 8%;background:var(--tint);border:1px solid #67573620}
+.art{background-image:var(--pictures);background-size:201% 201%;background-position:var(--xy);background-repeat:no-repeat}
+.art0{--xy:left top;--tint:#e5eaf6}.art1{--xy:right top;--tint:#eef2df}.art2{--xy:left bottom;--tint:#fcf0dc}.art3{--xy:right bottom;--tint:#fbedeb}
+.rec:before,.rec:after{content:"";position:absolute;inset:0;z-index:-1}
+.rec:before{background:inherit;background-image:var(--pictures);background-size:202% 202%;background-position:var(--xy);left:auto;width:72%}
+.rec:after{background:linear-gradient(90deg,var(--tint) 19%,var(--tint) 28%,transparent 77%)}
+.rec b{font:700 1.72rem/1.4 var(--serif);letter-spacing:-.065em;max-width:82%;text-shadow:0 0 10px var(--tint);-webkit-text-stroke:.32px}
+.rec b.long{font-size:1.4rem}
+.rec span{font-weight:550;color:#414338;font-size:1.13rem}
+.week{display:flex;align-items:center;justify-content:space-between;background:#fffefa;padding:22px 3.8%;border:1px solid #dfddd3;border-radius:18px;gap:15px;margin-top:27px}
+.week p{font-size:1.02rem;margin-top:6px;color:var(--ink2)}
+.week h2{font-size:1.33rem}
+.days{display:flex;justify-content:space-between;gap:6px;width:62%}
+.day{display:grid;place-items:center;gap:5px;font-weight:600;color:var(--ink2);font-size:1rem}
+.mark{display:grid;place-items:center;width:43px;height:43px;border:1.6px dashed #c8c5b9;color:#d2d0c7;border-radius:50%;background:#f8f7f2}
+.day.today{color:var(--red);font-weight:800}.today .mark,.day.done .mark{border:1.8px solid var(--red);color:var(--red);background:#fff4ee}
+.day.done .mark{background:var(--red);color:#fff}
+#notice{position:fixed;bottom:calc(42px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,14px);padding:13px 20px;border-radius:15px;color:white;background:#272d28f5;font-size:1.08rem;opacity:0;pointer-events:none;transition:.18s;z-index:20;max-width:94vw;width:max-content;text-align:center}
+#notice.show{opacity:1;transform:translate(-50%,0)}
+#storage{text-align:center;color:var(--red);margin:16px 0 100px;font-size:1rem}
+dialog{padding:0;border:1px solid var(--line);border-radius:24px;color:var(--ink);width:min(90%,520px);max-height:88dvh;background:#fffefa;box-shadow:0 10px 40px #2e291822;overscroll-behavior:contain}
+dialog::backdrop{background:#21261778}
+body:has(dialog[open]){overflow:hidden}
+.sheetBox{padding:24px 27px 28px}.sheetBox>.bar:first-child{margin-bottom:14px}
+.sheetBox p,.desc{color:var(--ink2);font-size:1.08rem;line-height:1.65}
+.sheetBox .verse{margin:15px 0 19px}.sheetBox .btns{margin-top:20px}.sheetBox .btn{flex:1;padding:10px}
+.close{width:44px;border-radius:50%;background:#f3f1e9;flex-shrink:0}
+.choice{gap:8px;margin:20px 0 16px}.choice .btn{flex:1;font-size:1rem;padding:6px}
+.choice .sel,.pills .sel{border-color:var(--red);background:#fff2ec;color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.change{padding:16px 0;border-top:1px solid var(--line)}
+.switch{position:relative;width:57px;min-height:32px;height:32px;border-radius:24px;background:#aaa}
+.switch:after{content:"";position:absolute;background:white;height:24px;width:24px;top:4px;left:4px;border-radius:50%}
+.switch[aria-checked="true"]{background:var(--green)}.switch[aria-checked="true"]:after{left:29px}
+.muted{color:var(--ink2)}.red{color:var(--red)}
+.badge{color:var(--green);background:#e6f0e8;padding:4px 9px;border-radius:7px;font-size:.94rem;font-weight:700;white-space:nowrap}
+.search{position:relative;max-width:560px;flex:1}
+.search input{padding:14px 48px 14px 52px;font-size:1.18rem;border-color:#bdbbb1}
+.search svg{position:absolute;top:50%;transform:translateY(-50%);left:17px}
+.search button{position:absolute;top:50%;transform:translateY(-50%);right:5px;width:42px}
+.pills{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0}
+.pills button{border-radius:24px;border:1px solid #d2cfc3;padding:7px 21px;font-size:1.08rem;white-space:nowrap;background:#fff}
+.catalog{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{display:flex;align-items:center;gap:6px;background:#fffefa;border:1px solid var(--line);border-radius:15px;padding:13px 17px}
+.openItem{flex:1;justify-content:flex-start;gap:17px;text-align:left;min-width:0}
+.thumb{width:88px;flex-shrink:0;height:69px;border-radius:10px}
+.item b{font:700 var(--book)/1.45 var(--serif);letter-spacing:-.05em}
+.meta{display:block;color:var(--ink2);font-size:1rem;margin-top:5px;font-weight:500}
+.save{width:44px;color:#64675e;flex-shrink:0}
+.save[aria-pressed="true"]{color:var(--red)}
+.intro{margin:0 0 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ink2);font-size:1rem}
+.intro strong{color:var(--ink)}
+.nothing{padding:60px 15px;text-align:center;grid-column:1/-1;color:var(--ink2)}
+.nothing button{display:flex;margin:22px auto 0}
+.reading .verse{border-top:1px solid var(--line);padding-top:18px}
+.reading .btns{position:sticky;bottom:-28px;padding:16px 0 24px;background:#fffefa;margin:0 0 -22px;box-shadow:0 -6px 12px #fffefa}
+.note{background:#f3f3ec;border-radius:14px;padding:15px 17px;margin:15px 0}
+.note p{color:#373b35;font-size:var(--normal)}
+.note b{color:var(--green);font-size:1rem;display:block;margin-bottom:5px}
+.credit{font-size:1rem;margin-top:18px;color:var(--ink2)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:23px;padding:28px 0;border-radius:18px;border:1px solid var(--line);background:#fffefa;text-align:center}
+.stats>div+div{border-left:1px solid var(--line)}
+.stats b{display:block;font-size:1.9rem;color:var(--green)}
+.stats span{font-size:1.07rem;color:var(--ink2)}
+.level{padding:0 12px}
+.rail{display:flex;overflow:hidden;background:#e2e3da;border-radius:20px;height:9px;margin:14px 0}
+.rail i{background:var(--green);border-radius:20px;transition:width .25s}
+.resume{display:flex;align-items:center;gap:11px;width:100%;padding:14px 20px;border:1px solid #cad9cb;background:#e9f1e8;border-radius:15px;color:var(--green);margin-top:16px;text-align:left}
+.resume span{flex:1}
+
+.play{max-width:812px;margin:auto}
+.playhead{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}
+.playhead h1{font:700 1.72rem/1.3 var(--serif)}
+.playhead button{justify-self:start}.playhead .inline{justify-self:end}
+.inline{gap:8px}
+.modes{display:flex;border:1px solid var(--line);background:#eeede6;border-radius:15px;margin:18px 0;padding:5px;gap:4px}
+.modes button{flex:1;white-space:nowrap;font-size:1.11rem;padding:11px 4px;min-height:49px;border-radius:11px;color:#53554f}
+.modes .sel{background:#fff;color:var(--red);box-shadow:0 1px 4px #393d2b23}
+.board,.finish{padding:25px 33px 27px;background:#fffefa;border-radius:22px;border:1px solid var(--line);box-shadow:0 3px 10px #493c2604;text-align:center}
+.lead{display:flex;align-items:center;gap:16px;color:var(--green);font-weight:700;font-size:1.08rem}
+.lead .rail{flex:1}
+.target{padding:20px 0 13px;font:700 calc(var(--read)*1.17)/1.5 var(--serif);text-wrap:balance;overflow-wrap:anywhere;letter-spacing:-.02em}
+.target span{display:inline-block;max-width:100%;word-break:keep-all;overflow-wrap:anywhere}
+.target i{font-style:normal}.target .past{color:var(--green)}.target .current{background:#ffeadd;color:var(--dark);box-shadow:0 2px var(--red);border-radius:4px}
+.slots{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:7px 12px;padding:10px 0 14px}
+.word{display:flex;max-width:100%;gap:4px;flex-wrap:wrap;justify-content:center}
+.word i{width:1.35em;height:1.55em;border-radius:7px;display:grid;place-items:center;border-bottom:2px solid #bdb9ad;color:var(--green);font-style:normal;font-size:calc(.9 * var(--tile));font-weight:650;line-height:1.1;background:#f3f2ea}
+.word .cursor{outline:2px solid var(--red);border-color:transparent;background:#fff0e8}
+.helper{font-size:1.08rem;color:var(--ink2);margin:7px 0 14px;min-height:1.6em}
+.helper.ok{color:var(--green);font-weight:700}.helper.no{color:var(--red)}
+.keys{display:grid;gap:10px;grid-template-columns:repeat(var(--cols),minmax(0,1fr));justify-content:center;max-width:calc(var(--cols) * 94px);margin:0 auto 10px}
+.key{min-height:70px;background:white;font-size:var(--tile);border:1.5px solid #c8c5ba;border-radius:14px;color:#262b26;box-shadow:0 3px 0 #dedacf;user-select:none}
+.key.used{background:#f2f1eb;box-shadow:none;border-color:#eeece5;color:#e4e3dc}
+.key.hinted{background:#fcf0cb;border-color:#997231;box-shadow:0 0 0 2px #b18226;color:#5c4013}
+.key.wrong{background:#fce3dc;border-color:#b34739;color:var(--red)}
+.key.right{border-color:var(--green);background:#e2efe6}
+.keys.answers{max-width:610px}.answers .key{font-size:calc(var(--tile)*.8);padding:10px}
+.gap{display:inline-block;background:#fff3e6;min-width:2.2em;padding:0 8px;border-radius:8px;border-bottom:2px solid #bd7061;color:var(--dark)}
+.foot{display:flex;justify-content:center;gap:10px 22px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:26px;padding-top:17px}
+.foot button{font-size:1.05rem;color:#535850;font-weight:600}
+button:disabled:not(.key){opacity:.53}
+#hand{width:min(273px,67vw,35dvh);height:auto;aspect-ratio:1;display:block;margin:8px auto 12px;box-shadow:0 0 0 2px #bdbbad;border-radius:14px;cursor:crosshair}
+.handbar,.typebox{display:flex;gap:10px;justify-content:center}
+.typebox{margin:19px 0}
+.typebox .btn{flex-shrink:0}
+.typebox input{font-size:var(--read);background:white}
+.history{padding:22px 0 5px;text-align:center}.history .verse{font-size:calc(var(--read)*.86)}
+.history summary{cursor:pointer;font-weight:650;margin-bottom:13px;min-height:44px;padding:8px}
+.finish{max-width:700px;margin:0 auto;padding:32px}.finish .seal{width:68px;height:68px;transform:rotate(-8deg);font:700 1.48rem/1 var(--serif);margin-bottom:18px}
+.finish h1{font-size:1.75rem}.finish .stats{margin:20px 0;background:#f6f6ed;padding:14px 0;border:none}
+.finish .stats b{font-size:1.35rem}
+.finish .btns{justify-content:center;margin:14px 0}
+.finish .verse{font-size:calc(var(--read)*.86);margin:16px auto}
+.finish .note{text-align:left}
+#cardImage{display:block;width:100%;max-height:57dvh;object-fit:contain;border-radius:8px;margin:8px auto}
+@media(hover:hover){
+button:not(:disabled):hover{color:var(--dark)}
+.btn.primary:hover{background:var(--dark);color:white}.btn.green:hover{background:#163e34;color:white}
+.rec:hover,.item:hover,.round:hover{box-shadow:0 4px 12px #39341c16}
+.key:not(:disabled):hover{border-color:var(--red)}
+}
+@media(max-width:960px){
+.topin{height:76px;gap:12px}.nav{gap:20px}.nav button{font-size:1.1rem}.tools{gap:9px}.tool .toolword{display:none}.brand{font-size:1.57rem}.hero{min-height:367px}.copy{padding:32px 4%}.name h1{font-size:2.85rem}.hero .btn{min-height:54px;font-size:1.16rem;padding:10px 19px}
+.hero:before{background:linear-gradient(90deg,#fff9eec7 0%,#fff9efae 34%,transparent 65%)}
+.recs{gap:12px}.rec{min-height:130px}.rec b{font-size:1.48rem}.thumb{width:66px;height:62px}.openItem{gap:12px}.item{padding:12px}.week{flex-wrap:wrap}.days{width:56%}.mark{width:38px;height:38px}
+}
+@media(max-width:760px){
+:root{--read:1.35rem;--normal:1.09rem;--book:1.24rem;--tile:1.74rem}
+body[data-size="1"]{--read:1.6rem;--tile:1.99rem;--book:1.4rem;--normal:1.16rem}
+body[data-size="2"]{--read:1.9rem;--tile:2.19rem;--book:1.63rem;--normal:1.24rem}
+.topin{height:68px}.brand{font-size:1.47rem;gap:8px}.seal{width:31px;height:34px;font-size:1.45rem}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:9;height:auto;justify-content:space-evenly;gap:0;padding:0 0 env(safe-area-inset-bottom);border-top:1px solid var(--line);background:#fffefa;box-shadow:0 -4px 16px #44362607}
+.nav button{flex:1;flex-direction:column;gap:4px;font-size:1rem;min-height:70px}
+.nav [aria-current]:after{bottom:auto;top:0;left:25%;right:25%}
+#notice{bottom:calc(90px + env(safe-area-inset-bottom))}
+body.playing .nav{display:none}body.playing main{padding-bottom:30px}
+body.playing #notice{bottom:24px}
+main{padding-top:18px;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.btn{padding:11px 16px;min-height:52px}.btns{gap:10px}
+.tool,.tool.only{width:44px;height:44px;padding:0;border:none;background:transparent}.tools{gap:4px}
+.hero{min-height:0;display:block;border-radius:19px;background:#fcf2e3;box-shadow:0 0 0 1px #ddc8a885}
+.hero:before,.hero:after{content:"";position:absolute;inset:0;z-index:-2;background:var(--landscape) 93% 100% / auto clamp(240px,53vw,333px) no-repeat;mask-image:linear-gradient(transparent 0%,black 23%);-webkit-mask-image:linear-gradient(transparent,black 24%);top:auto;height:clamp(240px,53vw,333px)}
+.hero:after{z-index:-1;background:linear-gradient(180deg,#fcf2e3 0%,#fcf2e3cc 20%,#fcf2e300 55%),linear-gradient(90deg,#fcf2e368,transparent 77%)}
+.copy{max-width:none;padding:22px 6% 20px}
+.tag{font-size:1.08rem;gap:7px}.tag svg{width:21px}.tag:after{width:25px}
+.name{gap:14px;margin:20px 0 12px;flex-wrap:wrap;align-items:baseline}
+.name h1{font-size:2.38rem}.name h1.long{font-size:1.85rem}.name .poet{font-size:1.15rem;gap:12px}
+.heroTools{top:14px;right:14px;gap:6px}
+.round{min-width:44px;height:44px}
+.hero .btns{margin-top:clamp(116px,28vw,180px)}
+.hero .btn{font-size:1.13rem;padding:10px 8px;gap:7px;flex:1;border-radius:12px;white-space:nowrap;min-width:0}
+.hero .primary{flex:1.16}.hero .btn:not(.primary){background:#fffcf5f7}
+.hero .verse{line-height:1.68;text-shadow:0 0 8px #fffaf1,0 1px #fff}
+.heading{margin:19px 0 10px}.heading h2{font-size:1.38rem}
+.recs{display:flex;flex-direction:column;gap:12px}
+.rec{min-height:113px;padding:18px 6%;gap:5px}.rec:before{width:56%;background-size:202% 202%}.rec:after{background:linear-gradient(90deg,var(--tint) 40%,var(--tint) 44%,transparent 75%)}
+.rec b{font-size:1.52rem}.rec span{font-size:1.07rem}
+.week{margin-top:19px;padding:20px;gap:16px}.days{width:100%}.day{font-size:.95rem}.week h2{font-size:1.24rem}.week p{font-size:1rem}
+.catalog{grid-template-columns:1fr}.thumb{width:73px}.openItem{gap:14px}.item{padding:12px 9px 12px 13px}
+.bar.book{flex-wrap:wrap}.search{min-width:100%}.pills{gap:6px;margin:15px 0}.pills button{font-size:1rem;padding:7px 12px}.meta{font-size:.96rem}
+h1{font-size:1.75rem}.sheetBox{padding:20px 19px}.sheetBox h2{font-size:1.41rem}.choice{gap:5px}.choice .btn{white-space:nowrap;font-size:1rem;padding:7px 3px}
+.reading .btns{bottom:-20px;padding:12px 0 16px;margin:0 0 -16px}
+.stats{padding:18px 0}.stats b{font-size:1.52rem}.stats span{font-size:1rem}
+.playhead h1{font-size:1.36rem}.playhead .inline{gap:3px}.playhead .round,.playhead .save{background:none;border:0}
+.playhead{grid-template-columns:auto 1fr auto}.playhead .lite{padding:0;gap:1px;font-size:1rem}
+.modes{gap:3px;margin:13px 0;padding:4px}.modes button{flex-direction:column;gap:6px;padding:10px 2px;font-size:1rem}.modes svg{width:22px}
+.board,.finish{padding:14px 14px 17px;border-radius:17px}
+.target{padding:14px 0 10px;font-size:calc(var(--read)*1.12)}
+.slots{padding:8px 0 10px;gap:7px 9px}.word i{font-size:calc(.81 * var(--tile));width:1.28em}
+.keys{gap:9px}.key{min-height:58px;border-radius:10px}.answers .key{font-size:calc(var(--tile)*.72)}.helper{font-size:1.02rem}
+.foot{margin-top:18px;gap:4px 15px;padding-top:10px}.foot button{font-size:1rem;gap:6px}.handbar{gap:8px}.handbar button{padding:10px 13px}.handbar .btn:first-child{min-width:48px}
+.typebox{flex-wrap:wrap}.typebox input{width:100%;font-size:calc(var(--read)*.91)}.typebox button{width:100%}
+.finish{padding-top:22px}.finish .stats b{font-size:1.15rem}.finish .btn{padding:11px 14px}
+}
+@media(max-width:390px){
+:root{--space:12px;--read:1.25rem}.topin{height:62px}.brand{font-size:1.35rem}
+.hero .btn{font-size:1.05rem}.hero .btn svg{width:20px}.hero .btns{gap:7px;margin-top:105px}
+.copy{padding-left:5%;padding-right:5%}.name h1{font-size:2.1rem}.modes button{font-size:.92rem}.mark{width:33px;height:33px}
+.foot{gap:5px 11px}.foot button{font-size:.94rem}.board{padding:11px 9px}.week{padding:16px 12px}.item .thumb{width:56px;height:53px}.openItem{gap:10px}.handbar button{padding:9px 10px;font-size:1rem}
+}
+@media(max-height:730px) and (max-width:760px){
+body.playing .topin{height:55px}body.playing main{padding-top:6px}.modes{margin:6px 0}.modes button{padding:6px 2px}.target{padding:8px 0}.board{padding-top:8px}.helper{margin:4px 0 9px}.foot{margin-top:13px;padding-top:6px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.badges{margin-top:25px;background:#fffefa;padding:14px 21px;border:1px solid var(--line);border-radius:16px}
+.badges summary{cursor:pointer;font-weight:700;font-size:1.18rem;min-height:44px;padding:8px 0}
+.badges>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr));gap:12px;margin:10px auto}
+.badges>div>div{display:flex;flex-direction:column;align-items:center;padding:13px 6px;gap:5px;text-align:center;background:#f3f2ed;border-radius:12px;color:var(--ink2)}
+.badges .earned{background:#fdf0e8;color:var(--red)}
+.badges span{font-size:.99rem}
+.themes{display:flex;justify-content:center;gap:clamp(5px,1.8vw,13px);margin:16px auto}
+.mini{width:min(13vw,68px);min-height:45px;aspect-ratio:1.2;border-radius:10px;border:1px solid #41392722;background-clip:padding-box}
+.mini:first-child{background:var(--landscape) 94% center/cover}
+.mini[aria-pressed="true"]{outline:3px solid var(--red);outline-offset:1px}
+@media(max-width:520px){.badges>div{grid-template-columns:1fr 1fr;gap:8px}.badges{padding:11px 12px}.level .heading{flex-wrap:wrap}.badges span{font-size:.9rem}.badges b{font-size:1rem}}
+
+</style>
+</head>
+<body>
+<header id="top"></header>
+<main id="main" tabindex="-1"></main>
+<dialog id="sheet"></dialog>
+<div id="notice" role="status"></div>
+<div id="storage" hidden>이 브라우저에서는 창을 닫으면 기록이 사라집니다.</div>
+<script>
+'use strict';
+const poems=[{"id":"jindallae","title":"진달래꽃","author":"김소월","kind":"현대시","theme":"그리움","lines":["나 보기가 역겨워","가실 때에는","말없이 고이 보내 드리오리다","영변에 약산","진달래꽃","아름 따다 가실 길에 뿌리오리다","가시는 걸음걸음","놓인 그 꽃을","사뿐히 즈려밟고 가시옵소서","나 보기가 역겨워","가실 때에는","죽어도 아니 눈물 흘리오리다"],"meaning":"떠나는 사람을 붙잡지 않고, 꽃길만 밟고 가시라고 조용히 보내 주는 마음이에요.","source":"https://ko.wikisource.org/wiki/진달래꽃_(시집)/진달래꽃","full":true},{"id":"eommaya","title":"엄마야 누나야","author":"김소월","kind":"현대시","theme":"고향","lines":["엄마야 누나야 강변 살자","뜰에는 반짝이는 금모래 빛","뒷문 밖에는 갈잎의 노래","엄마야 누나야 강변 살자"],"meaning":"강가에서 가족과 소박하게 살고 싶은, 어린 시절 고향에 대한 그리움이에요.","full":true},{"id":"sanyuhwa","title":"산유화","author":"김소월","kind":"현대시","theme":"자연","lines":["산에는 꽃 피네","꽃이 피네","갈 봄 여름 없이","꽃이 피네","산에","산에","피는 꽃은","저만치 혼자서 피어 있네","산에서 우는 작은 새요","꽃이 좋아","산에서","사노라네"],"meaning":"계절과 상관없이 산에 꽃이 피고 지는 모습을 담담하게 바라보는 시예요.","source":"https://ko.wikisource.org/wiki/진달래꽃_(시집)/산유화","full":false},{"id":"chohon","title":"초혼","author":"김소월","kind":"현대시","theme":"그리움","lines":["산산이 부서진 이름이여","허공 중에 헤어진 이름이여","불러도 주인 없는 이름이여","부르다가 내가 죽을 이름이여"],"meaning":"떠난 님의 이름을 목 놓아 부르는, 애절한 그리움의 노래예요.","full":false},{"id":"meonhuil","title":"먼 후일","author":"김소월","kind":"현대시","theme":"사랑","lines":["먼 훗날 당신이 찾으시면","그때에 내 말이 잊었노라","당신이 속으로 나무라면","무척 그리다가 잊었노라","그래도 당신이 나무라면","믿기지 않아서 잊었노라","오늘도 어제도 아니 잊고","먼 훗날 그때에 잊었노라"],"meaning":"그리움을 꾹 눌러 담고 '잊었노라' 말하는, 속 깊은 사랑의 표현이에요.","full":true},{"id":"gaeyeoul","title":"개여울","author":"김소월","kind":"현대시","theme":"그리움","lines":["당신은 무슨 일로 그리합니까","홀로이 개여울에 주저앉아서"],"meaning":"개울가에 홀로 앉아 누군가를 기다리는 듯한 쓸쓸한 마음을 그렸어요.","full":false},{"id":"nimchimuk","title":"님의 침묵","author":"한용운","kind":"현대시","theme":"사랑","lines":["님은 갔습니다","아아, 사랑하는 나의 님은 갔습니다"],"meaning":"떠난 님을 원망하지 않고, 다시 만날 날을 기다리겠다는 다짐이에요.","full":false},{"id":"bokjong","title":"복종","author":"한용운","kind":"현대시","theme":"사랑","lines":["남들은 자유를 사랑한다지마는","나는 복종을 좋아하여요","자유를 모르는 것은 아니지만","당신에게는 복종만 하고 싶어요","복종하고 싶은 데 복종하는 것은","아름다운 자유보다도 달콤합니다","그것이 나의 행복입니다"],"meaning":"사랑하는 이 앞에서는 기꺼이 자신을 낮추겠다는 깊은 헌신이에요.","source":"https://ko.wikisource.org/wiki/님의_침묵/복종","full":false},{"id":"narutbae","title":"나룻배와 행인","author":"한용운","kind":"현대시","theme":"사랑","lines":["나는 나룻배","당신은 행인","당신은 흙발로","나를 짓밟습니다"],"meaning":"나룻배처럼 묵묵히 님을 건네 주는, 변함없는 기다림의 마음이에요.","full":false},{"id":"seosi","title":"서시","author":"윤동주","kind":"현대시","theme":"마음","lines":["죽는 날까지 하늘을 우러러","한 점 부끄럼이 없기를","잎새에 이는 바람에도","나는 괴로워했다","별을 노래하는 마음으로","모든 죽어가는 것을 사랑해야지","그리고 나한테 주어진 길을","걸어가야겠다","오늘 밤에도 별이 바람에 스치운다"],"meaning":"부끄럼 없이 살고 싶은 젊은 시인의 맑은 다짐이에요.","source":"https://ko.wikisource.org/wiki/윤동주의_서시","full":true},{"id":"byeol","title":"별 헤는 밤","author":"윤동주","kind":"현대시","theme":"그리움","lines":["계절이 지나가는 하늘에는","가을로 가득 차 있습니다","나는 아무 걱정도 없이","가을 속의 별들을 다 헬 듯합니다"],"meaning":"가을밤 별을 세며 어머니와 고향, 그리운 이름들을 떠올리는 시예요.","full":false},{"id":"saeroungil","title":"새로운 길","author":"윤동주","kind":"현대시","theme":"희망","lines":["내를 건너서 숲으로","고개를 넘어서 마을로","어제도 가고 오늘도 갈","나의 길 새로운 길","민들레가 피고 까치가 날고","아가씨가 지나고 바람이 일고","나의 길은 언제나 새로운 길","오늘도 내일도","내를 건너서 숲으로","고개를 넘어서 마을로"],"meaning":"매일 같은 길 같아도, 오늘 걷는 길은 늘 새로운 길이라는 희망이에요.","source":"https://ko.wikisource.org/wiki/하늘과_바람과_별과_시_(1948년)/새로운_길","full":true},{"id":"jahwasang","title":"자화상","author":"윤동주","kind":"현대시","theme":"마음","lines":["산모퉁이를 돌아","논가 외딴 우물을","홀로 찾아가선","가만히 들여다봅니다"],"meaning":"우물에 비친 자기 모습을 보며 마음을 들여다보는 시예요.","full":false},{"id":"sipjaga","title":"십자가","author":"윤동주","kind":"현대시","theme":"마음","lines":["쫓아오던 햇빛인데","지금 교회당 꼭대기","십자가에 걸리었습니다"],"meaning":"높은 첨탑을 보며 스스로를 돌아보는, 조용하고 깊은 성찰이에요.","full":false},{"id":"gwangya","title":"광야","author":"이육사","kind":"현대시","theme":"나라","lines":["까마득한 날에","하늘이 처음 열리고","어디 닭 우는 소리","들렸으랴"],"meaning":"아득한 옛날부터 이어진 우리 땅의 기상을 노래한 시예요.","full":false},{"id":"cheongpodo","title":"청포도","author":"이육사","kind":"현대시","theme":"고향","lines":["내 고장 칠월은","청포도가 익어 가는 시절","이 마을 전설이","주저리주저리 열리고","먼 데 하늘이","꿈꾸며 알알이 들어와 박혀"],"meaning":"청포도가 익는 고향 마을과, 언젠가 올 손님을 기다리는 마음이에요.","full":false},{"id":"jeoljeong","title":"절정","author":"이육사","kind":"현대시","theme":"나라","lines":["매운 계절의 채찍에 갈겨","마침내 북방으로 휩쓸려 오다","하늘도 그만 지쳐 끝난 고원","서릿발 칼날진 그 위에 서다"],"meaning":"극한의 추위 속에서도 꺾이지 않는 굳은 의지를 그렸어요.","full":false},{"id":"hyangsu","title":"향수","author":"정지용","kind":"현대시","theme":"고향","lines":["넓은 벌 동쪽 끝으로","옛이야기 지줄대는","실개천이 회돌아 나가고","얼룩백이 황소가","해설피 금빛 게으른","울음을 우는 곳"],"meaning":"실개천과 황소가 있는 고향 풍경을 그림처럼 떠올리는 시예요.","source":"https://oc.go.kr/jiyong/contents.do?key=2184","full":false},{"id":"gohyang","title":"고향","author":"정지용","kind":"현대시","theme":"고향","lines":["고향에 고향에 돌아와도","그리던 고향은 아니러뇨","산꿩이 알을 품고","뻐꾸기 제철에 울건만"],"meaning":"돌아온 고향이 예전 같지 않아 느끼는 서글픔을 담았어요.","full":false},{"id":"yurichang","title":"유리창","author":"정지용","kind":"현대시","theme":"그리움","lines":["유리에 차고 슬픈 것이","어른거린다","열없이 붙어서서","입김을 흐리우니"],"meaning":"차가운 유리창에 입김을 불며 그리운 얼굴을 떠올리는 시예요.","full":false},{"id":"moran","title":"모란이 피기까지는","author":"김영랑","kind":"현대시","theme":"봄","lines":["모란이 피기까지는","나는 아직 나의 봄을","기다리고 있을 테요"],"meaning":"모란이 다시 필 봄을 기다리는, 간절하고도 찬란한 기다림이에요.","full":false},{"id":"naemaeum","title":"끝없는 강물이 흐르네","author":"김영랑","kind":"현대시","theme":"마음","lines":["내 마음의 어딘 듯 한편에","끝없는 강물이 흐르네"],"meaning":"마음 한쪽에 조용히 흐르는 강물처럼, 잔잔한 내면을 노래해요.","full":false},{"id":"geunal","title":"그날이 오면","author":"심훈","kind":"현대시","theme":"나라","lines":["그날이 오면 그날이 오면은","삼각산이 일어나","더덩실 춤이라도 추고","한강물이 뒤집혀","용솟음칠 그날이"],"meaning":"광복의 그날이 오면 온 나라가 춤추리라는 뜨거운 바람이에요.","full":false},{"id":"namchang","title":"남으로 창을 내겠소","author":"김상용","kind":"현대시","theme":"자연","lines":["남으로 창을 내겠소","밭이 한참갈이","괭이로 파고","호미론 풀을 매지요"],"meaning":"욕심 없이 밭 갈고 풀 매며 사는 삶, 그 자체로 충분하다는 미소예요.","full":false},{"id":"dongjitdal","title":"동짓달 기나긴 밤을","author":"황진이","kind":"시조","theme":"사랑","lines":["동짓달 기나긴 밤을","한 허리를 버혀 내어","춘풍 이불 아래","서리서리 넣었다가","어론 님 오신 날 밤이어든","굽이굽이 펴리라"],"meaning":"긴 겨울밤의 한가운데를 잘라 두었다가, 님 오시는 밤에 이어 붙이고 싶다는 재치 있는 사랑 노래예요.","full":true},{"id":"cheongsanri","title":"청산리 벽계수야","author":"황진이","kind":"시조","theme":"자연","lines":["청산리 벽계수야","수이 감을 자랑 마라","일도창해하면","다시 오기 어려워라","명월이 만공산하니","쉬어 간들 어떠리"],"meaning":"흘러가는 물처럼, 지나간 시간과 인연은 다시 오기 어렵다는 뜻이에요.","full":true},{"id":"dansimga","title":"단심가","author":"정몽주","kind":"시조","theme":"나라","lines":["이 몸이 죽고 죽어","일백 번 고쳐 죽어","백골이 진토되어","넋이라도 있고 없고","임 향한 일편단심이야","가실 줄이 있으랴"],"meaning":"백 번 죽어도 임금을 향한 마음은 변하지 않겠다는 충절의 노래예요.","full":true},{"id":"hayuga","title":"하여가","author":"이방원","kind":"시조","theme":"나라","lines":["이런들 어떠하리","저런들 어떠하리","만수산 드렁칡이","얽어진들 어떠하리","우리도 이같이 얽어져","백 년까지 누리리라"],"meaning":"칡넝쿨처럼 얽혀 살아도 좋지 않으냐고, 정몽주의 마음을 떠본 시조예요.","full":true},{"id":"obaeknyeon","title":"오백 년 도읍지를","author":"길재","kind":"시조","theme":"고향","lines":["오백 년 도읍지를","필마로 돌아드니","산천은 의구하되","인걸은 간 데 없네","어즈버 태평연월이","꿈이런가 하노라"],"meaning":"산천은 그대로인데 사람은 간 데 없어, 세월의 무상함을 노래해요.","full":true},{"id":"ooga","title":"오우가","author":"윤선도","kind":"시조","theme":"자연","lines":["내 벗이 몇인가 하니","수석과 송죽이라","동산에 달 오르니","그 더욱 반갑고야","두어라 이 다섯 밖에","또 더하여 무엇 하리"],"meaning":"물과 돌, 소나무와 대나무, 그리고 달을 벗 삼는 맑은 삶이에요.","full":false},{"id":"heungmang","title":"흥망이 유수하니","author":"원천석","kind":"시조","theme":"나라","lines":["흥망이 유수하니","만월대도 추초로다","오백 년 왕업이","목적에 부쳤으니","석양에 지나는 객이","눈물겨워하노라"],"meaning":"흥하고 망하는 것이 흐르는 물 같아, 옛 궁궐 터에 풀만 무성하다는 탄식이에요.","full":true},{"id":"cheongsanbyeolgok","title":"청산별곡","author":"작자 미상","kind":"고전","theme":"자연","lines":["살어리 살어리랏다","청산에 살어리랏다","멀위랑 다래랑 먹고","청산에 살어리랏다"],"meaning":"고려 시대 노래예요. 푸른 산에 들어가 머루와 다래를 먹고 살고 싶다는 마음이에요.","full":false},{"id":"gasiri","title":"가시리","author":"작자 미상","kind":"고전","theme":"그리움","lines":["가시리 가시리잇고 나난","바리고 가시리잇고 나난","날러는 엇디 살라 하고","바리고 가시리잇고 나난"],"meaning":"고려 시대 노래예요. '버리고 가시면 나는 어찌 살라 하십니까'라는 애절한 이별 노래예요.","full":false},{"id":"ganeungil","title":"가는 길","author":"김소월","kind":"현대시","theme":"그리움","lines":["그립다","말을 할까","하니 그리워"],"meaning":"그립다는 한마디를 꺼내려니 그 사람이 더 그리워져요.","source":"https://ko.wikisource.org/wiki/가는_길","full":false},{"id":"lovebecause","title":"사랑하는 까닭","author":"한용운","kind":"현대시","theme":"사랑","lines":["다른 사람들은","나의 홍안만을 사랑하지마는","당신은 나의 백발도","사랑하는 까닭입니다"],"meaning":"발그레한 젊은 얼굴도, 머리 희어진 지금의 모습도 아껴 주는 사람에게 보내는 고백이에요.","source":"https://ko.wikisource.org/wiki/님의_침묵/사랑하는_까닭","full":false},{"id":"springyoon","title":"봄","author":"윤동주","kind":"현대시","theme":"봄","lines":["개나리 진달래 노오란 배추꽃","삼동을 참아 온 나는","풀포기처럼 피어난다"],"meaning":"기나긴 겨울 석 달을 견딘 사람의 마음에도 들꽃처럼 봄이 피어나요.","source":"https://ko.wikisource.org/wiki/페이지:윤동주_하늘과_바람과_별과_시_(초판본,_1948).pdf/52","full":false},{"id":"stolenfields","title":"빼앗긴 들에도 봄은 오는가","author":"이상화","kind":"현대시","theme":"나라","lines":["지금은 남의 땅","빼앗긴 들에도 봄은 오는가"],"meaning":"해마다 돌아오는 봄을 보며 빼앗긴 나라에도 다시 봄이 올지 묻고 있어요.","source":"https://ko.wikisource.org/wiki/빼앗긴_들에도_봄은_오는가","full":false},{"id":"motijeo","title":"못 잊어","author":"김소월","kind":"현대시","theme":"그리움","lines":["못 잊어 생각이 나겠지요","그런대로 한세상 지내시구려","사노라면 잊힐 날 있으리다"],"meaning":"언젠가는 잊을 거라 다독이면서도 자꾸 떠오르는 사람이 있어요.","source":"https://ko.wikisource.org/wiki/못잊어","full":false},{"id":"snowmap","title":"눈 오는 지도","author":"윤동주","kind":"현대시","theme":"그리움","lines":["어느 거리 어느 마을","어느 지붕 밑","너는 내 마음속에만","남아 있는 것이냐"],"meaning":"편지를 부칠 곳도 모르는 채 눈 쌓인 마을마다 떠난 이의 집을 그려 봐요.","source":"https://ko.wikisource.org/wiki/페이지:윤동주_하늘과_바람과_별과_시_(초판본,_1948).pdf/19","full":false},{"id":"yiflower","title":"꽃","author":"이육사","kind":"현대시","theme":"희망","lines":["동방은 하늘도 다 끝나고","비 한 방울 나리지 않는","그 땅에도","오히려 꽃은 빨갛게 피지 않는가"],"meaning":"비 한 방울 없는 땅에서 더 붉게 피는 꽃에 꺾이지 않는 마음을 담았어요.","source":"https://ko.wikisource.org/wiki/꽃","full":false},{"id":"yejeonen","title":"예전엔 미처 몰랐어요","author":"김소월","kind":"현대시","theme":"사랑","lines":["봄 가을 없이 밤마다 돋는 달도","예전엔 미처 몰랐어요"],"meaning":"사랑하는 이를 그리워하고 나서야 늘 그 자리에 뜨던 달이 눈에 들어와요.","source":"https://ko.wikisource.org/wiki/예전엔_미처_몰랐어요","full":false},{"id":"gilYoon","title":"길","author":"윤동주","kind":"현대시","theme":"마음","lines":["잃어버렸습니다","무얼 어디다 잃었는지 몰라","두 손이 호주머니를 더듬어","길에 나아갑니다"],"meaning":"빈 호주머니를 더듬으며 잃어버린 자기 모습을 찾아 길을 나서요.","source":"https://ko.wikisource.org/wiki/페이지:윤동주_하늘과_바람과_별과_시_(초판본,_1948).pdf/38","full":false},{"id":"mystery","title":"알 수 없어요","author":"한용운","kind":"현대시","theme":"자연","lines":["바람도 없는 공중에","수직의 파문을 내이며","고요히 떨어지는 오동잎은","누구의 발자취입니까"],"meaning":"바람 한 점 없는 날, 떨어지는 잎사귀 하나에서 누군가 다녀간 흔적을 느껴요.","source":"https://ko.wikisource.org/wiki/님의_침묵/알_수_없어요","full":false},{"id":"jeopdong","title":"접동새","author":"김소월","kind":"현대시","theme":"고향","lines":["진두강 가람가에 살던 누나는","진두강 앞마을에","와서 웁니다"],"meaning":"강가에서 들려오는 새 울음에 동생들을 두고 떠난 누나의 사연이 어려 있어요.","source":"https://ko.wikisource.org/wiki/접동새","full":false},{"id":"easypoem","title":"쉽게 씌어진 시","author":"윤동주","kind":"현대시","theme":"마음","lines":["나는 나에게 적은 손을 내밀어","눈물과 위안으로 잡는","최초의 악수"],"meaning":"낯선 땅에서 스스로를 다그치던 시인이 처음으로 자기 손을 잡아 주어요.","source":"https://ko.wikisource.org/wiki/쉽게_씌어진_시","full":false},{"id":"dajeongga","title":"이화에 월백하고","author":"이조년","kind":"시조","theme":"봄","lines":["이화에 월백하고","은한이 삼경인 제","일지춘심을","자규야 알랴마는","다정도 병인 양하여","잠 못 들어 하노라"],"meaning":"하얀 배꽃에 달빛까지 환한 밤, 가지 끝에 맺힌 봄 마음을 소쩍새가 알아줄까 싶어 잠을 못 이뤄요.","source":"https://ko.wikisource.org/wiki/이화에_월백하고","full":true},{"id":"dongchang","title":"동창이 밝았느냐","author":"남구만","kind":"시조","theme":"고향","lines":["동창이 밝았느냐","노고지리 우지진다","소 칠 아이는","여태 아니 일었느냐","재 너머 사래 긴 밭을","언제 갈려 하나니"],"meaning":"종달새는 벌써 노래하는데, 고개 너머 긴 밭을 갈아야 할 아이는 아직 꿈속인가 봐요.","source":"https://ko.wikisource.org/wiki/동창이_밝았느냐","full":true},{"id":"choryeo","title":"십 년을 경영하여","author":"송순","kind":"시조","theme":"자연","lines":["십 년을 경영하여","초려삼간 지어내니","나 한 간 달 한 간에","청풍 한 간 맡겨 두고","강산은 들일 데 없으니","둘러 두고 보리라"],"meaning":"십 년 만에 지은 작은 집에 달과 바람을 한 방씩 들이고, 산과 강은 뜰에 두고 보겠다네요.","source":"https://ko.wikisource.org/wiki/십_년을_경영하여","full":true},{"id":"noksoo","title":"청산은 내 뜻이요","author":"황진이","kind":"시조","theme":"사랑","lines":["청산은 내 뜻이요","녹수는 님의 정이","녹수 흘러간들","청산이야 변할손가","녹수도 청산을 못 잊어","울어 예어 가는고"],"meaning":"떠나는 님을 물에, 남은 자신을 산에 빗대니 흐르는 물소리마저 님의 울음처럼 들려요.","source":"https://www.joongang.co.kr/article/25173447","full":true},{"id":"eobusa","title":"어부사시사","author":"윤선도","kind":"시조","theme":"자연","lines":["앞개에 안개 걷고","뒷뫼에 해 비친다","배 떠라 배 떠라","밤물은 거의 지고","낮물이 밀어온다"],"meaning":"앞 포구의 안개가 걷히고 뒷산에 볕이 들자 물때를 맞춰 배를 띄우는 소리가 들려요.","source":"https://ko.wikisource.org/wiki/어부사시사","full":false},{"id":"johongsi","title":"조홍시가","author":"박인로","kind":"시조","theme":"그리움","lines":["반중 조홍감이","고와도 보이나다","유자 아니라도","품음직도 하다마는","품어 가 반기리 없을새","글로 설워하나이다"],"meaning":"소반 위에 곱게 익은 감을 보자, 품에 넣어 가져다드리면 반기셨을 부모님이 떠올라요.","source":"https://ko.wikisource.org/wiki/조홍시가","full":false},{"id":"sangchun","title":"상춘곡","author":"정극인","kind":"고전","theme":"봄","lines":["엊그제 겨울 지나","새봄이 돌아오니","도화 행화는","석양리에 피어 있고","녹양 방초는","세우 중에 푸르도다"],"meaning":"저녁 볕에 물든 복사꽃과 살구꽃, 가랑비에 한층 푸르러진 버들과 풀을 눈앞에 그려 보세요.","source":"https://ko.wikisource.org/wiki/상춘곡","full":false},{"id":"gukhwa","title":"국화야 너는 어이","author":"이정보","kind":"시조","theme":"마음","lines":["국화야 너는 어이","삼월 동풍 다 지내고","낙목한천에","네 홀로 피었느냐","아마도 오상고절은","너뿐인가 하노라"],"meaning":"잎이 다 진 뒤 서리 속에서도 꼿꼿이 피어난 국화에 지조를 지키는 사람의 모습을 담았어요.","source":"https://ko.wikisource.org/wiki/국화야_너는_어이","full":true},{"id":"dosan","title":"도산십이곡","author":"이황","kind":"시조","theme":"희망","lines":["청산은 어찌하여","만고에 푸르르며","유수는 어찌하여","주야에 그치지 아니는고","우리도 그치지 마라","만고상청 하리라"],"meaning":"늘 푸른 산과 밤낮없이 흐르는 물처럼 우리도 배움을 이어 가자는 다짐이에요.","source":"https://ko.wikisource.org/wiki/도산십이곡","full":false},{"id":"chotbul","title":"방 안에 켰는 촛불","author":"이개","kind":"시조","theme":"그리움","lines":["방 안에 켰는 촛불","눌과 이별하였관대","눈물을 흘리면서","속 타는 줄 모르는고","우리도 저 촛불 같아야","속 타는 줄 모르노라"],"meaning":"심지를 태우며 촛농을 흘리는 초에 말 못 할 이별의 슬픔을 겹쳐 보았어요.","source":"https://www.koreadaily.com/article/8741949","full":true},{"id":"ganghosasi","title":"강호사시가","author":"맹사성","kind":"시조","theme":"자연","lines":["강호에 가을이 드니","고기마다 살져 있다","소정에 그물 실어","흘려 띄워 던져 두고","이 몸이 소일해 옴도","역군은이샷다"],"meaning":"작은 배에 그물을 싣고 가을 강에서 느긋하게 보내는 하루도 임금의 은혜라며 고마워해요.","source":"https://ko.wikisource.org/wiki/강호사시가","full":false},{"id":"tanroga","title":"춘산에 눈 녹인 바람","author":"우탁","kind":"시조","theme":"봄","lines":["춘산에 눈 녹인 바람","건듯 불고 간 데 없네","저근덧 빌려다가","뿌리고자 머리 위에","귀밑에 해묵은 서리를","불려 볼까 하노라"],"meaning":"산의 눈을 녹인 봄바람을 잠깐 빌리면 귀밑에 하얗게 센 머리도 날려 보낼 수 있을까요?","source":"https://ko.wikisource.org/wiki/춘산에_눈_녹인_바람","full":true},{"id":"hunmin","title":"훈민가","author":"정철","kind":"시조","theme":"마음","lines":["어버이 살아 계실 제","섬길 일란 다 하여라","지나간 후면","애달프다 어찌하리","평생에 고쳐 못 할 일이","이뿐인가 하노라"],"meaning":"부모님과 함께할 수 있을 때 미뤄 둔 마음을 전하자는 당부예요.","source":"https://ko.wikisource.org/wiki/훈민가","full":false},{"id":"cheollyeong","title":"철령 높은 봉에","author":"이항복","kind":"시조","theme":"그리움","lines":["철령 높은 봉에","쉬어 넘는 저 구름아","고신 원루를","비 삼아 띄어다가","님 계신 구중심처에","뿌려 본들 어떠리"],"meaning":"귀양 가는 길에 만난 구름에게 눈물을 비로 바꿔 임금 계신 궁궐까지 전해 달라고 청해요.","source":"https://ko.wikisource.org/wiki/철령_높은_봉에","full":true},{"id":"jangsong","title":"이 몸이 죽어가서","author":"성삼문","kind":"시조","theme":"나라","lines":["이 몸이 죽어가서","무엇이 될꼬 하니","봉래산 제일봉에","낙락장송 되어 있어","백설이 만건곤할 제","독야청청하리라"],"meaning":"온 세상이 눈에 덮여도 홀로 푸른 소나무처럼 끝까지 뜻을 지키고 싶다는 노래예요.","source":"https://www.imaeil.com/page/view/2010010907312998886","full":true}];
+/* A single, order-independent Hangul tracing pad. */
+function mountTrace(canvas, char, opts = {}) {
+  const n = 160, scale = 4, size = n * scale;
+  const originalTouch = canvas.style.touchAction;
+  canvas.style.touchAction = 'none';
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+  const sheet = canvas.ownerDocument.createElement('canvas');
+  sheet.width = sheet.height = size;
+  const ink = sheet.getContext('2d', {willReadFrequently:true});
+  ink.scale(scale, scale);
+  const face = " 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+  ink.font = '600 140px' + face;
+  const measure = ink.measureText(char);
+  const w = measure.actualBoundingBoxLeft + measure.actualBoundingBoxRight;
+  const h = measure.actualBoundingBoxAscent + measure.actualBoundingBoxDescent;
+  const ratio = Math.min(1.12, 124 / (Math.max(w, h) || 140));
+  ink.font = '600 ' + (140 * ratio) + 'px' + face;
+  const m = ink.measureText(char);
+  const x = (n + m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2;
+  const y = (n + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+  ink.fillStyle = '#c6bdb1';
+  ink.fillText(char, isFinite(x) ? x : (n - m.width) / 2, isFinite(y) ? y : n * .8);
+  const strokes = [];
+  let active = null, ended = false;
+  let result = {percent:0, ok:false, strokes:0};
+
+  // Chamfer distances on a small grid. A unit step costs 3, a diagonal 4.
+  // Leaves enough room for the width of a fingertip without requiring stroke order.
+  function distance(mask) {
+    const d = new Uint16Array(n*n);
+    for (let i = 0; i < d.length; i++) {
+      const x = i % n;
+      d[i] = mask[i] ? 0 : Math.min(
+        x ? d[i-1]+3 : 999, i>=n ? d[i-n]+3 : 999,
+        x && i>=n ? d[i-n-1]+4 : 999, x<n-1 && i>=n ? d[i-n+1]+4 : 999);
+    }
+    for (let i = d.length-1; i>=0; i--) {
+      const x = i % n, below = i < d.length-n;
+      d[i] = Math.min(d[i], x<n-1 ? d[i+1]+3 : 999, below ? d[i+n]+3 : 999,
+        x && below ? d[i+n-1]+4 : 999, x<n-1 && below ? d[i+n+1]+4 : 999);
+    }
+    return d;
+  }
+
+  function buildTarget() {
+    const pixels = ink.getImageData(0,0,size,size).data;
+    const template = new Uint8Array(n*n), regions = new Uint8Array(n*n);
+    const points = [], weights = new Array(9).fill(0);
+    let left=n, top=n, right=0, bottom=0, perimeter=0;
+    for (let y=0; y<n; y++) for (let x=0; x<n; x++) {
+      if (pixels[((y*scale+2)*size + x*scale+2)*4+3] < 100) continue;
+      const i = y*n+x;
+      points.push(i);
+      template[i] = 1;
+      left = Math.min(x,left); right = Math.max(x,right);
+      top = Math.min(y,top); bottom = Math.max(y,bottom);
+    }
+    // Keep any one part of the letter from carrying the whole score.
+    for (const i of points) {
+      const col = Math.floor((i%n-left)*3 / (right-left+1));
+      const row = Math.floor((Math.floor(i/n)-top)*3 / (bottom-top+1));
+      regions[i] = row*3 + col;
+      weights[regions[i]]++;
+      perimeter += 4 - template[i-1] - template[i+1] - template[i-n] - template[i+n];
+    }
+    return {points, weights, regions, ideal:perimeter/2, dist:distance(template)};
+  }
+  const target = buildTarget();
+
+  function score() {
+    const count = strokes.length;
+    if (!count || !target.points.length) return {percent:0,ok:false,strokes:count};
+    const path = new Uint8Array(n*n);
+    let near = 0, length = 0, cells = 0;
+    // Resample, so pen speed and the device's touch sampling rate don't affect scoring.
+    for (const stroke of strokes) {
+      let a = stroke[0];
+      for (const b of stroke) {
+        const dx = b.x-a.x, dy = b.y-a.y, len = Math.hypot(dx,dy);
+        length += len;
+        const steps = Math.max(1, Math.ceil(len*1.5));
+        for (let k=1; k<=steps; k++) {
+          const i = Math.floor(a.y+dy*k/steps)*n + Math.floor(a.x+dx*k/steps);
+          if (path[i]) continue;
+          path[i] = 1;
+          cells++;
+          const gap = target.dist[i] / 3;
+          near += Math.max(0, Math.min(1, (10-gap)/8));
+        }
+        a = b;
+      }
+    }
+    const d = distance(path), byRegion = new Array(9).fill(0);
+    let covered = 0, weakest = 1;
+    for (const i of target.points) {
+      if (d[i] > 33) continue;
+      covered++;
+      byRegion[target.regions[i]]++;
+    }
+    target.weights.forEach((weight,j) => {
+      if (weight >= target.points.length*.06) weakest = Math.min(weakest, byRegion[j]/weight);
+    });
+    const coverage = covered / target.points.length;
+    const precision = near / Math.max(1,cells);
+    const enough = length / Math.max(1,target.ideal);
+    const tidy = cells / Math.max(1,target.ideal);
+    // Dense letters leave little white space even for random strokes.
+    const minPrecision = Math.max(.74, Math.min(.88, .61 + target.points.length/23500));
+    const ok = coverage >= .74 && weakest >= .3 && precision >= minPrecision && enough >= .34 && tidy <= 2.4;
+    const progress = Math.min(coverage/.74, precision/minPrecision, enough/.34, 2.4/tidy, .8+weakest*.66);
+    return {percent:ok ? 100 : Math.min(99, Math.round(progress*100)), ok, strokes:count};
+  }
+  function paintStroke(stroke) {
+    const p = stroke[0];
+    ctx.beginPath();
+    if (stroke.length === 1) {
+      ctx.arc(p.x, p.y, ctx.lineWidth/2, 0, 2*Math.PI);
+      ctx.fill();
+      return;
+    }
+    ctx.moveTo(p.x,p.y);
+    for (let i=1; i<stroke.length-1; i++) {
+      const a = stroke[i], b = stroke[i+1];
+      ctx.quadraticCurveTo(a.x, a.y, (a.x+b.x)/2, (a.y+b.y)/2);
+    }
+    const last = stroke[stroke.length-1];
+    ctx.lineTo(last.x,last.y);
+    ctx.stroke();
+  }
+  function repaint() {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0,0,n,n);
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = '#e6e1d9';
+    ctx.lineWidth = .85;
+    ctx.setLineDash([3,3]);
+    ctx.beginPath();
+    ctx.moveTo(0,n/2); ctx.lineTo(n,n/2);
+    ctx.moveTo(n/2,0); ctx.lineTo(n/2,n);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.drawImage(sheet,0,0,n,n);
+    ctx.fillStyle = ctx.strokeStyle = '#1e5045';
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.lineWidth = 6.8;
+    for (const stroke of strokes) paintStroke(stroke);
+  }
+  function changed() {
+    repaint();
+    result = score();
+    opts.onChange?.({...result});
+  }
+  function append(e) {
+    const box = canvas.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    const bound = v => Math.min(n-.01, Math.max(0,v));
+    const stroke = strokes[strokes.length-1];
+    const samples = e.type === 'pointermove' && e.getCoalescedEvents?.();
+    for (const s of samples?.length ? samples : [e]) {
+      const x=bound((s.clientX-box.left)*n/box.width);
+      const y=bound((s.clientY-box.top)*n/box.height);
+      const prev = stroke[stroke.length-1];
+      if (prev && Math.hypot(prev.x-x,prev.y-y)<.4) continue;
+      stroke.push({x,y});
+    }
+  }
+  function detach() {
+    const id = active;
+    active = null;
+    if (id !== null && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+  }
+  function pointer(e) {
+    if (e.type === 'pointerdown') {
+      if (active !== null || e.button !== 0) return;
+      e.preventDefault();
+      active = e.pointerId;
+      canvas.setPointerCapture(active);
+      strokes.push([]);
+      append(e);
+      if (!strokes[strokes.length-1].length) { strokes.pop(); detach(); return; }
+      repaint();
+    } else if (active === e.pointerId) {
+      if (e.type === 'pointermove') { append(e); repaint(); return; }
+      if (e.type === 'pointerup') append(e);
+      detach();
+      changed();
+    }
+  }
+  const events = ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'];
+  for (const event of events) canvas.addEventListener(event,pointer);
+  repaint();
+  return {
+    undo() { if (!ended) { detach(); strokes.pop(); changed(); } },
+    clear() { if (!ended) { detach(); strokes.length=0; changed(); } },
+    check() { return active === null ? {...result} : score(); },
+    destroy() {
+      if (ended) return;
+      ended = true;
+      for (const event of events) canvas.removeEventListener(event,pointer);
+      detach();
+      canvas.style.touchAction = originalTouch;
+      sheet.width = sheet.height = 0;
+    }
+  };
+}
+
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)], main=$('#main'), sheet=$('#sheet');
+const paths={
+ sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.5 4.5 6 6m12 12 1.5 1.5m-15 0L6 18M18 6l1.5-1.5"/>',
+ book:'<path d="M12 6C9 3.7 5 3 2 4v15c3-.9 7-.2 10 2 3-2.2 7-2.9 10-2V4c-3-1-7-.3-10 2v15"/>',
+ calendar:'<rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M7 2v5m10-5v5M3 10h18m-13 5 3 3 5-5"/>',
+ mark:'<path d="M6 3.9A1.9 1.9 0 0 1 7.9 2h8.2A1.9 1.9 0 0 1 18 3.9V22l-6-4.5L6 22Z"/>',
+ sound:'<path d="M3 9h4l5-5v16l-5-5H3Zm13-2a7 7 0 0 1 0 10m3-13a11 11 0 0 1 0 16"/>',
+ mute:'<path d="M3 9h4l5-5v16l-5-5H3Zm13 0 6 6m0-6-6 6"/>',
+ play:'<path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="5" height="8" rx="2"/><rect x="16" y="12" width="5" height="8" rx="2"/>',
+ stop:'<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>',
+ pen:'<path d="m4 16 13-13a2.1 2.1 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-6 2zM14 6l4 4M4 16l4 4"/>',
+ feather:'<path d="M2 22 15 9M6 18V11L14 3a5 5 0 0 1 7 7l-2.5 2.5H14l2.7 1.8L13 18Z"/>',
+ flower:Array.from({length:5},(_,i)=>'<path fill="currentColor" stroke="none" transform="rotate('+i*72+' 12 12)" d="M12 11C7 9 6 3 10 1L12 2.5 14 1C18 3 17 9 12 11Z"/>').join('')+'<circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>',
+ check:'<path d="m4 13 5 5L20 6"/>', x:'<path d="M5 5l14 14M19 5 5 19"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ blank:'<rect x="3" y="4" width="18" height="16" rx="3" stroke-dasharray="3 3"/><path d="M9 10a3 3 0 1 1 4.5 2.6q-1.5.7-1.5 1.7m0 2.3v.2"/>',
+ keyboard:'<rect x="1.5" y="5" width="21" height="14" rx="2.5"/><path d="M5 9h.2m3.3 0h.2m3.3 0h.2m3.3 0h.2m3.3 0h.2M5 12h.2m3.3 0h.2m3.3 0h.2m3.3 0h.2m3.3 0h.2M8 15.5h8"/>',
+ find:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',
+ hint:'<path d="M9 17c0-4-4-3-4-9a7 7 0 1 1 14 0c0 6-4 5-4 9Zm1 4h4"/>',
+ reset:'<path d="M4 11a8 8 0 1 1 1 6M4 5v6h6"/>',
+ undo:'<path d="M3 9h11a6 6 0 0 1 0 12H9M8 4 3 9l5 5"/>',
+ card:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 5-6 4 5"/>',
+ copy:'<rect x="8" y="8" width="13" height="14" rx="2"/><path d="M16 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1"/>',
+ list:'<path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3"/>'
+};
+const icon=(id,size=23,filled=false)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="'+(filled?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+paths[id]+'</svg>';
+const btn=(cmd,html,cls='',label='',extra='')=>'<button type="button" class="'+cls+'" data-cmd="'+cmd+'" '+(label?'aria-label="'+label+'" title="'+label+'"':'')+' '+extra+'>'+html+'</button>';
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const poem=id=>poems.find(x=>x.id===id), flat=s=>s.normalize().replace(/[^가-힣]/g,''), shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const stamps=[['first','첫 완성','한 편 완성'],['today','오늘의 시','오늘의 시 완성'],['three','세 편 모으기','서로 다른 세 편 완성'],['classic','옛시 한 수','시조 한 수 완성'],['memory','기억의 힘','힌트 없이 완성'],['perfect','한 번에 척척','틀리지 않고 완성'],['type','타자 달인','따라 치기로 완성'],['blank','낱말 박사','빈칸 맞히기로 완성'],['hand','붓글씨','손글씨로 완성'],['ten','열 편 모으기','서로 다른 열 편 완성'],['stars','별 모으기','별 스무 개 획득'],['all','시집 한 권','모든 작품 완성']];
+function earn(p,a){
+ const n=Object.keys(s.done).length;
+ s.attempts++;s.sumAcc+=a;
+ const achieved={first:true,today:p.id===daily().id,three:n>=3,classic:p.kind==='시조',memory:!g.hints,perfect:!g.mistakes,type:g.mode==='type'&&!g.mixed,blank:g.mode==='blank'&&!g.mixed,hand:g.mode==='hand'&&!g.mixed,ten:n>=10,stars:s.stars>=20,all:n===poems.length};
+ const fresh=stamps.filter(([id])=>!s.wins.includes(id)&&achieved[id]);s.wins.push(...fresh.map(row=>row[0]));return fresh
+}
+function badges(){
+ return '<details class="badges"><summary>모은 도장 '+s.wins.length+' / '+stamps.length+'개</summary><div>'+stamps.map(([id,title,hint])=>'<div class="'+(s.wins.includes(id)?'earned':'')+'">'+icon('flower',30)+'<b>'+title+'</b><span>'+(s.wins.includes(id)?'획득 · ':'')+hint+'</span></div>').join('')+'</div></details>'
+}
+const key='everpine.poems.v2', day=()=>{let d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)};
+let s={size:0,sound:true,first:day(),mode:'tile',fav:[],done:{},days:{},drafts:{},history:[],lines:0,stars:0,wins:[],attempts:0,sumAcc:0};
+try{Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
+function persist(){try{localStorage.setItem(key,JSON.stringify(s))}catch{$('#storage').hidden=false}}
+persist();
+let view='home',filter='전체',query='',bookScroll=0,g=null,trace=null,screenPoem=null,toastTimer,voice=null,audioCtx=null,lastResult=null,cardURL='',locked=false;
+const firstWeek=['jindallae','seosi','cheongpodo','hyangsu','byeol','dongjitdal','eommaya'];
+const schedule=firstWeek.map(poem).concat(Array.from({length:poems.length},(_,i)=>poems[i*13%poems.length]).filter(p=>!firstWeek.includes(p.id)));
+const daily=()=>schedule[((day()-s.first)%schedule.length+schedule.length)%schedule.length];
+const idArt=id=>['byeol','seosi','mystery','gilYoon','dongjitdal','dajeongga','easypoem','chohon','snowmap','chotbul'].includes(id)?0:['cheongpodo','saeroungil','ooga','eobusa','sanyuhwa','dosan','yejeonen'].includes(id)?1:['hyangsu','gohyang','dongchang','eommaya','namchang','choryeo','ganghosasi','johongsi','narutbae','ganeungil'].includes(id)?2:['봄','사랑','그리움'].includes(poem(id).theme)?3:poems.findIndex(p=>p.id===id)%3;
+function warn(text){clearTimeout(toastTimer);let el=$('#notice');el.textContent=text;el.classList.add('show');toastTimer=setTimeout(()=>el.classList.remove('show'),2450)}
+function sound(on=true){
+ if(!s.sound)return;
+ try{const c=audioCtx||(audioCtx=new (window.AudioContext||window.webkitAudioContext)());if(c.state==='suspended')c.resume();
+ const o=c.createOscillator(),v=c.createGain(),t=c.currentTime;o.type='sine';o.frequency.value=on?696:304;
+ o.frequency.exponentialRampToValueAtTime(on?540:240,t+.1);v.gain.setValueAtTime(.045,t);v.gain.exponentialRampToValueAtTime(.0002,t+.145);o.connect(v);v.connect(c.destination);o.start(t);o.stop(t+.15)}catch{}
+}
+function stopVoice(){if(voice){voice=null;speechSynthesis.cancel()}all('[data-cmd^="listen:"]').forEach(b=>{b.innerHTML=icon('play');b.setAttribute('aria-label','시 듣기');b.title='시 듣기'})}
+function listen(p,b){
+ const had=voice;stopVoice();if(had)return;
+ if(!('speechSynthesis'in window)){warn('이 기기에서는 낭독을 지원하지 않아요.');return}
+ const u=voice=new SpeechSynthesisUtterance((view==='play'&&!sheet.open?[line()]:p.lines).join('. '));u.lang='ko-KR';u.rate=.83;
+ const kr=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ko'));if(kr)u.voice=kr;
+ u.onend=()=>{if(voice===u)stopVoice()};u.onerror=()=>{if(voice===u){stopVoice();warn('기기의 한국어 음성을 확인해 주세요.')}};
+ b.innerHTML=icon('stop');b.title='낭독 멈추기';b.setAttribute('aria-label',b.title);speechSynthesis.speak(u)
+}
+function saveBtn(p,cls='save'){
+ const has=s.fav.includes(p.id);
+ return btn('save:'+p.id,icon('mark',23,has),cls+(has?' active':''),p.title+(has?' 책갈피 해제':' 책갈피 추가'),'aria-pressed="'+has+'"')
+}
+const audioBtn=p=>btn('listen:'+p.id,icon('play'),'round','시 듣기');
+const navs=[['home','sun','오늘의 시'],['book','book','시 모음'],['record','calendar','내 기록']];
+function topBar(){
+ document.body.dataset.size=s.size;
+ document.body.classList.toggle('playing',view==='play');
+ $('#top').innerHTML='<div class="topin">'+btn('home','<span class="seal" aria-hidden="true">詩</span>명시 따라쓰기','brand','명시 따라쓰기 첫 화면')+
+ '<nav class="nav" aria-label="주 메뉴">'+navs.map(([id,i,t])=>btn(id,icon(i)+t,'','',id===view?'aria-current="page"':'')).join('')+'</nav><div class="tools">'+
+ btn('size','<span class="aa"><small>가</small>가</span><span class="toolword">글자 크기</span>','tool','글자 크기 조절')+
+ btn('sound',icon(s.sound?'sound':'mute',23),'tool only',s.sound?'효과음 끄기':'효과음 켜기','aria-pressed="'+s.sound+'"')+'</div></div>'
+}
+function closeSheet(){cardTask++;stopVoice();if(sheet.open)sheet.close();sheet.innerHTML='';screenPoem=null}
+function showSheet(html,cls=''){
+ stopVoice();sheet.innerHTML='<div class="sheetBox '+cls+'">'+html+'</div>';if(!sheet.open)sheet.showModal();sheet.scrollTop=0
+}
+const closeBtn=()=>btn('close',icon('x'),'close','닫기');
+const modalHead=title=>'<div class="bar"><h2>'+title+'</h2>'+closeBtn()+'</div>';
+function sizeDialog(){
+ showSheet(modalHead('글자 크기')+'<div class="choice">'+['보통','크게','아주 크게'].map((x,i)=>btn('sizeSet:'+i,x,'btn '+(i===s.size?'sel':''),'','aria-pressed="'+(i===s.size)+'"')).join('')+'</div><div class="verse">산에는 꽃 피네<br>꽃이 피네</div><p>시구와 글자판에 적용됩니다.</p><div class="btns">'+btn('close','확인','btn primary')+'</div>')
+}
+function week(){
+ let d=day(),start=d-(new Date().getDay()+6)%7,count=0;
+ const days=Array.from('월화수목금토일').map((name,i)=>{
+ const n=start+i,ok=s.days[n];if(ok)count++;
+ return '<div aria-label="'+name+'요일 '+(ok?'출석':'미완료')+'" class="day '+(d===n?'today ':'')+(ok?'done':'')+'"><span>'+name+'</span><div class="mark">'+icon(ok?'flower':d===n?'pen':'flower',ok?29:21)+'</div></div>'
+ }).join('');
+ return '<div class="week"><div><h2 class="row">'+icon('calendar',24)+'이번 주 도장 <span class="red">'+count+'일</span></h2><p>'+(s.days[d]?'오늘도 도장을 찍었어요.':'한 줄만 써도 도장을 받아요.')+'</p></div><div class="days">'+days+'</div></div>'
+}
+function act(p){return '<div class="btns">'+btn('start:'+p.id,icon('feather',24)+(s.drafts[p.id]?'이어서 쓰기':'따라 쓰기'),'btn primary')+btn('short:'+p.id,'한 줄만 쓰기','btn')+'</div>'}
+function recommend(p){return btn('read:'+p.id,'<b class="'+(p.title.length>7?'long':'')+'">'+p.title+'</b><span>'+p.author+'</span>','rec art'+idArt(p.id))}
+function home(){
+ const p=daily(),pool=['byeol','cheongpodo','hyangsu','moran','seosi','saeroungil','eommaya','ganeungil','dongjitdal','sanyuhwa','gohyang','springyoon'];
+ const offset=((day()-s.first)%4+4)%4*3,ids=[...pool.slice(offset),...pool.slice(0,offset)].filter(id=>id!==p.id).sort((a,b)=>Number(!!s.done[a])-Number(!!s.done[b]));
+ let prev=Object.values(s.drafts).filter(x=>x.id!==p.id).sort((a,b)=>b.when-a.when)[0];
+ main.innerHTML='<section class="hero"><div class="copy"><div class="tag">'+icon('flower',22)+'오늘의 시</div><div class="name"><h1 class="'+(p.title.length>6?'long':'')+'">'+p.title+'</h1><span class="poet">'+p.author+'</span></div><div class="verse">'+p.lines.slice(0,3).join('<br>')+'</div>'+act(p)+'</div><div class="heroTools">'+audioBtn(p)+saveBtn(p,'round')+'</div></section>'+
+ (prev?btn('start:'+prev.id,icon('pen')+'<span>'+poem(prev.id).title+' · '+(prev.index+1)+'번째 줄</span>이어서 쓰기','resume'):'')+
+ '<div class="heading"><h2>추천 명시</h2>'+btn('book','전체 보기 '+icon('grid',18),'lite')+'</div><section class="recs">'+ids.slice(0,3).map(id=>recommend(poem(id))).join('')+'</section>'+week()
+}
+function item(p){return '<div class="item">'+btn('read:'+p.id,'<span aria-hidden="true" class="thumb art art'+idArt(p.id)+'"></span><span><b>'+p.title+'</b><span class="meta">'+p.author+' · '+p.lines.length+'줄'+(p.full?'':' · 발췌')+(s.drafts[p.id]?' · 쓰는 중':s.done[p.id]?' · 완성':'')+'</span></span>','openItem')+saveBtn(p)+'</div>'}
+const filters=['전체','현대시','시조','고전','책갈피','쓰는 중','완성'];
+function book(){
+ main.innerHTML='<div class="bar book"><h1>시 모음</h1><div class="search">'+icon('find')+'<input id="search" type="search" autocomplete="off" aria-label="시 제목, 시인 또는 시구 검색" placeholder="시 제목, 시인 또는 시구 검색" value="'+esc(query)+'"></div></div><div class="pills">'+filters.map(x=>btn('filter:'+x,(x==='책갈피'?icon('mark',18):'')+x,filter===x?'sel':'','','aria-pressed="'+(filter===x)+'"')).join('')+'</div><div class="intro" id="count" aria-live="polite"></div><div id="list" class="catalog"></div>';
+ $('#search').oninput=e=>{query=e.target.value;listBook()};listBook()
+}
+function listBook(){
+ let needle=query.replace(/\s/g,'');
+ const found=poems.filter(p=>(filter==='전체'||filter===p.kind||filter==='책갈피'&&s.fav.includes(p.id)||filter==='완성'&&s.done[p.id]||filter==='쓰는 중'&&s.drafts[p.id])&&[p.author,p.title,p.theme,...p.lines].join('').replace(/\s/g,'').includes(needle));
+ $('#count').innerHTML='<strong>'+found.length+'편</strong>제목을 누르면 시와 해설을 볼 수 있어요.';
+ $('#list').innerHTML=found.map(item).join('')||'<div class="nothing">'+(query?'검색한 시를 찾지 못했어요.':filter==='책갈피'?'마음에 드는 시 옆의 책갈피를 눌러 보세요.':'아직 해당하는 작품이 없어요.')+btn('all','모든 시 보기','btn')+'</div>'
+}
+function meaning(p){return '<div class="note"><b>시의 뜻</b><p>'+p.meaning+'</p></div>'}
+function readPoem(p){
+ screenPoem=p;showSheet('<div class="bar"><div class="inline">'+audioBtn(p)+saveBtn(p)+'</div>'+closeBtn()+'</div><h2 class="serif">'+p.title+'</h2><div class="meta">'+p.author+' · '+p.kind+' · '+p.lines.length+'줄 · '+(p.full?'전문':'발췌')+'</div><div class="verse">'+p.lines.join('<br>')+'</div>'+meaning(p)+'<div class="credit">따라 쓰기 쉽도록 표기와 줄바꿈을 다듬었습니다. '+(p.source?'<a href="'+esc(p.source)+'" rel="noopener noreferrer" target="_blank">작품 출처</a>':'')+'</div>'+act(p),'reading')
+}
+function stats(a){return '<div class="stats">'+a.map(([n,t])=>'<div><b>'+n+'</b><span>'+t+'</span></div>').join('')+'</div>'}
+function record(){
+ const n=Object.keys(s.done).length,history=[...new Set(s.history)].map(poem).filter(Boolean);
+ const levels=[[0,'새싹 시인'],[1,'첫걸음 시인'],[3,'글벗'],[7,'시집 주인'],[15,'명시 수집가'],[30,'시인'],[45,'큰 시인'],[60,'명시 대가']];
+ const level=levels.filter(([v])=>v<=n).pop(),next=levels.find(([v])=>v>n);
+ main.innerHTML='<div class="bar"><h1>내 기록</h1>'+btn('filter:책갈피',icon('mark',21)+'책갈피 '+s.fav.length,'lite')+'</div>'+
+ stats([[n+'편','완성한 시'],[s.lines+'줄','따라 쓴 줄'],[Object.keys(s.days).length+'일','도장 받은 날']])+week()+
+ '<section class="level"><div class="heading"><h2>'+level[1]+'</h2><span class="muted">별 '+s.stars+'개'+(s.attempts?' · 평균 '+Math.round(s.sumAcc/s.attempts)+'%':'')+'</span></div><div class="rail"><i style="width:'+n/poems.length*100+'%"></i></div><div class="bar"><span>'+(next?next[0]-n+'편 더 쓰면 ‘'+next[1]+'’':'모든 작품을 완성했어요!')+'</span><b>'+n+' / '+poems.length+'편</b></div></section>'+badges()+'<div class="heading"><h2>최근 쓴 시</h2>'+btn('filter:완성','완성한 시 보기','lite')+'</div><div class="catalog">'+(history.slice(0,6).map(item).join('')||'<div class="nothing">오늘의 시로 첫 도장을 받아 보세요.'+btn('home','오늘의 시 보기','btn primary')+'</div>')+'</div><p class="credit">기록은 이 기기의 현재 브라우저에 저장됩니다.</p>'
+}
+const modes=[['tile','grid','글자 고르기'],['hand','pen','손글씨'],['type','keyboard','따라 치기'],['blank','blank','빈칸 맞히기']];
+const line=()=>poem(g.id).lines[g.index], chars=()=>flat(line()), limit=()=>g.short?1:poem(g.id).lines.length;
+function dispose(){if(trace){trace.destroy();trace=null}stopVoice()}
+function keep(){
+ if(!g||g.short||locked)return;
+ if(g.index||g.at||g.typed){s.drafts[g.id]={...g,when:Date.now(),elapsed:g.elapsed+Date.now()-g.start};s.history=[g.id,...s.history.filter(x=>x!==g.id)];persist()}else if(s.drafts[g.id]){delete s.drafts[g.id];persist()}
+}
+function go(next,restore=false){
+ if(view==='play'){keep();dispose();g=null}
+ closeSheet();locked=false;view=next;topBar();
+ if(view==='home')home();else if(view==='record')record();else if(view==='book')book();
+ window.scrollTo(0,restore?bookScroll:0);main.focus({preventScroll:true})
+}
+function start(id,short=false,fresh=false){
+ dispose();closeSheet();if(view==='book')bookScroll=window.scrollY;
+ const origin=g?.origin||(['book','record'].includes(view)?view:'home');
+ const draft=!short&&!fresh&&s.drafts[id];if(fresh&&!short){delete s.drafts[id];persist()}
+ g={id,index:0,at:0,typed:'',short,mode:s.mode,hints:0,mistakes:0,correct:0,elapsed:0,...draft,start:Date.now(),origin};
+ view='play';locked=false;topBar();draw();window.scrollTo(0,0);main.focus({preventScroll:true})
+}
+function draw(){
+ dispose();
+ const p=poem(g.id);
+ main.innerHTML='<section class="play"><div class="playhead">'+btn('leave',icon('x',21)+'나가기','lite')+'<h1>'+p.title+'</h1><div class="inline">'+audioBtn(p)+saveBtn(p)+'</div></div><div class="modes" role="group" aria-label="쓰기 방식">'+modes.map(([id,i,t])=>btn('mode:'+id,icon(i,22)+t,g.mode===id?'sel':'','','aria-pressed="'+(g.mode===id)+'"')).join('')+'</div><div class="board"><div class="lead"><span>'+(g.short?'한 줄 연습':(g.index+1)+' / '+limit()+'줄')+'</span><div class="rail"><i id="progress"></i></div><span id="countChar"></span></div><div class="target" id="target"></div><div id="game"></div><div class="foot">'+(g.mode!=='hand'?btn('hint',icon('hint',20)+'힌트'):'')+btn('meaning',icon('book',20)+'시의 뜻')+btn('restart',icon('reset',20)+'처음부터')+'</div></div>'+(g.index>0?'<details class="history"><summary>지금까지 쓴 '+g.index+'줄 보기</summary><div class="verse">'+p.lines.slice(0,g.index).join('<br>')+'</div></details>':'')+'</section>';
+ if(g.mode==='tile')tile();if(g.mode==='type')typeLine();if(g.mode==='blank')blank();if(g.mode==='hand')hand();
+ update();
+}
+const helpHtml=text=>'<div class="helper" id="helper" role="status">'+text+'</div>';
+function feedback(msg,state=''){const h=$('#helper');if(h){h.textContent=msg;h.className='helper '+state}}
+function update(){
+ if(!g||!$('#progress'))return;
+ const c=chars(),pos=g.at;
+ $('#progress').style.width=(g.index+pos/c.length)/limit()*100+'%';
+ $('#countChar').textContent=g.mode==='blank'?'낱말 찾기':pos+' / '+c.length+'자';
+ if(g.mode==='blank')return;
+ let k=0;
+ $('#target').innerHTML=line().split(' ').map(w=>'<span>'+[...w].map(ch=>!flat(ch)?ch:'<i class="'+(k++<pos?'past':k-1===pos&&g.mode!=='type'?'current':'')+'">'+ch+'</i>').join('')+'</span>').join(' ');
+ if(!$('#slots'))return;
+ k=0;$('#slots').innerHTML=line().split(' ').map(w=>'<span class="word">'+[...flat(w)].map(ch=>'<i class="'+(k===pos?'cursor':'')+'">'+(k++<pos?ch:'')+'</i>').join('')+'</span>').join('')
+}
+function tile(){
+ let a=[...chars()],sh=shuffle(a);if(sh.join('')===a.join(''))sh.push(sh.shift());
+ let filled=a.slice(0,g.at);
+ const cols=Math.min(a.length, a.length>12?5:a.length===9?3:4);
+ $('#game').innerHTML='<div id="slots" class="slots"></div>'+helpHtml('위의 시를 보고 순서대로 글자를 눌러 보세요.')+'<div class="keys" style="--cols:'+cols+'">'+sh.map(ch=>{const idx=filled.indexOf(ch),used=idx!==-1;if(used)filled.splice(idx,1);return btn('tile:'+ch,used?'':ch,used?'key used':'key','','data-ch="'+ch+'" '+(used?'disabled':''))}).join('')+'</div>'
+}
+function bad(b,msg){g.mistakes++;feedback(msg,'no');sound(false);if(b){b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),420)}}
+function takeChar(ch,b){
+ if(ch!==chars()[g.at]){bad(b,'다음 글자는 ‘'+chars()[g.at]+'’입니다. 다시 골라 보세요.');return}
+ all('.hinted').forEach(x=>x.classList.remove('hinted'));b.disabled=true;b.innerHTML='';b.className='key used';advanceChar()
+}
+function advanceChar(){
+ g.at++;g.correct++;update();sound();if(g.at===chars().length){finishLine();return}
+ keep();if(g.mode==='hand'){trace.destroy();trace=null;hand()}else feedback('다음 글자는 ‘'+chars()[g.at]+'’입니다.','ok')
+}
+function hand(){
+ $('#game').innerHTML=helpHtml('흐린 글자를 손가락이나 마우스로 따라 써 보세요.')+'<canvas id="hand" aria-label="손글씨 '+chars()[g.at]+' 따라 쓰기"></canvas><div class="handbar">'+btn('undo',icon('undo',21),'btn','한 획 되돌리기')+btn('clear','지우기','btn')+btn('ink',(g.at===chars().length-1?'줄 완성':'다음 글자'),'btn primary')+'</div>';
+ trace=mountTrace($('#hand'),chars()[g.at],{onChange:({ok,percent,strokes})=>{feedback(ok?'잘 썼어요. 아래 버튼을 눌러 주세요.':strokes?'따라 쓴 정도 '+percent+'% · 남은 획을 채워 주세요.':'흐린 글자를 따라 써 보세요.',ok?'ok':'');$('[data-cmd="ink"]').classList.toggle('green',ok)}})
+}
+function typeLine(){
+ $('#game').innerHTML='<div class="typebox"><input id="typing" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="시구 따라 치기" placeholder="여기에 입력하세요" value="'+esc(g.typed)+'">'+btn('confirm','확인','btn primary')+'</div>'+helpHtml('띄어쓰기와 문장 부호는 생략해도 됩니다.');
+ const t=$('#typing');t.addEventListener('input',()=>{g.typed=t.value;let a=flat(t.value);g.at=0;while(g.at<chars().length&&a[g.at]===chars()[g.at])g.at++;update();keep();feedback(a===chars()?'확인을 눌러 주세요.':'띄어쓰기와 문장 부호는 생략해도 됩니다.',a===chars()?'ok':'')});
+ t.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();verifyType()}})
+}
+function verifyType(){
+ const a=$('#typing').value.normalize().replace(/[\s,.!?·'"“”‘’]/g,'');
+ if(a===chars()){g.correct+=chars().length;g.at=chars().length;update();sound();finishLine()}
+ else{let i=0;while(i<chars().length&&a[i]===chars()[i])i++;bad(null,i<chars().length?(i+1)+'번째 글자 ‘'+chars()[i]+'’부터 확인해 보세요.':'마지막 글자 뒤를 확인해 보세요.');$('#typing').focus()}
+}
+let answer='';
+function blank(){
+ let w=line().split(' '),j=w.findIndex(x=>flat(x).length>=2);
+ if(j===-1)j=0;
+ const valid=w.map((x,i)=>flat(x).length>=2?i:-1).filter(i=>i>=0);
+ if(valid.length)j=valid[(g.index+1)%valid.length];
+ let word=flat(w[j]);if(w.length===1&&word.length>2){answer=word.slice(-2);w[j]=word.slice(0,-2)}else{answer=word;w[j]=''}
+ w[j]+='<span class="gap">?</span>';
+ $('#target').innerHTML=w.join(' ');
+ const opts=new Set([answer]),pool=shuffle(poems.flatMap(p=>p.lines.flatMap(t=>t.split(' ').map(flat))).filter(x=>x.length===answer.length&&!line().includes(x)));
+ for(let x of [...pool,'그리움','하늘','고향','꽃잎']){if(opts.size===4)break;opts.add(x)}
+ $('#game').innerHTML=helpHtml('빈칸에 어울리는 말을 골라 보세요.')+'<div class="keys answers" style="--cols:2">'+shuffle([...opts]).map(x=>btn('pick:'+x,x,'key','','data-ch="'+x+'"')).join('')+'</div>'
+}
+function hint(){
+ if(g.mode==='hand')return;
+ g.hints++;if(g.mode==='type'){feedback('다음은 ‘'+(chars().slice(g.at,g.at+3)||'확인')+'’입니다.');$('#typing').focus();return}
+ const ch=g.mode==='tile'?chars()[g.at]:answer;
+ const chosen=all('.key:not(:disabled)').find(x=>x.dataset.ch===ch);if(chosen)chosen.classList.add('hinted');feedback('‘'+ch+'’을 눌러 보세요.','ok')
+}
+function finishLine(){
+ const now=g;
+ s.lines++;s.days[day()]=(s.days[day()]||0)+1;s.history=[g.id,...s.history.filter(x=>x!==g.id)];
+ g.index++;g.at=0;g.typed='';const complete=g.index===limit();
+ if(complete&&!g.short)delete s.drafts[g.id];else if(!complete)keep();
+ if(complete){
+ const pts=g.mistakes===0&&g.hints===0?3:g.mistakes<=3?2:1;
+ const accuracy=Math.round(g.correct/Math.max(1,g.correct+g.mistakes)*100);
+ const elapsed=Math.max(1,Math.round((g.elapsed+Date.now()-g.start)/1000));
+ let earned=[];if(!g.short){s.done[g.id]=Math.max(pts,s.done[g.id]||0);s.stars=Object.values(s.done).reduce((a,b)=>a+b,0);earned=earn(poem(g.id),accuracy)}
+ lastResult={...g,pts,accuracy,elapsed,earned}
+ }
+ persist();locked=true;feedback(complete?'완성했어요!':'한 줄을 다 썼어요!','ok');
+ if($('#typing'))$('#typing').disabled=true;
+ setTimeout(()=>{if(now!==g)return;closeSheet();locked=false;dispose();if(complete){g=null;view='finish';topBar();finish()}else {draw();if(g.mode==='type')$('#typing').focus({preventScroll:true})}window.scrollTo(0,0)},440)
+}
+function finish(){
+ const r=lastResult,p=poem(r.id),lines=r.short?p.lines.slice(0,1):p.lines;
+ const n=poems.indexOf(p);const next=poems.slice(n+1).concat(poems.slice(0,n)).find(q=>!s.done[q.id])||poems[(n+1)%poems.length];
+ main.innerHTML='<section class="finish"><span class="seal">'+(r.short?'한 줄':'완성')+'</span><h1>'+(r.short?'한 줄을 완성했어요!':'「'+p.title+'」을 완성했어요!')+'</h1><p class="desc" style="margin-top:8px">오늘의 도장을 받았어요.'+(r.short?'':' · 별 '+r.pts+'개')+'</p>'+(r.earned?.length?'<p class="red">새 도장 '+r.earned.length+'개 · '+r.earned[0][1]+'</p>':'')+
+ stats([[r.accuracy+'%','정확도'],[(r.elapsed>=60?Math.floor(r.elapsed/60)+'분 ':'')+(r.elapsed%60)+'초','쓴 시간'],[r.hints+'회','힌트']])+
+ '<div class="btns">'+btn('card',icon('card')+'시 카드 저장','btn')+(r.short?btn('continue','다음 줄 쓰기','btn primary'):btn('start:'+next.id,'다음 시 쓰기','btn primary'))+'</div><div class="verse">'+lines.join('<br>')+'</div><div class="muted">'+p.author+' · '+p.title+(r.short||!p.full?' 중에서':'')+'</div>'+meaning(p)+
+ '<div class="btns">'+btn('again',icon('reset',20)+'다시 쓰기','lite')+btn('copy',icon('copy',20)+'시 복사','lite')+btn('book',icon('book',20)+'시 모음','lite')+'</div></section>';
+ main.focus({preventScroll:true})
+}
+let cardTask=0;
+async function makeCard(theme=-1){
+ const ticket=++cardTask;
+ const r=lastResult,p=poem(r.id),lines=r.short?p.lines.slice(0,1):p.lines;
+ showSheet(modalHead('시 카드')+'<p>그림에 시를 담고 있어요.</p>');
+ try{
+ const im=new Image();im.src=theme===-1?'paint.webp':'set.webp';await im.decode();await document.fonts.ready;
+ const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+ cv.width=1080;cv.height=Math.max(1210,1045+lines.length*87);let h=cv.height;
+ ctx.fillStyle='#fff8ed';ctx.fillRect(0,0,1080,h);
+ const picHeight=theme<0?651:720;
+ if(theme<0)ctx.drawImage(im,im.width*.37,0,im.width*.63,im.height,0,h-picHeight,1080,picHeight);
+ else ctx.drawImage(im,im.width/2*(theme%2)+2,im.height/2*Math.floor(theme/2)+2,im.width/2-4,im.height/2-4,0,h-picHeight,1080,picHeight);
+ let grad=ctx.createLinearGradient(0,h-picHeight,0,h-picHeight+218);grad.addColorStop(0,'#fff8ed');grad.addColorStop(1,'#fff8ed00');ctx.fillStyle=grad;ctx.fillRect(0,h-picHeight-1,1080,222);
+ ctx.fillStyle='#ab372d';ctx.fillRect(76,78,65,69);ctx.font='bold 43px serif';ctx.fillStyle='#fff';ctx.fillText('詩',86,128);
+ ctx.fillStyle='#252720';ctx.font='bold 70px Poem,serif';ctx.fillText(p.title,165,135,824);
+ ctx.fillStyle='#635e52';ctx.font='42px Poem,serif';ctx.fillText(p.author+(r.short||!p.full?'  ·  발췌':''),80,228);
+ ctx.fillStyle='#252720';ctx.font='bold 52px Poem,serif';
+ lines.forEach((l,i)=>ctx.fillText(l,78,357+87*i,922));
+ if(!sheet.open||ticket!==cardTask)return;cardURL=cv.toDataURL('image/png');
+ showSheet(modalHead('시 카드')+'<img id="cardImage" alt="시 카드 미리보기"><div class="themes" aria-label="카드 그림 선택">'+['진달래','별밤','청포도','고향','모란'].map((n,i)=>btn('art:'+(i-1),'',i===0?'mini':'mini art art'+(i-1),n,'aria-pressed="'+(theme===i-1)+'"')).join('')+'</div><p>그림을 고르고 저장하세요. 휴대폰에서는 시 카드를 길게 눌러 보세요.</p><div class="btns">'+btn('download','그림 저장','btn primary')+'</div>');$('#cardImage').src=cardURL
+ }catch{showSheet(modalHead('시 카드')+'<p>카드를 만들지 못했어요. 시를 복사해 이용해 주세요.</p>')}
+}
+async function copyText(){
+ let r=lastResult,p=poem(r.id),text=(r.short?p.lines.slice(0,1):p.lines).join('\n')+'\n— '+p.author+' 「'+p.title+'」'+(r.short||!p.full?' 중에서':'');
+ try{await navigator.clipboard.writeText(text);warn('시를 복사했어요.')}catch{let t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();if(document.execCommand('copy'))warn('시를 복사했어요.');else showSheet(modalHead('시 복사')+'<div style="white-space:pre-line">'+esc(text)+'</div><p>글을 선택해 복사해 주세요.</p>');t.remove()}
+}
+
+document.addEventListener('click',e=>{
+ let b=e.target.closest('button[data-cmd]');if(!b||b.disabled||locked)return;
+ let [cmd,id]=b.dataset.cmd.split(':');
+ switch(cmd){
+ case 'home':case 'book':case 'record':if(cmd==='book'){filter='전체';query=''}go(cmd);break;
+ case 'all':filter='전체';query='';book();break;
+ case 'filter':filter=id;if(view!=='book'){query='';go('book')}else book();break;
+ case 'size':sizeDialog();break;
+ case 'sizeSet':s.size=Number(id);persist();document.body.dataset.size=s.size;sizeDialog();break;
+ case 'sound':s.sound=!s.sound;persist();topBar();if(s.sound)sound();warn('효과음을 '+(s.sound?'켰어요.':'껐어요.'));break;
+ case 'close':closeSheet();break;
+ case 'listen':listen(poem(id),b);break;
+ case 'save':{
+ const has=s.fav.includes(id);s.fav=has?s.fav.filter(x=>x!==id):[id,...s.fav];persist();
+ all('[data-cmd="save:'+id+'"]').forEach(el=>el.outerHTML=saveBtn(poem(id),el.classList.contains('round')?'round':'save'));
+ if(view==='book'&&filter==='책갈피')listBook();
+ if(view==='record')record();
+ if(!sheet.open)warn(has?'책갈피를 뺐어요.':'시 모음의 책갈피에 담았어요.');break}
+ case 'read':readPoem(poem(id));break;
+ case 'short':case 'start':start(id,cmd==='short');break;
+ case 'leave':go(g.origin,true);break;
+ case 'mode':if(g.mode!==id){if(g.at||g.index)g.mixed=true;if(!(['hand','tile'].includes(id)&&['hand','tile'].includes(g.mode)))g.at=0;g.mode=s.mode=id;g.typed='';persist();if(s.drafts[g.id]&&!g.short){delete s.drafts[g.id];persist()}keep();draw();if(id==='type')$('#typing').focus()}break;
+ case 'tile':takeChar(id,b);break;
+ case 'undo':trace.undo();break;
+ case 'clear':trace.clear();break;
+ case 'ink':if(trace.check().ok)advanceChar();else feedback('흐린 부분을 조금 더 따라 써 보세요.','no');break;
+ case 'confirm':verifyType();break;
+ case 'hint':hint();break;
+ case 'pick':if(id===answer){b.classList.add('right');$('.gap').textContent=answer;g.at=chars().length;g.correct++;update();sound();finishLine()}else bad(b,'다른 낱말을 골라 보세요.');break;
+ case 'meaning':showSheet(modalHead(poem(g.id).title)+meaning(poem(g.id))+'<div class="btns">'+btn('close','계속 쓰기','btn primary')+'</div>');break;
+ case 'restart':showSheet(modalHead('처음부터 쓸까요?')+'<p>지금 쓰던 내용은 지워지고, 이미 받은 도장과 완성 기록은 남습니다.</p><div class="btns">'+btn('close','계속 쓰기','btn')+btn('reset','처음부터','btn primary')+'</div>');break;
+ case 'reset':start(g.id,g.short,true);break;
+ case 'again':start(lastResult.id,lastResult.short,true);break;
+ case 'continue':{
+ const r=lastResult;
+ if(!s.drafts[r.id]||!s.drafts[r.id].index){s.drafts[r.id]={id:r.id,index:1,mode:r.mode,correct:r.correct,mistakes:r.mistakes,hints:r.hints,mixed:r.mixed||r.mode!==s.mode,elapsed:r.elapsed*1000,when:Date.now()};persist()}
+ start(r.id);break}
+ case 'copy':copyText();break;
+ case 'card':makeCard(['jindallae','sanyuhwa','saeroungil'].includes(lastResult.id)?-1:idArt(lastResult.id));break;
+ case 'art':makeCard(Number(id));break;
+ case 'download':{
+ const a=document.createElement('a');a.href=cardURL;a.download=poem(lastResult.id).title+'-시카드.png';document.body.appendChild(a);a.click();a.remove();break}
+ }
+});
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+sheet.addEventListener('cancel',e=>{e.preventDefault();closeSheet()});
+document.addEventListener('keydown',e=>{if(!locked&&!sheet.open&&view==='play'&&e.key==='Escape')go(g.origin,true)});
+window.addEventListener('pagehide',()=>{keep();stopVoice()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){keep();stopVoice()}else if(!sheet.open&&view==='home')home()});
+go('home');
+
+</script>
+
+<!--
+Copyright (c) 2010, NHN Corporation (http://www.nhncorp.com),
+with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver NanumGothic, NanumMyeongjo, 
+Naver NanumMyeongjo, NanumBrush, Naver NanumBrush, NanumPen, Naver NanumPen
+ 
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+ 
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+ 
+SIL OPEN FONT LICENSE
+Version 1.1 - 26 February 2007
+ 
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide development of collaborative font projects,
+to support the font creation efforts of academic and linguistic communities, and to provide a free and open framework 
+in which fonts may be shared and improved in partnership with others.
+ 
+The OFL allows the licensed fonts to be used, studied, modified and redistributed freely as long as they are not sold 
+by themselves. 
+The fonts, including any derivative works, can be bundled, embedded, redistributed and/or sold with any software provided 
+that any reserved names are not used by derivative works. 
+The fonts and derivatives, however, cannot be released under any other type of license.
+The requirement for fonts to remain under this license does not apply to any document created using the fonts or their derivatives.
+
+ 
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright Holder(s) under this license and clearly marked as such. 
+ This may include source files, build scripts and documentation.
+ 
+"Reserved Font Name" refers to any names specified as such after the copyright statement(s).
+ 
+"Original Version" refers to the collection of Font Software components as distributed by the Copyright Holder(s).
+ 
+"Modified Version" refers to any derivative made by adding to, deleting, or substituting ? in part or in whole ? 
+ any of the components of the Original Version, by changing formats or by porting the Font Software to a new environment.
+ 
+"Author" refers to any designer, engineer, programmer, technical writer or other person who contributed to the Font Software.
+ 
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining a copy of the Font Software, to use, study, copy, merge, 
+embed, modify, redistribute, and sell modified and unmodified copies of the Font Software, subject to the following conditions:
+ 
+1) Neither the Font Software nor any of its individual components,in Original or Modified Versions, 
+    may be sold by itself.
+ 
+2) Original or Modified Versions of the Font Software may be bundled, redistributed and/or sold with any software, 
+    provided that each copy contains the above copyright notice and this license. These can be included either as stand-alone text files, 
+    human-readable headers or in the appropriate machine-readable metadata fields within text or binary files as long as those fields 
+    can be easily viewed by the user.
+ 
+3) No Modified Version of the Font Software may use the Reserved Font Name(s) unless explicit written 
+    permission is granted by the corresponding Copyright Holder. This restriction only applies to the primary font name as presented 
+    to the users.
+ 
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font Software shall not be used to promote, endorse or advertise 
+    any Modified Version, except to acknowledge the contribution(s) of the Copyright Holder(s) and the Author(s) or with their explicit 
+    written permission.
+ 
+5) The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this license, and must not be distributed 
+    under any other license. The requirement for fonts to remain under this license does not apply to any document created using 
+    the Font Software.
+
+
+ 
+TERMINATION
+This license becomes null and void if any of the above conditions are not met.
+
+ 
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, 
+INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. 
+IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE 
+OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+</body>
+</html>
