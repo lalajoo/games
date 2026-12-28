@@ -1,6 +1,6 @@
 # 게임 모음
 
-링크만 공유하면 바로 플레이할 수 있는 웹 게임 37개 모음입니다. 각 게임은 하나의 HTML 파일로, GitHub Pages로 서비스됩니다.
+링크만 공유하면 바로 플레이할 수 있는 웹 게임 38개 모음입니다. 각 게임은 하나의 HTML 파일로, GitHub Pages로 서비스됩니다.
 
 ## 플레이하기
 
@@ -10,6 +10,7 @@ https://lalajoo.github.io/games/ 에서 목록을 보고, 원하는 게임을 �
 
 | 게임 | 파일 |
 |---|---|
+| 세탁소 양말 짝 게임 | setagso-yangmal-jjag-geim.html |
 | 벽돌 깨기 업그레이드 게임 | byeogdol-ggaegi-eobgeureideu-geim.html |
 | 명시 따라쓰기 게임 | myeongsi-ddarasseugi-geim.html |
 | 편의점 굿즈 정리 「Goods Sort」 | goods-sort.html |
