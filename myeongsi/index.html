@@ -264,6 +264,15 @@ body.playing .topin{height:55px}body.playing main{padding-top:6px}.modes{margin:
 .mini[aria-pressed="true"]{outline:3px solid var(--red);outline-offset:1px}
 @media(max-width:520px){.badges>div{grid-template-columns:1fr 1fr;gap:8px}.badges{padding:11px 12px}.level .heading{flex-wrap:wrap}.badges span{font-size:.9rem}.badges b{font-size:1rem}}
 
+@media(max-width:480px){
+ .reading .btns,.sheetBox .btns{gap:8px;align-items:stretch}
+ .reading .btns .btn{padding:10px 4px;white-space:nowrap;gap:6px;min-height:54px;font-size:min(var(--normal),5.15vw);min-width:0}
+ body[data-size="2"] .reading .btns svg{display:none}
+ .reading .btns{bottom:-20px;padding:12px 0 20px}
+ .sheetBox .btns:not(.reading .btns) .btn{padding:10px 5px;gap:6px}
+}
+@media(max-width:380px){.reading .btns svg{display:none}.sheetBox .btns .btn{min-height:54px}.choice .btn{padding:8px 2px}}
+@media(max-width:360px){.reading .btns .btn{font-size:1.04rem}.reading{padding-inline:15px}.choice .btn{font-size: .96rem}}
 </style>
 </head>
 <body>
