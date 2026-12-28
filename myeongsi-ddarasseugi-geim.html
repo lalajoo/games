@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>명시 따라쓰기 게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6efdd; --paper2:#efe4cb; --card:#fffaf0; --ink:#2e2a22; --muted:#6f6653;
+  --line:#ddd0b2; --seal:#b23a2e; --seal-soft:#f3d9d2; --pine:#3f5d4c; --pine-soft:#dde8dc;
+  --gold:#a87b2a; --good:#2e7d4f; --bad:#c0392b; --shadow:0 10px 28px rgba(90,70,30,.14);
+  --scale:1;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --paper:#1d1a15; --paper2:#26221b; --card:#2a261e; --ink:#f0e7d3; --muted:#b8ab90;
+    --line:#453d2f; --seal:#e0685a; --seal-soft:#4a2c28; --pine:#8fbf9f; --pine-soft:#2c3a30;
+    --gold:#d9ab55; --good:#7fc98f; --bad:#f08a7d; --shadow:0 10px 28px rgba(0,0,0,.45); }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{font-size:calc(18px * var(--scale))}
+body{margin:0; font-family:"Noto Sans KR",system-ui,sans-serif; color:var(--ink);
+  background:
+    radial-gradient(900px 500px at 15% -5%, var(--paper2), transparent 60%),
+    radial-gradient(700px 420px at 105% 10%, var(--pine-soft), transparent 55%),
+    var(--paper);
+  padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  line-height:1.55;}
+button{font-family:inherit; cursor:pointer; color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+.wrap{max-width:600px; margin:0 auto; padding:18px 16px 8px}
+@media(min-width:900px){ .wrap{max-width:680px; padding-top:34px} }
+
+/* header */
+.top{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:14px}
+.date-line{font-size:.92rem; color:var(--muted); font-weight:700}
+h1.greet{font-family:"Noto Serif KR",serif; font-size:1.72rem; line-height:1.3; margin:2px 0 0; font-weight:900}
+.greet .accent{color:var(--seal)}
+.seal-badge{flex:0 0 auto; width:58px; height:58px; border:3px solid var(--seal); color:var(--seal);
+  border-radius:10px; display:grid; place-items:center; font-family:"Noto Serif KR",serif; font-weight:900;
+  font-size:1.05rem; line-height:1.15; text-align:center; transform:rotate(4deg); background:var(--card)}
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0 18px}
+.stat{background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:10px 6px; text-align:center}
+.stat b{display:block; font-size:1.35rem; line-height:1.2}
+.stat span{font-size:.85rem; color:var(--muted); font-weight:700}
+
+/* cards & buttons */
+.card{background:var(--card); border:1.5px solid var(--line); border-radius:22px; box-shadow:var(--shadow); padding:20px}
+.card + .card{margin-top:16px}
+.kicker{display:inline-block; font-size:.85rem; font-weight:900; color:var(--seal); background:var(--seal-soft);
+  padding:4px 12px; border-radius:999px; margin-bottom:10px}
+h2{font-family:"Noto Serif KR",serif; font-size:1.5rem; margin:0 0 4px; line-height:1.35}
+.author{color:var(--muted); font-weight:700; font-size:1rem}
+.poem-preview{font-family:"Gowun Batang","Noto Serif KR",serif; font-size:1.45rem; line-height:1.75; margin:16px 0 6px}
+.poem-preview .fade{opacity:.45}
+.meta-row{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 4px}
+.chip{font-size:.88rem; font-weight:700; border:1.5px solid var(--line); border-radius:999px; padding:5px 13px; background:var(--paper)}
+.chip.pine{color:var(--pine); border-color:var(--pine)}
+.btn{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:62px;
+  border:none; border-radius:16px; font-size:1.15rem; font-weight:900; padding:14px 18px; transition:transform .12s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--seal); color:#fff8ec}
+@media (prefers-color-scheme: dark){ .btn-primary{color:#241512} }
+.btn-pine{background:var(--pine); color:#f4f8f0}
+@media (prefers-color-scheme: dark){ .btn-pine{color:#12241a} }
+.btn-ghost{background:transparent; border:2px solid var(--line); color:var(--ink)}
+.btn-row .btn{font-size:1.05rem; padding:12px 8px; word-break:keep-all}
+.btn-row{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px}
+.mt{margin-top:14px}
+.section-title{font-family:"Noto Serif KR",serif; font-size:1.3rem; font-weight:900; margin:26px 2px 12px}
+.section-sub{color:var(--muted); font-size:.95rem; margin:-6px 2px 12px}
+
+/* week stamps */
+.week{display:grid; grid-template-columns:repeat(7,1fr); gap:6px}
+.day{text-align:center; padding:8px 0 6px; border-radius:14px; border:1.5px solid transparent}
+.day .dow{font-size:.82rem; font-weight:900; color:var(--muted)}
+.day .num{font-size:1.1rem; font-weight:900; line-height:1.3}
+.day.today{border-color:var(--gold); background:var(--paper)}
+.day .dot{width:26px; height:26px; margin:3px auto 0; border-radius:50%; border:2px dashed var(--line);
+  display:grid; place-items:center; font-size:.72rem; font-weight:900; color:transparent}
+.day.done .dot{background:var(--seal); border-color:var(--seal); color:#fff8ec; transform:rotate(-8deg)}
+.week-note{margin-top:12px; font-size:.98rem; color:var(--muted)}
+.week-note b{color:var(--ink)}
+
+/* segmented */
+.seg{display:grid; gap:8px; background:var(--paper2); border:1.5px solid var(--line); border-radius:16px; padding:6px}
+.seg.c3{grid-template-columns:repeat(3,1fr)} .seg.c2{grid-template-columns:repeat(2,1fr)}
+.seg button{word-break:keep-all; letter-spacing:-.02em; min-height:54px; border:none; border-radius:12px; background:transparent; font-size:.98rem; font-weight:900; padding:8px 2px; line-height:1.3}
+.seg button small{display:block; font-size:.78rem; font-weight:700; color:var(--muted)}
+.seg button.on{background:var(--card); box-shadow:0 3px 10px rgba(0,0,0,.12); color:var(--seal)}
+.seg button.on small{color:var(--muted)}
+.setting-row{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:6px 0}
+.setting-row .lab{font-weight:900; font-size:1.05rem}
+.setting-row .lab small{display:block; color:var(--muted); font-weight:700; font-size:.85rem}
+.toggle{min-width:96px; min-height:54px; border-radius:999px; border:2px solid var(--line); background:var(--paper);
+  font-size:1rem; font-weight:900; padding:8px 16px}
+.toggle.on{background:var(--pine-soft); border-color:var(--pine); color:var(--pine)}
+
+/* recommend */
+.rec{display:flex; gap:14px; align-items:center; width:100%; text-align:left; background:var(--card);
+  border:1.5px solid var(--line); border-radius:18px; padding:16px; margin-bottom:10px; min-height:76px}
+.rec .why{flex:0 0 auto; width:52px; height:52px; border-radius:14px; background:var(--pine-soft); color:var(--pine);
+  display:grid; place-items:center}
+.rec .why svg{width:28px; height:28px}
+.rec b{font-family:"Noto Serif KR",serif; font-size:1.18rem; display:block; line-height:1.35}
+.rec span{color:var(--muted); font-size:.92rem; font-weight:700}
+.rec .go{margin-left:auto; font-size:1.4rem; color:var(--muted); flex:0 0 auto}
+.progress{height:14px; background:var(--paper2); border-radius:999px; overflow:hidden; border:1px solid var(--line)}
+.progress i{display:block; height:100%; background:linear-gradient(90deg,var(--pine),var(--gold)); border-radius:999px; transition:width .6s}
+.progress-lab{display:flex; justify-content:space-between; font-weight:900; margin-bottom:8px; font-size:1rem}
+.progress-lab span:last-child{color:var(--muted)}
+
+/* play */
+.play-top{display:flex; align-items:center; gap:10px; margin-bottom:12px}
+.back-btn{min-height:54px; min-width:54px; border-radius:14px; border:2px solid var(--line); background:var(--card);
+  font-size:1.05rem; font-weight:900; padding:8px 14px}
+.play-title{flex:1; min-width:0}
+.play-title h2{font-size:1.35rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.line-prog{display:flex; align-items:center; gap:10px; margin:14px 0 4px}
+.line-prog .progress{flex:1}
+.line-prog b{font-size:1rem; white-space:nowrap}
+.done-lines{font-family:"Gowun Batang",serif; font-size:1.12rem; line-height:1.6; color:var(--pine); min-height:0}
+.done-lines div::before{content:"✓ "; font-family:"Noto Sans KR"; font-size:1rem; font-weight:900}
+.model-line{font-family:"Gowun Batang",serif;font-size:1.55rem;font-weight:700;line-height:1.5;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:10px}
+.target-label{font-weight:900; color:var(--muted); margin:16px 0 8px; font-size:.98rem}
+.slots{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:flex-end; margin-bottom:8px}
+.word{display:flex; gap:5px}
+.slot{width:2.15rem; height:2.6rem; border-bottom:3.5px solid var(--line); display:grid; place-items:center;
+  font-family:"Gowun Batang",serif; font-size:1.65rem; font-weight:700; color:var(--muted)}
+.slot.filled{color:var(--ink); border-bottom-color:var(--pine); animation:pop .25s}
+.slot.current{border-bottom-color:var(--gold); background:var(--paper); border-radius:8px 8px 0 0}
+.slot.punct{border-bottom:none; width:1rem; font-size:1.3rem}
+@keyframes pop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+.tiles{display:flex; flex-wrap:wrap; gap:9px; margin-top:18px}
+.tile{min-width:3.4rem; min-height:3.6rem; padding:6px 10px; border-radius:14px; border:2px solid var(--line);
+  background:var(--paper); font-family:"Gowun Batang",serif; font-size:1.6rem; font-weight:700;
+  box-shadow:0 3px 0 var(--line); transition:transform .1s, opacity .2s}
+.tile:active{transform:translateY(2px); box-shadow:none}
+.tile.used{opacity:.18; pointer-events:none}
+.tile.wrong{animation:shake .35s; border-color:var(--bad); color:var(--bad)}
+.tile.glow{border-color:var(--gold); background:var(--seal-soft); animation:pulse 1s infinite}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(168,123,42,.45)}50%{box-shadow:0 0 0 9px rgba(168,123,42,0)}}
+.feedback{min-height:1.9rem; font-size:1.08rem; font-weight:900; text-align:center; margin:10px 0 2px; color:var(--pine)}
+.feedback.bad{color:var(--bad)}
+.type-input{width:100%; min-height:68px; font-size:1.5rem; font-family:"Gowun Batang",serif; font-weight:700;
+  padding:14px 16px; border-radius:16px; border:2.5px solid var(--line); background:var(--paper); color:var(--ink)}
+.type-input::placeholder{color:var(--muted); font-size:1.15rem; font-family:"Noto Sans KR"}
+.blank-line{font-family:"Gowun Batang",serif; font-size:1.65rem; line-height:1.9; font-weight:700}
+.blank-box{display:inline-grid; place-items:center; min-width:4.6rem; min-height:2.7rem; padding:0 12px; margin:0 4px;
+  border:3px dashed var(--gold); border-radius:12px; color:var(--gold); vertical-align:middle; background:var(--paper)}
+.blank-box.filled{border-style:solid; border-color:var(--pine); color:var(--pine)}
+.choices{display:grid; gap:10px; margin-top:18px}
+.choice{min-height:64px; border-radius:16px; border:2.5px solid var(--line); background:var(--paper);
+  font-family:"Gowun Batang",serif; font-size:1.5rem; font-weight:700; padding:12px}
+.choice.wrong{animation:shake .35s; border-color:var(--bad); color:var(--bad); opacity:.55}
+.choice.right{border-color:var(--good); color:var(--good); background:var(--pine-soft)}
+.meaning{background:var(--paper); border:1.5px dashed var(--line); border-radius:16px; padding:16px; margin-top:16px; font-size:1.05rem}
+.meaning b{color:var(--pine)}
+.link-btn{background:none; border:none; font-size:1.02rem; font-weight:900; color:var(--pine);
+  min-height:52px; padding:10px 6px; text-decoration:underline; text-underline-offset:4px}
+
+/* collection */
+.search{width:100%; min-height:60px; font-size:1.12rem; padding:13px 16px; border-radius:16px;
+  border:2px solid var(--line); background:var(--card); color:var(--ink); font-family:inherit}
+.filters{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0}
+.filters button{min-height:50px; padding:9px 18px; border-radius:999px; border:2px solid var(--line);
+  background:var(--card); font-size:1rem; font-weight:900}
+.filters button.on{background:var(--pine); border-color:var(--pine); color:#f4f8f0}
+@media (prefers-color-scheme: dark){ .filters button.on{color:#12241a} }
+.grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+@media(max-width:380px){ .grid{grid-template-columns:1fr} }
+.poem-card{position:relative; text-align:left; background:var(--card); border:1.5px solid var(--line);
+  border-radius:18px; padding:18px 16px 14px; min-height:132px; overflow:hidden}
+.poem-card b{font-family:"Noto Serif KR",serif; font-size:1.22rem; display:block; line-height:1.4; padding-right:34px}
+.poem-card .a{color:var(--muted); font-weight:700; font-size:.95rem}
+.poem-card .first{font-family:"Gowun Batang",serif; color:var(--muted); margin-top:8px; font-size:1.02rem; line-height:1.6;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.poem-card .stars{color:var(--gold); font-size:1.05rem; letter-spacing:2px; margin-top:6px; min-height:1.4rem}
+.mini-stamp{position:absolute; top:12px; right:12px; width:40px; height:40px; border:2.5px solid var(--seal);
+  color:var(--seal); border-radius:8px; display:grid; place-items:center; font-family:"Noto Serif KR",serif;
+  font-weight:900; font-size:.8rem; transform:rotate(6deg); background:var(--card)}
+.empty{text-align:center; color:var(--muted); font-size:1.08rem; padding:36px 10px; font-weight:700}
+
+/* record */
+.grade-card{text-align:center}
+.grade-name{font-family:"Noto Serif KR",serif; font-size:2rem; font-weight:900; color:var(--seal); margin:4px 0}
+.ach{display:flex; gap:14px; align-items:center; padding:14px 4px; border-bottom:1.5px solid var(--line)}
+.ach:last-child{border-bottom:none}
+.ach .medal{flex:0 0 auto; width:54px; height:54px; border-radius:50%; display:grid; place-items:center;
+  border:2.5px dashed var(--line); color:var(--muted); font-family:"Noto Serif KR",serif; font-weight:900; font-size:1rem}
+.ach.got .medal{background:var(--seal); border:2.5px solid var(--seal); color:#fff8ec; transform:rotate(-6deg)}
+.ach b{font-size:1.1rem; display:block}
+.ach span{color:var(--muted); font-size:.94rem; font-weight:700}
+.ach:not(.got){opacity:.62}
+
+/* bottom nav */
+nav.bottom{position:fixed; left:0; right:0; bottom:0; z-index:40; background:var(--card);
+  border-top:1.5px solid var(--line);
+  padding:8px 12px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+nav.bottom .inner{max-width:600px; margin:0 auto; display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+nav.bottom button{min-height:60px; border:none; border-radius:14px; background:transparent;
+  font-size:1.02rem; font-weight:900; color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px}
+nav.bottom button svg{width:26px; height:26px}
+nav.bottom button.on{background:var(--seal-soft); color:var(--seal)}
+
+/* complete modal */
+.overlay{position:fixed; inset:0; z-index:60; background:rgba(30,24,14,.55); display:none; align-items:flex-end; justify-content:center}
+.overlay.show{display:flex}
+.sheet{background:var(--card); width:100%; max-width:600px; max-height:92dvh; overflow:auto; border-radius:26px 26px 0 0;
+  padding:26px 20px calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); position:relative; text-align:center}
+@media(min-width:700px){ .overlay{align-items:center; padding:20px} .sheet{border-radius:26px} }
+.big-stamp{width:118px; height:118px; margin:6px auto 12px; border:5px solid var(--seal); color:var(--seal);
+  border-radius:16px; display:grid; place-items:center; font-family:"Noto Serif KR",serif; font-weight:900;
+  font-size:1.7rem; line-height:1.25; transform:rotate(-7deg); animation:stampIn .45s cubic-bezier(.2,2.2,.4,1)}
+@keyframes stampIn{0%{transform:rotate(-7deg) scale(2.4); opacity:0}60%{opacity:1}100%{transform:rotate(-7deg) scale(1)}}
+.sheet h2{font-size:1.65rem}
+.stars-big{font-size:2.1rem; letter-spacing:8px; color:var(--gold); margin:6px 0}
+.stars-big .off{color:var(--line)}
+.result-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:16px 0}
+.result-grid .stat b{font-size:1.2rem}
+.full-poem{font-family:"Gowun Batang",serif; font-size:1.4rem; line-height:1.85; background:var(--paper);
+  border:1.5px solid var(--line); border-radius:16px; padding:18px 14px; margin:14px 0}
+.petal{position:absolute; top:-10px; width:13px; height:17px; background:var(--seal-soft); border:1.5px solid var(--seal);
+  border-radius:80% 0 80% 0; opacity:.85; pointer-events:none; animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(560px) rotate(340deg); opacity:0}}
+.toast{position:fixed; left:50%; bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(20px); z-index:80; background:var(--ink); color:var(--paper);
+  font-weight:900; font-size:1.02rem; padding:14px 22px; border-radius:999px; opacity:0; pointer-events:none; transition:.3s;
+  max-width:92vw; text-align:center}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+[hidden]{display:none !important}
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.01ms !important; transition-duration:.01ms !important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top" id="topHeader">
+    <div>
+      <div class="date-line" id="dateLine"></div>
+      <h1 class="greet">오늘도 한 줄,<br><span class="accent">천천히</span> 써 보세요</h1>
+    </div>
+    <div class="seal-badge" aria-hidden="true">명시<br>쓰기</div>
+  </header>
+
+  <div class="stats" id="topStats" aria-label="내 기록 요약">
+    <div class="stat"><b id="stStamps">0</b><span>모은 도장</span></div>
+    <div class="stat"><b id="stPoems">0 / 33</b><span>모은 시</span></div>
+    <div class="stat"><b id="stGrade">새싹</b><span>시인 등급</span></div>
+  </div>
+
+  <!-- HOME -->
+  <main id="view-home">
+    <section class="card" aria-label="오늘의 시">
+      <span class="kicker" id="dailyKicker">오늘의 시</span>
+      <h2 id="dailyTitle"></h2>
+      <div class="author" id="dailyAuthor"></div>
+      <div class="poem-preview" id="dailyPreview"></div>
+      <div class="meta-row" id="dailyMeta"></div>
+      <button class="btn btn-primary mt" id="dailyStart">이 시 따라 쓰기</button>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="dailyShort">한 줄만 쓰기</button>
+        <button class="btn btn-ghost" id="goCollection1">다른 시 고르기</button>
+      </div>
+    </section>
+
+    <h3 class="section-title">이번 주 도장</h3>
+    <section class="card" aria-label="이번 주 출석 도장">
+      <div class="week" id="weekCal"></div>
+      <p class="week-note" id="weekNote"></p>
+    </section>
+
+    <h3 class="section-title">오늘의 추천</h3>
+    <p class="section-sub">기분에 맞게 골라 보세요. 시간 제한은 없습니다.</p>
+    <div id="recList"></div>
+
+    <section class="card" aria-label="시집 모으기 진행">
+      <div class="progress-lab"><span>내 시집</span><span id="bookLab"></span></div>
+      <div class="progress"><i id="bookBar" style="width:0%"></i></div>
+      <p class="week-note" id="bookNote"></p>
+      <button class="btn btn-pine mt" id="goCollection2">시집 펼쳐 보기</button>
+    </section>
+
+    <h3 class="section-title">보기 편하게</h3>
+    <section class="card" aria-label="글씨 크기와 소리 설정">
+      <div class="lab" style="font-weight:900;font-size:1.05rem;margin-bottom:10px">글씨 크기</div>
+      <div class="seg c3" id="fontSeg" role="group" aria-label="글씨 크기">
+        <button data-font="1">보통</button>
+        <button data-font="1.14" class="on">크게</button>
+        <button data-font="1.3">아주 크게</button>
+      </div>
+      <div class="setting-row" style="margin-top:14px">
+        <div class="lab">잔잔한 소리<small>글자를 맞힐 때 작은 소리가 나요</small></div>
+        <button class="toggle on" id="soundToggle" aria-pressed="true">켜짐</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- PLAY -->
+  <main id="view-play" hidden>
+    <div class="play-top">
+      <button class="back-btn" id="playBack">← 뒤로</button>
+      <div class="play-title"><h2 id="playTitle"></h2><div class="author" id="playAuthor"></div></div>
+    </div>
+    <div class="seg c3" id="modeSeg" role="group" aria-label="쓰는 방법">
+      <button data-mode="tile" class="on">글자 고르기<small>눌러서 완성</small></button>
+      <button data-mode="type">따라 치기<small>키보드로 입력</small></button>
+      <button data-mode="blank">빈칸 맞히기<small>단어 고르기</small></button>
+    </div>
+    <section class="card mt" aria-label="시 따라 쓰기">
+      <div class="line-prog"><b id="lineLab"></b><div class="progress"><i id="lineBar"></i></div></div>
+      <div class="done-lines" id="doneLines"></div>
+      <div class="target-label" id="targetLabel"></div>
+      <div id="playArea"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="hintBtn">힌트 보기</button>
+        <button class="btn btn-ghost" id="resetLineBtn">처음부터</button>
+      </div>
+      <button class="link-btn" id="meaningToggle">이 시의 뜻 보기</button>
+      <div class="meaning" id="meaningBox" hidden></div>
+    </section>
+    <p class="week-note" style="text-align:center;margin-top:14px">틀려도 괜찮아요. 천천히, 한 글자씩 써 내려가면 됩니다.</p>
+  </main>
+
+  <!-- COLLECTION -->
+  <main id="view-collection" hidden>
+    <h3 class="section-title" style="margin-top:4px">내 시집</h3>
+    <p class="section-sub">고전 시조부터 사랑받는 현대시까지, 한 편씩 모아 보세요.</p>
+    <input class="search" id="searchInput" type="search" placeholder="시 제목이나 시인 이름으로 찾기" aria-label="시 찾기">
+    <div class="filters" id="filterRow" role="group" aria-label="시 거르기"></div>
+    <div class="grid" id="poemGrid"></div>
+    <div class="empty" id="gridEmpty" hidden>찾는 시가 없어요.<br>다른 이름으로 찾아 보세요.</div>
+  </main>
+
+  <!-- RECORD -->
+  <main id="view-record" hidden>
+    <section class="card grade-card" aria-label="시인 등급">
+      <span class="kicker">나의 시인 등급</span>
+      <div class="grade-name" id="gradeName"></div>
+      <div class="progress-lab"><span id="gradeNext"></span><span id="gradeCount"></span></div>
+      <div class="progress"><i id="gradeBar"></i></div>
+    </section>
+    <div class="stats" style="margin-top:16px">
+      <div class="stat"><b id="recDone">0</b><span>완성한 시</span></div>
+      <div class="stat"><b id="recAcc">-</b><span>평균 정확도</span></div>
+      <div class="stat"><b id="recStars">0</b><span>모은 별</span></div>
+    </div>
+    <h3 class="section-title">이번 주 도장</h3>
+    <section class="card"><div class="week" id="weekCal2"></div>
+      <p class="week-note">하루 한 편이면 충분해요. 내일도 새 시가 기다리고 있어요.</p></section>
+    <h3 class="section-title">업적 도장</h3>
+    <section class="card" id="achList" aria-label="업적 목록"></section>
+  </main>
+</div>
+
+<nav class="bottom" aria-label="주 메뉴">
+  <div class="inner">
+    <button data-view="home" class="on">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+      오늘의 시</button>
+    <button data-view="collection">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+      시집</button>
+    <button data-view="record">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>
+      내 기록</button>
+  </div>
+</nav>
+
+<div class="overlay" id="completeOverlay" role="dialog" aria-modal="true" aria-labelledby="compTitle">
+  <div class="sheet" id="completeSheet">
+    <div class="big-stamp">완성<br>도장</div>
+    <h2 id="compTitle"></h2>
+    <div class="author" id="compAuthor"></div>
+    <div class="stars-big" id="compStars"></div>
+    <p id="compMsg" style="font-size:1.1rem;font-weight:700;margin:4px 0"></p>
+    <div class="result-grid">
+      <div class="stat"><b id="compAcc"></b><span>정확도</span></div>
+      <div class="stat"><b id="compTime"></b><span>쓴 시간</span></div>
+      <div class="stat"><b id="compHint"></b><span>힌트</span></div>
+    </div>
+    <div class="full-poem" id="compPoem"></div>
+    <div class="meaning" id="compMeaning" style="text-align:left;margin-top:0"></div>
+    <button class="btn btn-primary mt" id="compNext">다음 시 쓰기</button>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="compBook">시집 보기</button>
+      <button class="btn btn-ghost" id="compCopy">시 복사하기</button>
+    </div>
+    <button class="link-btn" id="compRetry">이 시 다시 쓰기</button>
+  </div>
+</div>
+<div class="toast" id="toast" aria-live="polite"></div>
+<script>
+"use strict";
+/* 저작권이 만료된 고전 시조·고려가요와, 작고한 지 오래된 시인들의 대표작만 실었습니다. */
+var POEMS=[
+{id:"jindallae",title:"진달래꽃",author:"김소월",kind:"현대시",theme:"그리움",lines:["나 보기가 역겨워","가실 때에는","말없이 고이 보내 드리오리다"],meaning:"떠나는 사람을 붙잡지 않고, 꽃길만 밟고 가시라고 조용히 보내 주는 마음이에요."},
+{id:"eommaya",title:"엄마야 누나야",author:"김소월",kind:"현대시",theme:"고향",lines:["엄마야 누나야 강변 살자","뜰에는 반짝이는 금모래 빛","뒷문 밖에는 갈잎의 노래","엄마야 누나야 강변 살자"],meaning:"강가에서 가족과 소박하게 살고 싶은, 어린 시절 고향에 대한 그리움이에요."},
+{id:"sanyuhwa",title:"산유화",author:"김소월",kind:"현대시",theme:"자연",lines:["산에는 꽃 피네","꽃이 피네","갈 봄 여름 없이","꽃이 피네"],meaning:"계절과 상관없이 산에 꽃이 피고 지는 모습을 담담하게 바라보는 시예요."},
+{id:"chohon",title:"초혼",author:"김소월",kind:"현대시",theme:"그리움",lines:["산산이 부서진 이름이여","허공 중에 헤어진 이름이여","불러도 주인 없는 이름이여","부르다가 내가 죽을 이름이여"],meaning:"떠난 님의 이름을 목 놓아 부르는, 애절한 그리움의 노래예요."},
+{id:"meonhuil",title:"먼 후일",author:"김소월",kind:"현대시",theme:"사랑",lines:["먼 훗날 당신이 찾으시면","그때에 내 말이 잊었노라","당신이 속으로 나무라면","무척 그리다가 잊었노라"],meaning:"그리움을 꾹 눌러 담고 '잊었노라' 말하는, 속 깊은 사랑의 표현이에요."},
+{id:"gaeyeoul",title:"개여울",author:"김소월",kind:"현대시",theme:"그리움",lines:["당신은 무슨 일로 그리합니까","홀로이 개여울에 주저앉아서"],meaning:"개울가에 홀로 앉아 누군가를 기다리는 듯한 쓸쓸한 마음을 그렸어요."},
+{id:"nimchimuk",title:"님의 침묵",author:"한용운",kind:"현대시",theme:"사랑",lines:["님은 갔습니다","아아, 사랑하는 나의 님은 갔습니다","푸른 산빛을 깨치고"],meaning:"떠난 님을 원망하지 않고, 다시 만날 날을 기다리겠다는 다짐이에요."},
+{id:"bokjong",title:"복종",author:"한용운",kind:"현대시",theme:"사랑",lines:["남들은 자유를 사랑한다지마는","나는 복종을 좋아하여요","자유를 모르는 것은 아니지만","당신에게는 복종만 하고 싶어요"],meaning:"사랑하는 이 앞에서는 기꺼이 자신을 낮추겠다는 깊은 헌신이에요."},
+{id:"narutbae",title:"나룻배와 행인",author:"한용운",kind:"현대시",theme:"사랑",lines:["나는 나룻배","당신은 행인","당신은 흙발로","나를 짓밟습니다"],meaning:"나룻배처럼 묵묵히 님을 건네 주는, 변함없는 기다림의 마음이에요."},
+{id:"seosi",title:"서시",author:"윤동주",kind:"현대시",theme:"마음",lines:["죽는 날까지 하늘을 우러러","한 점 부끄럼이 없기를","잎새에 이는 바람에도","나는 괴로워했다"],meaning:"부끄럼 없이 살고 싶은 젊은 시인의 맑은 다짐이에요."},
+{id:"byeol",title:"별 헤는 밤",author:"윤동주",kind:"현대시",theme:"그리움",lines:["계절이 지나가는 하늘에는","가을로 가득 차 있습니다","나는 아무 걱정도 없이","가을 속의 별들을 다 헬 듯합니다"],meaning:"가을밤 별을 세며 어머니와 고향, 그리운 이름들을 떠올리는 시예요."},
+{id:"saeroungil",title:"새로운 길",author:"윤동주",kind:"현대시",theme:"희망",lines:["내를 건너서 숲으로","고개를 넘어서 마을로","어제도 가고 오늘도 갈","나의 길 새로운 길"],meaning:"매일 같은 길 같아도, 오늘 걷는 길은 늘 새로운 길이라는 희망이에요."},
+{id:"jahwasang",title:"자화상",author:"윤동주",kind:"현대시",theme:"마음",lines:["산모퉁이를 돌아","논가 외딴 우물을","홀로 찾아가선","가만히 들여다봅니다"],meaning:"우물에 비친 자기 모습을 보며 마음을 들여다보는 시예요."},
+{id:"sipjaga",title:"십자가",author:"윤동주",kind:"현대시",theme:"마음",lines:["쫓아오던 햇빛인데","지금 교회당 꼭대기","십자가에 걸리었습니다","첨탑이 저렇게도 높은데"],meaning:"높은 첨탑을 보며 스스로를 돌아보는, 조용하고 깊은 성찰이에요."},
+{id:"gwangya",title:"광야",author:"이육사",kind:"현대시",theme:"나라",lines:["까마득한 날에","하늘이 처음 열리고","어디 닭 우는 소리","들렸으랴"],meaning:"아득한 옛날부터 이어진 우리 땅의 기상을 노래한 시예요."},
+{id:"cheongpodo",title:"청포도",author:"이육사",kind:"현대시",theme:"고향",lines:["내 고장 칠월은","청포도가 익어 가는 시절","이 마을 전설이","주저리주저리 열리고"],meaning:"청포도가 익는 고향 마을과, 언젠가 올 손님을 기다리는 마음이에요."},
+{id:"jeoljeong",title:"절정",author:"이육사",kind:"현대시",theme:"나라",lines:["매운 계절의 채찍에 갈겨","마침내 북방으로","휩쓸려 오다","하늘도 그만 지쳐 끝난 고원"],meaning:"극한의 추위 속에서도 꺾이지 않는 굳은 의지를 그렸어요."},
+{id:"hyangsu",title:"향수",author:"정지용",kind:"현대시",theme:"고향",lines:["넓은 벌 동쪽 끝으로","옛이야기 지줄대는","실개천이 휘돌아 나가고","얼룩백이 황소가"],meaning:"실개천과 황소가 있는 고향 풍경을 그림처럼 떠올리는 시예요."},
+{id:"gohyang",title:"고향",author:"정지용",kind:"현대시",theme:"고향",lines:["고향에 고향에 돌아와도","그리던 고향은 아니러뇨","산꿩이 알을 품고","뻐꾸기 제철에 울건만"],meaning:"돌아온 고향이 예전 같지 않아 느끼는 서글픔을 담았어요."},
+{id:"yurichang",title:"유리창",author:"정지용",kind:"현대시",theme:"그리움",lines:["유리에 차고 슬픈 것이","어른거린다","열없이 붙어서서","입김을 흐리우니"],meaning:"차가운 유리창에 입김을 불며 그리운 얼굴을 떠올리는 시예요."},
+{id:"moran",title:"모란이 피기까지는",author:"김영랑",kind:"현대시",theme:"봄",lines:["모란이 지고 말면 그뿐","내 한 해는 다 가고 말아","모란이 피기까지는","나는 아직 기다리고 있을 테요"],meaning:"모란이 다시 필 봄을 기다리는, 간절하고도 찬란한 기다림이에요."},
+{id:"naemaeum",title:"내 마음의 어딘 듯",author:"김영랑",kind:"현대시",theme:"마음",lines:["내 마음의 어딘 듯","한편에 끝없는","강물이 흐르네"],meaning:"마음 한쪽에 조용히 흐르는 강물처럼, 잔잔한 내면을 노래해요."},
+{id:"geunal",title:"그날이 오면",author:"심훈",kind:"현대시",theme:"나라",lines:["그날이 오면 그날이 오면은","삼각산이 일어나","더덩실 춤이라도 추고","한강물이 뒤집혀","용솟음칠 그날이"],meaning:"광복의 그날이 오면 온 나라가 춤추리라는 뜨거운 바람이에요."},
+{id:"namchang",title:"남으로 창을 내겠소",author:"김상용",kind:"현대시",theme:"자연",lines:["남으로 창을 내겠소","밭이 한참갈이","괭이로 파고","호미론 풀을 매지요","왜 사냐건 웃지요"],meaning:"욕심 없이 밭 갈고 풀 매며 사는 삶, 그 자체로 충분하다는 미소예요."},
+{id:"dongjitdal",title:"동짓달 기나긴 밤을",author:"황진이",kind:"시조",theme:"사랑",lines:["동짓달 기나긴 밤을","한 허리를 버혀 내어","춘풍 이불 아래","서리서리 넣었다가"],meaning:"긴 겨울밤의 한가운데를 잘라 두었다가, 님 오시는 밤에 이어 붙이고 싶다는 재치 있는 사랑 노래예요."},
+{id:"cheongsanri",title:"청산리 벽계수야",author:"황진이",kind:"시조",theme:"자연",lines:["청산리 벽계수야","수이 감을 자랑 마라","일도창해하면","다시 오기 어려워라"],meaning:"흘러가는 물처럼, 지나간 시간과 인연은 다시 오기 어렵다는 뜻이에요."},
+{id:"dansimga",title:"단심가",author:"정몽주",kind:"시조",theme:"나라",lines:["이 몸이 죽고 죽어","일백 번 고쳐 죽어","백골이 진토되어","넋이라도 있고 없고"],meaning:"백 번 죽어도 임금을 향한 마음은 변하지 않겠다는 충절의 노래예요."},
+{id:"hayuga",title:"하여가",author:"이방원",kind:"시조",theme:"나라",lines:["이런들 어떠하리","저런들 어떠하리","만수산 드렁칡이","얽어진들 어떠하리"],meaning:"칡넝쿨처럼 얽혀 살아도 좋지 않으냐고, 정몽주의 마음을 떠본 시조예요."},
+{id:"obaeknyeon",title:"오백 년 도읍지를",author:"길재",kind:"시조",theme:"고향",lines:["오백 년 도읍지를","필마로 돌아드니","산천은 의구하되","인걸은 간 데 없네"],meaning:"산천은 그대로인데 사람은 간 데 없어, 세월의 무상함을 노래해요."},
+{id:"ooga",title:"오우가",author:"윤선도",kind:"시조",theme:"자연",lines:["내 벗이 몇인가 하니","수석과 송죽이라","동산에 달 오르니","그 더욱 반갑고야"],meaning:"물과 돌, 소나무와 대나무, 그리고 달을 벗 삼는 맑은 삶이에요."},
+{id:"heungmang",title:"흥망이 유수하니",author:"원천석",kind:"시조",theme:"나라",lines:["흥망이 유수하니","만월대도 추초로다","오백 년 왕업이","목적에 부쳤으니"],meaning:"흥하고 망하는 것이 흐르는 물 같아, 옛 궁궐 터에 풀만 무성하다는 탄식이에요."},
+{id:"cheongsanbyeolgok",title:"청산별곡",author:"작자 미상",kind:"고전",theme:"자연",lines:["살어리 살어리랏다","청산에 살어리랏다","멀위랑 다래랑 먹고","청산에 살어리랏다"],meaning:"고려 시대 노래예요. 푸른 산에 들어가 머루와 다래를 먹고 살고 싶다는 마음이에요."},
+{id:"gasiri",title:"가시리",author:"작자 미상",kind:"고전",theme:"그리움",lines:["가시리 가시리잇고 나난","바리고 가시리잇고 나난","날러는 엇디 살라 하고","바리고 가시리잇고 나난"],meaning:"고려 시대 노래예요. '버리고 가시면 나는 어찌 살라 하십니까'라는 애절한 이별 노래예요."}
+];
+var GRADES=[{n:0,name:"새싹 시인"},{n:1,name:"첫걸음 시인"},{n:3,name:"글벗"},{n:5,name:"시조 벗"},{n:8,name:"시집 주인"},{n:12,name:"명시 수집가"},{n:18,name:"시인"},{n:25,name:"큰 시인"},{n:33,name:"명시 대가"}];
+var ACH=[
+{id:"first",name:"첫 도장",desc:"시 한 편을 완성하기",test:function(s){return s.totalDone>=1}},
+{id:"today",name:"오늘의 시 완성",desc:"오늘의 시를 완성하기",test:function(s){return s.dailyDone}},
+{id:"three",name:"세 편 모으기",desc:"서로 다른 시 3편 모으기",test:function(s){return s.collected.size>=3}},
+{id:"sijo",name:"시조 첫걸음",desc:"시조 한 수 완성하기",test:function(s){return s.kinds["시조"]}},
+{id:"nohint",name:"힌트 없이 완성",desc:"힌트 없이 한 편 완성하기",test:function(s){return s.noHintDone}},
+{id:"perfect",name:"한 번도 안 틀리기",desc:"틀리지 않고 한 편 완성하기",test:function(s){return s.perfectDone}},
+{id:"type",name:"따라 치기 성공",desc:"키보드로 따라 쳐서 완성하기",test:function(s){return s.modes.type}},
+{id:"blank",name:"빈칸 박사",desc:"빈칸 맞히기로 완성하기",test:function(s){return s.modes.blank}},
+{id:"ten",name:"열 편 모으기",desc:"서로 다른 시 10편 모으기",test:function(s){return s.collected.size>=10}},
+{id:"stars",name:"별 스무 개",desc:"별을 모두 20개 모으기",test:function(s){return s.starSum>=20}}
+];
+var S={
+  collected:new Set(), bestStars:{}, totalDone:0, accSum:0, starSum:0,
+  dailyDone:false, kinds:{}, modes:{}, noHintDone:false, perfectDone:false,
+  achGot:new Set(), sound:true, filter:"전체", query:""
+};
+var cur=null; /* current play session */
+function $(id){return document.getElementById(id)}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function syllables(line){return line.replace(/[\s,.!?·'"“”‘’]/g,"").split("")}
+function norm(s){return s.replace(/[\s,.!?·'"“”‘’]/g,"")}
+function poemById(id){for(var i=0;i<POEMS.length;i++)if(POEMS[i].id===id)return POEMS[i];return POEMS[0]}
+function totalSyll(p){return p.lines.reduce(function(a,l){return a+syllables(l).length},0)}
+function difficulty(p){var t=totalSyll(p); if(p.kind!=="현대시")return "보통"; return t<=22?"쉬움":(t<=34?"보통":"조금 어려움")}
+function todayPoem(){var d=new Date();var days=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);return POEMS[((days%POEMS.length)+POEMS.length)%POEMS.length]}
+function tomorrowPoem(){var d=new Date();var days=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)+1;return POEMS[((days%POEMS.length)+POEMS.length)%POEMS.length]}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2600)}
+/* gentle sound */
+var AC=null;
+function tone(freq,dur,type,vol){
+  if(!S.sound)return;
+  try{
+    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    var o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||"sine";o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.08,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+(dur||0.35));
+    o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(dur||0.35));
+  }catch(e){}
+}
+function goodSound(step){var scale=[523,587,659,784,880,1047];tone(scale[Math.min(step,5)],0.4,"sine",0.07)}
+function stampSound(){tone(140,0.25,"triangle",0.16);setTimeout(function(){tone(784,0.5,"sine",0.07)},120);setTimeout(function(){tone(1047,0.6,"sine",0.06)},260)}
+</script>
+<script>
+function gradeOf(){var g=GRADES[0];for(var i=0;i<GRADES.length;i++)if(S.collected.size>=GRADES[i].n)g=GRADES[i];return g}
+function nextGrade(){for(var i=0;i<GRADES.length;i++)if(S.collected.size<GRADES[i].n)return GRADES[i];return null}
+function renderStats(){
+  $("stStamps").textContent=S.totalDone;
+  $("stPoems").textContent=S.collected.size+" / "+POEMS.length;
+  $("stGrade").textContent=gradeOf().name.replace(" 시인","");
+  $("bookLab").textContent=S.collected.size+" / "+POEMS.length+"편";
+  $("bookBar").style.width=Math.round(S.collected.size/POEMS.length*100)+"%";
+  $("bookNote").innerHTML=S.collected.size===0
+    ? "아직 모은 시가 없어요. <b>오늘의 시</b> 한 편부터 천천히 시작해 보세요."
+    : "지금까지 <b>"+S.collected.size+"편</b>을 모았어요. 남은 시는 <b>"+(POEMS.length-S.collected.size)+"편</b>이에요.";
+}
+function renderDaily(){
+  var p=todayPoem();
+  $("dailyKicker").textContent=S.dailyDone?"오늘의 시 · 완성했어요 ✓":"오늘의 시";
+  $("dailyTitle").textContent=p.title;
+  $("dailyAuthor").textContent=p.author+" · "+p.kind;
+  $("dailyPreview").innerHTML=p.lines.map(function(l,i){
+    return '<div class="'+(i>=2?"fade":"")+'">'+esc(l)+"</div>";
+  }).join("");
+  $("dailyMeta").innerHTML='<span class="chip pine">'+esc(p.theme)+'</span><span class="chip">'+p.lines.length+'줄</span><span class="chip">'+difficulty(p)+'</span>'+
+    (S.collected.has(p.id)?'<span class="chip">모은 시 ✓</span>':"");
+  $("dailyStart").textContent=S.dailyDone?"오늘의 시 다시 쓰기":"이 시 따라 쓰기";
+}
+function weekHTML(){
+  var now=new Date();var dow=(now.getDay()+6)%7; /* Mon=0 */
+  var mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-dow);
+  var names=["월","화","수","목","금","토","일"];var html="";
+  for(var i=0;i<7;i++){
+    var d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i);
+    var isToday=d.getDate()===now.getDate()&&d.getMonth()===now.getMonth();
+    html+='<div class="day'+(isToday?" today":"")+((isToday&&S.dailyDone)?" done":"")+'">'+
+      '<div class="dow">'+names[i]+'</div><div class="num">'+d.getDate()+'</div>'+
+      '<div class="dot">'+((isToday&&S.dailyDone)?"완":"")+'</div></div>';
+  }
+  return html;
+}
+function renderWeek(){
+  $("weekCal").innerHTML=weekHTML();$("weekCal2").innerHTML=weekHTML();
+  var t=tomorrowPoem();
+  $("weekNote").innerHTML=S.dailyDone
+    ? "오늘 도장을 찍었어요. 내일의 시는 <b>「"+esc(t.title)+"」</b>예요. 내일 또 만나요."
+    : "오늘의 시를 완성하면 <b>오늘 칸에 도장</b>이 찍혀요. 내일의 시는 <b>「"+esc(t.title)+"」</b>예요.";
+}
+var ICONS={
+  leaf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 4 13c0-5 4-9 12-9 3 0 4 1 4 1s0 1-1 4c-1 6-4 11-8 11z"/><path d="M4 21c4-6 8-10 12-12"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>'
+};
+function renderRec(){
+  var daily=todayPoem();
+  var pool=POEMS.filter(function(p){return p.id!==daily.id});
+  var easy=pool.slice().sort(function(a,b){return totalSyll(a)-totalSyll(b)})[0];
+  var sijo=pool.filter(function(p){return p.kind==="시조"})[new Date().getDate()%6];
+  var nature=pool.filter(function(p){return p.theme==="자연"||p.theme==="봄"})[new Date().getDate()%5];
+  var picks=[
+    {p:easy,why:"짧고 쉬운 시",icon:ICONS.sun},
+    {p:sijo,why:"시조 한 수",icon:ICONS.moon},
+    {p:nature,why:"마음이 맑아지는 시",icon:ICONS.leaf}
+  ];
+  $("recList").innerHTML=picks.map(function(x){
+    return '<button class="rec" data-poem="'+x.p.id+'"><span class="why">'+x.icon+'</span>'+
+      '<span><b>'+esc(x.p.title)+'</b><span>'+x.why+' · '+esc(x.p.author)+' · '+x.p.lines.length+'줄'+(S.collected.has(x.p.id)?" · 모음 ✓":"")+'</span></span>'+
+      '<span class="go">›</span></button>';
+  }).join("");
+  Array.prototype.forEach.call($("recList").querySelectorAll("[data-poem]"),function(b){
+    b.addEventListener("click",function(){startPoem(b.getAttribute("data-poem"))});
+  });
+}
+var FILTERS=["전체","모은 시","아직 못 모은 시","현대시","시조","고전","그리움","고향","자연","사랑","나라"];
+function renderFilters(){
+  $("filterRow").innerHTML=FILTERS.map(function(f){
+    return '<button data-f="'+f+'" class="'+(S.filter===f?"on":"")+'">'+f+"</button>";
+  }).join("");
+  Array.prototype.forEach.call($("filterRow").querySelectorAll("button"),function(b){
+    b.addEventListener("click",function(){S.filter=b.getAttribute("data-f");renderFilters();renderGrid()});
+  });
+}
+function renderGrid(){
+  var q=S.query.trim();
+  var list=POEMS.filter(function(p){
+    if(q&&p.title.indexOf(q)<0&&p.author.indexOf(q)<0)return false;
+    if(S.filter==="전체")return true;
+    if(S.filter==="모은 시")return S.collected.has(p.id);
+    if(S.filter==="아직 못 모은 시")return !S.collected.has(p.id);
+    return p.kind===S.filter||p.theme===S.filter;
+  });
+  $("gridEmpty").hidden=list.length>0;
+  $("poemGrid").innerHTML=list.map(function(p){
+    var st=S.bestStars[p.id]||0;
+    var stars="";for(var i=0;i<3;i++)stars+=i<st?"★":"☆";
+    return '<button class="poem-card" data-poem="'+p.id+'">'+
+      (S.collected.has(p.id)?'<span class="mini-stamp">완성</span>':"")+
+      "<b>"+esc(p.title)+'</b><span class="a">'+esc(p.author)+" · "+p.kind+" · "+esc(p.theme)+"</span>"+
+      '<div class="first">'+esc(p.lines[0])+"<br>"+esc(p.lines[1]||"")+"</div>"+
+      '<div class="stars">'+(st?stars:"")+"</div></button>";
+  }).join("");
+  Array.prototype.forEach.call($("poemGrid").querySelectorAll("[data-poem]"),function(b){
+    b.addEventListener("click",function(){startPoem(b.getAttribute("data-poem"))});
+  });
+}
+function renderRecord(){
+  var g=gradeOf(),nx=nextGrade();
+  $("gradeName").textContent=g.name;
+  if(nx){
+    $("gradeNext").textContent="다음 등급 「"+nx.name+"」까지 "+(nx.n-S.collected.size)+"편";
+    $("gradeCount").textContent=S.collected.size+" / "+nx.n+"편";
+    $("gradeBar").style.width=Math.round(S.collected.size/nx.n*100)+"%";
+  }else{
+    $("gradeNext").textContent="모든 시를 모았어요. 대단하세요!";
+    $("gradeCount").textContent=S.collected.size+" / "+POEMS.length+"편";
+    $("gradeBar").style.width="100%";
+  }
+  $("recDone").textContent=S.totalDone;
+  $("recAcc").textContent=S.totalDone?Math.round(S.accSum/S.totalDone)+"%":"-";
+  $("recStars").textContent=S.starSum;
+  $("achList").innerHTML=ACH.map(function(a){
+    var got=S.achGot.has(a.id);
+    return '<div class="ach'+(got?" got":"")+'"><span class="medal">'+(got?"완성":"도전")+"</span>"+
+      "<span><b>"+a.name+"</b><span>"+a.desc+(got?" · 이뤘어요 ✓":"")+"</span></span></div>";
+  }).join("");
+}
+function renderAll(){renderStats();renderDaily();renderWeek();renderRec();renderGrid();renderRecord()}
+function showView(name){
+  ["home","play","collection","record"].forEach(function(v){$("view-"+v).hidden=v!==name});
+  $("topHeader").hidden=name==="play";
+  $("topStats").hidden=name==="play";
+  Array.prototype.forEach.call(document.querySelectorAll("nav.bottom button"),function(b){
+    b.classList.toggle("on",b.getAttribute("data-view")===name||(name==="play"&&b.getAttribute("data-view")==="home"));
+  });
+  window.scrollTo({top:0});
+}
+Array.prototype.forEach.call(document.querySelectorAll("nav.bottom button"),function(b){
+  b.addEventListener("click",function(){renderAll();showView(b.getAttribute("data-view"))});
+});
+$("goCollection1").addEventListener("click",function(){showView("collection")});
+$("goCollection2").addEventListener("click",function(){showView("collection")});
+$("searchInput").addEventListener("input",function(e){S.query=e.target.value;renderGrid()});
+Array.prototype.forEach.call($("fontSeg").querySelectorAll("button"),function(b){
+  b.addEventListener("click",function(){
+    Array.prototype.forEach.call($("fontSeg").querySelectorAll("button"),function(x){x.classList.remove("on")});
+    b.classList.add("on");
+    document.documentElement.style.setProperty("--scale",b.getAttribute("data-font"));
+    toast("글씨 크기를 바꿨어요");
+  });
+});
+document.documentElement.style.setProperty("--scale","1.14");
+$("soundToggle").addEventListener("click",function(){
+  S.sound=!S.sound;
+  this.textContent=S.sound?"켜짐":"꺼짐";
+  this.classList.toggle("on",S.sound);
+  this.setAttribute("aria-pressed",S.sound?"true":"false");
+  if(S.sound)tone(784,0.35,"sine",0.07);
+});
+</script>
+<script>
+/* ---------- play ---------- */
+function startPoem(id,oneLine){
+  var p=poemById(id);
+  cur={poem:p,lineIdx:0,mode:cur?cur.mode:"tile",mistakes:0,hints:0,correct:0,
+       startAt:Date.now(),oneLine:!!oneLine,lineState:null,locked:false};
+  $("playTitle").textContent=p.title+(oneLine?" (한 줄만)":"");
+  $("playAuthor").textContent=p.author+" · "+p.kind+" · "+p.theme+" · "+difficulty(p);
+  $("meaningBox").hidden=true;
+  $("meaningBox").innerHTML="<b>시의 뜻</b><br>"+esc(p.meaning);
+  $("meaningToggle").textContent="이 시의 뜻 보기";
+  setMode(cur.mode,true);
+  showView("play");
+}
+function lineCount(){return cur.oneLine?1:cur.poem.lines.length}
+function curLine(){return cur.poem.lines[cur.lineIdx]}
+function setFeedback(msg,bad){
+  var f=$("feedback");f.textContent=msg||"";f.classList.toggle("bad",!!bad);
+}
+function setMode(mode,keep){
+  if(!cur)return;
+  cur.mode=mode;
+  Array.prototype.forEach.call($("modeSeg").querySelectorAll("button"),function(b){
+    b.classList.toggle("on",b.getAttribute("data-mode")===mode);
+  });
+  renderLine();
+}
+Array.prototype.forEach.call($("modeSeg").querySelectorAll("button"),function(b){
+  b.addEventListener("click",function(){if(cur&&!cur.locked)setMode(b.getAttribute("data-mode"))});
+});
+$("dailyStart").addEventListener("click",function(){startPoem(todayPoem().id)});
+$("dailyShort").addEventListener("click",function(){startPoem(todayPoem().id,true)});
+$("playBack").addEventListener("click",function(){renderAll();showView("home")});
+$("meaningToggle").addEventListener("click",function(){
+  var box=$("meaningBox");box.hidden=!box.hidden;
+  this.textContent=box.hidden?"이 시의 뜻 보기":"뜻 접기";
+});
+$("resetLineBtn").addEventListener("click",function(){if(cur&&!cur.locked){renderLine();setFeedback("처음부터 다시 써 보세요.")}});
+
+function slotsHTML(line,filledCount){
+  var idx=0;
+  return '<div class="slots" aria-label="따라 쓸 줄">'+line.split(" ").map(function(word){
+    return '<span class="word">'+word.split("").map(function(ch){
+      if(/[,.\u0021?]/.test(ch))return '<span class="slot punct">'+esc(ch)+"</span>";
+      var i=idx++;
+      var cls="slot"+(i<filledCount?" filled":(i===filledCount?" current":""));
+      return '<span class="'+cls+'" data-slot="'+i+'">'+(i<filledCount?esc(ch):"·")+"</span>";
+    }).join("")+"</span>";
+  }).join("")+"</div>";
+}
+function renderLine(){
+  var p=cur.poem,line=curLine();
+  cur.locked=false;
+  $("lineLab").textContent=(cur.lineIdx+1)+" / "+lineCount()+"줄";
+  $("lineBar").style.width=Math.round(cur.lineIdx/lineCount()*100)+"%";
+  $("doneLines").innerHTML=p.lines.slice(0,cur.lineIdx).map(function(l){return "<div>"+esc(l)+"</div>"}).join("");
+  setFeedback("");
+  if(cur.mode==="tile")renderTile(line);
+  else if(cur.mode==="type")renderType(line);
+  else renderBlank(line);
+}
+var DISTRACT="봄바람달빛강산꽃잎새벽노을구름별";
+function renderTile(line){
+  var target=syllables(line);
+  var diff=difficulty(cur.poem);
+  var nDist=diff==="쉬움"?0:(diff==="보통"?2:4);
+  var pool=DISTRACT.split("").filter(function(c){return target.indexOf(c)<0});
+  var tiles=shuffle(target.concat(shuffle(pool).slice(0,nDist))).map(function(c,i){return {ch:c,id:i,used:false}});
+  cur.lineState={target:target,pos:0,tiles:tiles,wrongStreak:0};
+  $("targetLabel").textContent="위 줄을 보고, 아래 글자를 순서대로 눌러 보세요";
+  $("playArea").innerHTML='<div class="model-line">'+esc(line)+"</div>"+slotsHTML(line,0)+
+    '<div class="tiles">'+tiles.map(function(t){
+      return '<button class="tile" data-tile="'+t.id+'" aria-label="글자 '+esc(t.ch)+'">'+esc(t.ch)+"</button>";
+    }).join("")+"</div>";
+  Array.prototype.forEach.call($("playArea").querySelectorAll(".tile"),function(btn){
+    btn.addEventListener("click",function(){tapTile(btn)});
+  });
+}
+function refreshSlots(){
+  var line=curLine(),st=cur.lineState;
+  var wrap=$("playArea").querySelector(".slots");
+  if(wrap)wrap.outerHTML=slotsHTML(line,st.pos);
+}
+function tapTile(btn){
+  if(cur.locked)return;
+  var st=cur.lineState;
+  var tile=st.tiles[Number(btn.getAttribute("data-tile"))];
+  if(!tile||tile.used)return;
+  var expected=st.target[st.pos];
+  if(tile.ch===expected){
+    tile.used=true;btn.classList.add("used");btn.classList.remove("glow");
+    st.pos++;cur.correct++;st.wrongStreak=0;
+    goodSound(st.pos%6);refreshSlots();
+    if(st.pos>=st.target.length){lineDone()}
+    else setFeedback(["좋아요.","잘하고 있어요.","그대로 천천히요.","멋져요."][st.pos%4]);
+  }else{
+    cur.mistakes++;st.wrongStreak++;
+    btn.classList.remove("wrong");void btn.offsetWidth;btn.classList.add("wrong");
+    tone(220,0.25,"sine",0.05);
+    if(st.wrongStreak>=2){
+      setFeedback("괜찮아요. 반짝이는 글자를 눌러 보세요.",true);
+      glowCorrectTile();
+    }else setFeedback("괜찮아요. 천천히 다시 보세요.",true);
+  }
+}
+function glowCorrectTile(){
+  var st=cur.lineState;if(!st||!st.tiles)return;
+  var expected=st.target[st.pos];
+  Array.prototype.forEach.call($("playArea").querySelectorAll(".tile"),function(btn){
+    var t=st.tiles[Number(btn.getAttribute("data-tile"))];
+    btn.classList.toggle("glow",!!(t&&!t.used&&t.ch===expected));
+  });
+}
+function renderType(line){
+  var target=norm(line);
+  cur.lineState={target:target,pos:0};
+  $("targetLabel").textContent="위 줄을 보고, 아래 칸에 그대로 따라 치세요 (띄어쓰기는 달라도 돼요)";
+  $("playArea").innerHTML='<div class="model-line">'+esc(line)+"</div>"+slotsHTML(line,0)+
+    '<input class="type-input" id="typeInput" type="text" lang="ko" autocomplete="off" autocapitalize="off" placeholder="여기를 눌러 따라 치세요" aria-label="시 따라 치기 입력칸">'+
+    '<button class="btn btn-pine mt" id="typeCheck">다 썼어요</button>';
+  var input=$("typeInput");
+  input.addEventListener("input",function(){
+    if(cur.locked)return;
+    var typed=norm(input.value);
+    var match=0;
+    while(match<typed.length&&match<target.length&&typed[match]===target[match])match++;
+    cur.lineState.pos=match;refreshSlots();
+    if(typed===target){cur.correct+=target.length;lineDone()}
+    else if(typed.length>match)setFeedback("한 글자가 달라요. 위 줄과 천천히 비교해 보세요.",true);
+    else setFeedback(typed.length?"좋아요, 그대로 이어 가세요.":"");
+  });
+  $("typeCheck").addEventListener("click",function(){
+    if(cur.locked)return;
+    if(norm(input.value)===target){cur.correct+=target.length;lineDone()}
+    else{cur.mistakes++;setFeedback("아직 조금 달라요. 위 줄을 한 글자씩 살펴보세요.",true);input.focus()}
+  });
+}
+function blankChoices(line){
+  var words=line.split(" ").map(function(w){return norm(w)}).filter(function(w){return w.length>=2});
+  var answer=words.slice().sort(function(a,b){return b.length-a.length})[0]||norm(line);
+  var pool=[];
+  POEMS.forEach(function(p){p.lines.forEach(function(l){l.split(" ").forEach(function(w){
+    var n=norm(w);if(n.length>=2&&n!==answer&&Math.abs(n.length-answer.length)<=1)pool.push(n);
+  })})});
+  var distract=shuffle(Array.from(new Set(pool))).slice(0,2);
+  return {answer:answer,choices:shuffle([answer].concat(distract))};
+}
+function renderBlank(line){
+  var bc=blankChoices(line);
+  cur.lineState={answer:bc.answer,pos:0,eliminated:[]};
+  var shown=line.replace(bc.answer,'<span class="blank-box" id="blankBox">?</span>');
+  if(shown===line){ /* answer spans spacing fallback */
+    shown=esc(line).replace(esc(bc.answer),'<span class="blank-box" id="blankBox">?</span>');
+  }
+  $("targetLabel").textContent="빈칸에 들어갈 단어를 골라 보세요";
+  $("playArea").innerHTML='<div class="blank-line">'+shown+"</div>"+
+    '<div class="choices">'+bc.choices.map(function(c){
+      return '<button class="choice" data-choice="'+esc(c)+'">'+esc(c)+"</button>";
+    }).join("")+"</div>";
+  Array.prototype.forEach.call($("playArea").querySelectorAll(".choice"),function(btn){
+    btn.addEventListener("click",function(){
+      if(cur.locked||btn.disabled)return;
+      if(btn.getAttribute("data-choice")===bc.answer){
+        btn.classList.add("right");cur.correct+=bc.answer.length;goodSound(4);
+        var box=$("blankBox");if(box){box.textContent=bc.answer;box.classList.add("filled")}
+        setFeedback("맞혔어요!");
+        cur.locked=true;setTimeout(lineDone,650);
+      }else{
+        cur.mistakes++;btn.classList.add("wrong");btn.disabled=true;
+        tone(220,0.25,"sine",0.05);
+        setFeedback("괜찮아요. 다른 단어를 골라 보세요.",true);
+      }
+    });
+  });
+}
+$("hintBtn").addEventListener("click",function(){
+  if(!cur||cur.locked)return;
+  cur.hints++;
+  var st=cur.lineState;
+  if(cur.mode==="tile"){glowCorrectTile();setFeedback("반짝이는 글자가 다음 글자예요.")}
+  else if(cur.mode==="type"){
+    var input=$("typeInput");var typed=norm(input.value);
+    var match=0;while(match<typed.length&&typed[match]===st.target[match])match++;
+    setFeedback("다음 글자는 「"+st.target[match]+"」예요.");
+    input.focus();
+  }else{
+    var wrongs=Array.prototype.filter.call($("playArea").querySelectorAll(".choice"),function(b){
+      return !b.disabled&&b.getAttribute("data-choice")!==st.answer;
+    });
+    if(wrongs.length){wrongs[0].disabled=true;wrongs[0].classList.add("wrong");setFeedback("하나를 지워 드렸어요. 남은 것 중에 골라 보세요.")}
+    else setFeedback("남은 단어가 정답이에요.");
+  }
+  tone(659,0.3,"sine",0.05);
+});
+function lineDone(){
+  if(cur.lineIdx+1<lineCount()){
+    cur.locked=true;
+    $("lineBar").style.width=Math.round((cur.lineIdx+1)/lineCount()*100)+"%";
+    setFeedback("한 줄 완성! 다음 줄로 넘어갑니다.");
+    tone(880,0.45,"sine",0.07);
+    setTimeout(function(){cur.lineIdx++;renderLine()},900);
+  }else{
+    poemDone();
+  }
+}
+</script>
+<script>
+function poemDone(){
+  cur.locked=true;
+  var p=cur.poem;
+  var secs=Math.max(1,Math.round((Date.now()-cur.startAt)/1000));
+  var denom=cur.correct+cur.mistakes;
+  var acc=denom?Math.round(cur.correct/denom*100):100;
+  var penalty=cur.mistakes+cur.hints;
+  var stars=penalty<=1?3:(penalty<=5?2:1);
+  var isNew=!S.collected.has(p.id);
+  S.totalDone++;S.accSum+=acc;
+  S.collected.add(p.id);
+  S.kinds[p.kind]=true;S.modes[cur.mode]=true;
+  if(cur.hints===0)S.noHintDone=true;
+  if(cur.mistakes===0)S.perfectDone=true;
+  if(p.id===todayPoem().id)S.dailyDone=true;
+  var prevBest=S.bestStars[p.id]||0;
+  if(stars>prevBest){S.starSum+=stars-prevBest;S.bestStars[p.id]=stars}
+  var newAch=[];
+  ACH.forEach(function(a){
+    if(!S.achGot.has(a.id)&&a.test(S)){S.achGot.add(a.id);newAch.push(a.name)}
+  });
+  $("compTitle").textContent="「"+p.title+"」 완성!";
+  $("compAuthor").textContent=p.author+" · "+p.kind+(cur.oneLine?" · 한 줄 쓰기":"");
+  var sh="";for(var i=0;i<3;i++)sh+=i<stars?"★":'<span class="off">★</span>';
+  $("compStars").innerHTML=sh;
+  $("compMsg").textContent=(isNew?"새 시를 시집에 모았어요. ":"이미 모은 시를 다시 썼어요. ")+
+    (stars===3?"거의 틀리지 않고 쓰셨어요!":stars===2?"차분히 잘 쓰셨어요.":"끝까지 써낸 것이 가장 멋져요.");
+  $("compAcc").textContent=acc+"%";
+  $("compTime").textContent=secs>=60?Math.floor(secs/60)+"분 "+(secs%60)+"초":secs+"초";
+  $("compHint").textContent=cur.hints+"번";
+  $("compPoem").innerHTML=p.lines.map(esc).join("<br>");
+  $("compMeaning").innerHTML="<b>시의 뜻</b><br>"+esc(p.meaning)+
+    (newAch.length?'<br><br><b>새 업적 도장</b><br>'+newAch.map(esc).join(" · "):"");
+  renderAll();
+  stampSound();
+  $("completeOverlay").classList.add("show");
+  spawnPetals();
+}
+function spawnPetals(){
+  var sheet=$("completeSheet");
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  for(var i=0;i<22;i++){
+    var pet=document.createElement("span");pet.className="petal";
+    pet.style.left=(Math.random()*96)+"%";
+    pet.style.animationDuration=(2.2+Math.random()*2.2)+"s";
+    pet.style.animationDelay=(Math.random()*0.7)+"s";
+    sheet.appendChild(pet);
+    (function(el){setTimeout(function(){el.remove()},5200)})(pet);
+  }
+}
+function closeComplete(){$("completeOverlay").classList.remove("show")}
+$("compNext").addEventListener("click",function(){
+  closeComplete();
+  var remain=POEMS.filter(function(p){return !S.collected.has(p.id)&&p.id!==cur.poem.id});
+  var pool=remain.length?remain:POEMS.filter(function(p){return p.id!==cur.poem.id});
+  startPoem(pool[Math.floor(Math.random()*pool.length)].id);
+});
+$("compBook").addEventListener("click",function(){closeComplete();renderAll();showView("collection")});
+$("compRetry").addEventListener("click",function(){closeComplete();startPoem(cur.poem.id,cur.oneLine)});
+$("compCopy").addEventListener("click",function(){
+  var p=cur.poem;
+  var text="「"+p.title+"」 "+p.author+"\n\n"+p.lines.join("\n");
+  function done(){toast("시를 복사했어요. 가족에게 보내 보세요.")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done()});
+  }else{fallbackCopy(text);done()}
+});
+function fallbackCopy(text){
+  var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy")}catch(e){}
+  ta.remove();
+}
+$("completeOverlay").addEventListener("click",function(e){
+  if(e.target===this){closeComplete();renderAll();showView("home")}
+});
+/* init */
+(function init(){
+  var d=new Date();
+  var days=["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
+  $("dateLine").textContent=(d.getMonth()+1)+"월 "+d.getDate()+"일 "+days[d.getDay()];
+  renderFilters();
+  renderAll();
+})();
+</script>
+</body>
+</html>
