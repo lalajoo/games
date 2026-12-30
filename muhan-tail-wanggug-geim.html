@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>무한 타일 왕국</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#dcefe4; --bg2:#bfe0d2; --panel:#ffffff; --panel2:#f2f8f3;
+  --ink:#17352a; --sub:#5a7267; --line:#cfe2d6;
+  --accent:#1d9e63; --accent2:#f2b63c; --danger:#d9534f;
+  --board:#a8d8bf; --board2:#8fc9ac;
+  --shadow:0 10px 30px rgba(23,53,42,.16);
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0c1f1a; --bg2:#0a1814; --panel:#16302a; --panel2:#1b3a32;
+    --ink:#eaf6ef; --sub:#9dbbae; --line:#274a3f;
+    --accent:#2ecc82; --accent2:#f2b63c;
+    --board:#123128; --board2:#0e2820;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;font-family:"Noto Sans KR",system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(1200px 700px at 20% -10%,var(--bg2),var(--bg));
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  overflow:hidden;
+}
+button{font-family:inherit;cursor:pointer;border:none;min-height:40px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.app{height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;padding:14px;max-width:1440px;margin:0 auto}
+
+/* ---------- board ---------- */
+.board-wrap{position:relative;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);
+  background:
+    radial-gradient(600px 400px at 30% 20%,rgba(255,255,255,.25),transparent 60%),
+    linear-gradient(160deg,var(--board),var(--board2));
+  border:1px solid var(--line);min-height:0}
+.board-wrap svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.board-wrap svg:active{cursor:grabbing}
+.topbar{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;align-items:flex-start;pointer-events:none;z-index:5}
+.kingdom{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px 14px;box-shadow:var(--shadow)}
+.kingdom .name{font-family:Jua,sans-serif;font-size:22px;line-height:1.1}
+.kingdom .era{font-size:12px;color:var(--sub);font-weight:700}
+.top-actions{margin-left:auto;display:flex;gap:8px;pointer-events:auto}
+.icon-btn{width:44px;height:44px;border-radius:14px;background:var(--panel);color:var(--ink);
+  border:1px solid var(--line);font-size:19px;box-shadow:var(--shadow);display:grid;place-items:center}
+.icon-btn:hover{transform:translateY(-1px)}
+.era-banner{position:absolute;top:86px;left:50%;transform:translate(-50%,-8px);z-index:6;
+  background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:900;font-size:15px;
+  opacity:0;pointer-events:none;transition:.35s;white-space:nowrap;box-shadow:var(--shadow)}
+.era-banner.show{opacity:1;transform:translate(-50%,0)}
+.zoombar{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;z-index:5}
+.hint{position:absolute;left:12px;bottom:12px;z-index:5;background:rgba(0,0,0,.42);color:#fff;
+  font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;pointer-events:none}
+.float-score{position:absolute;z-index:7;font-family:Jua,sans-serif;font-size:30px;color:#fff;
+  text-shadow:0 2px 0 rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.4);pointer-events:none;
+  animation:floatUp 1.15s ease-out forwards;transform:translate(-50%,-50%)}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}18%{opacity:1;transform:translate(-50%,-60%) scale(1.12)}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}
+.hex{cursor:pointer}
+.hex .frontier{fill:rgba(255,255,255,.34);stroke:#fff;stroke-width:2.4;stroke-dasharray:7 6;transition:fill .15s}
+.hex:hover .frontier{fill:rgba(255,255,255,.65)}
+.badge-bg{fill:#17352a;stroke:#fff;stroke-width:2}
+.badge-txt{fill:#fff;font-weight:900;font-size:15px;text-anchor:middle;dominant-baseline:central;font-family:"Noto Sans KR",sans-serif}
+.badge-hot .badge-bg{fill:#e8862a}
+.tile-label{font-size:13px;font-weight:900;fill:rgba(255,255,255,.96);text-anchor:middle;
+  paint-order:stroke;stroke:rgba(0,0,0,.28);stroke-width:3px;font-family:"Noto Sans KR",sans-serif}
+.pop{animation:pop .38s cubic-bezier(.2,1.6,.4,1);transform-origin:center;transform-box:fill-box}
+@keyframes pop{0%{transform:scale(.3)}100%{transform:scale(1)}}
+
+/* ---------- side panel ---------- */
+.side{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;padding-right:2px;scrollbar-width:thin}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:9px 6px;text-align:center;box-shadow:var(--shadow)}
+.stat .v{font-family:Jua,sans-serif;font-size:24px;line-height:1}
+.stat .k{font-size:11px;color:var(--sub);font-weight:900;margin-top:3px}
+.stat.combo-hot .v{color:#e8862a}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 10px;font-size:15px;font-weight:900;display:flex;align-items:center;gap:7px}
+.card h2 .right{margin-left:auto;font-size:12px;color:var(--sub);font-weight:700}
+.quest{padding:10px 0;border-top:1px dashed var(--line)}
+.quest:first-of-type{border-top:none;padding-top:2px}
+.quest .qtop{display:flex;gap:8px;align-items:baseline}
+.quest .qname{font-weight:900;font-size:14px}
+.quest .qreward{margin-left:auto;font-size:12px;font-weight:900;color:#c47f12;white-space:nowrap}
+.quest .qdesc{font-size:12.5px;color:var(--sub);margin:2px 0 7px;line-height:1.45}
+.bar{height:9px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#7ed957);transition:width .45s}
+.quest .qprog{font-size:11.5px;font-weight:900;color:var(--sub);margin-top:4px}
+.quest.done-flash{animation:qflash .8s}
+@keyframes qflash{0%{background:rgba(242,182,60,.45)}100%{background:transparent}}
+
+/* hand */
+.hand{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.hand.four{grid-template-columns:repeat(4,1fr)}
+.tile-card{position:relative;border-radius:18px;padding:10px 6px 9px;text-align:center;color:#fff;
+  border:3px solid transparent;transition:.15s;box-shadow:0 6px 16px rgba(0,0,0,.22);min-height:104px}
+.tile-card svg{width:52px;height:52px;display:block;margin:0 auto}
+.tile-card .tname{font-family:Jua,sans-serif;font-size:17px;line-height:1.15;margin-top:2px;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.tile-card .tdesc{font-size:10.5px;font-weight:700;opacity:.92;line-height:1.35;margin-top:2px}
+.tile-card.sel{border-color:#fff;outline:3px solid var(--accent2);transform:translateY(-5px) scale(1.03)}
+.tile-card .star{position:absolute;top:6px;right:8px;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.hand-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.act-btn{border-radius:14px;padding:10px;font-weight:900;font-size:14px;background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.act-btn:hover{border-color:var(--accent)}
+.act-btn b{color:#c47f12}
+.preview{min-height:44px;margin-top:10px;background:var(--panel2);border:1px dashed var(--line);border-radius:14px;
+  padding:9px 12px;font-size:13px;line-height:1.55;color:var(--sub)}
+.preview b{color:var(--ink)}
+.relics{display:flex;flex-wrap:wrap;gap:7px}
+.relic-chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:900}
+.relic-chip small{display:block;font-weight:500;color:var(--sub);font-size:11px}
+.empty-note{font-size:13px;color:var(--sub);line-height:1.55}
+.log{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.5}
+.log li{padding:6px 0;border-top:1px dashed var(--line);color:var(--sub)}
+.log li:first-child{border-top:none;color:var(--ink);font-weight:700}
+.deck-chips{display:flex;flex-wrap:wrap;gap:6px}
+.deck-chip{font-size:12px;font-weight:900;color:#fff;border-radius:999px;padding:5px 10px;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+
+/* ---------- modals ---------- */
+.overlay{position:fixed;inset:0;background:rgba(8,24,18,.62);backdrop-filter:blur(4px);z-index:50;
+  display:none;place-items:center;padding:16px}
+.overlay.show{display:grid}
+.modal{background:var(--panel);color:var(--ink);border-radius:26px;max-width:640px;width:100%;
+  padding:26px;box-shadow:var(--shadow);max-height:92dvh;overflow-y:auto;text-align:center;
+  animation:modalIn .3s cubic-bezier(.2,1.4,.4,1)}
+@keyframes modalIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+.modal h1{font-family:Jua,sans-serif;font-size:42px;margin:0 0 4px;line-height:1.1}
+.modal h2{font-family:Jua,sans-serif;font-size:30px;margin:0 0 6px}
+.modal .lead{color:var(--sub);line-height:1.65;font-size:15px;margin:0 auto 16px;max-width:480px}
+.howto{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0;text-align:left}
+.howto div{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:12px;font-size:13px;line-height:1.55}
+.howto .n{font-family:Jua,sans-serif;font-size:20px;color:var(--accent)}
+.big-btn{background:linear-gradient(180deg,#35c476,#1d9e63);color:#fff;font-family:Jua,sans-serif;
+  font-size:22px;padding:15px 40px;border-radius:999px;box-shadow:0 8px 0 #146c43,0 16px 28px rgba(0,0,0,.3);transition:.12s}
+.big-btn:hover{transform:translateY(-2px)}
+.big-btn:active{transform:translateY(4px);box-shadow:0 3px 0 #146c43}
+.ghost-btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);font-weight:900;
+  font-size:15px;padding:13px 24px;border-radius:999px}
+.draft-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 6px}
+.draft-card{border-radius:20px;padding:18px 12px 14px;color:#fff;text-align:center;min-height:190px;
+  border:3px solid transparent;transition:.15s;box-shadow:0 10px 22px rgba(0,0,0,.25)}
+.draft-card:hover{transform:translateY(-5px) scale(1.02);border-color:#fff}
+.draft-card svg{width:64px;height:64px}
+.draft-card .kind{font-size:11px;font-weight:900;letter-spacing:.08em;opacity:.9}
+.draft-card .dname{font-family:Jua,sans-serif;font-size:21px;line-height:1.2;margin:4px 0}
+.draft-card .ddesc{font-size:12.5px;line-height:1.55;font-weight:500;opacity:.96}
+.draft-card.relic{background:linear-gradient(160deg,#7b4fd0,#4c2a8f)}
+.draft-card.instant{background:linear-gradient(160deg,#e8862a,#c25e10)}
+.final-score{font-family:Jua,sans-serif;font-size:64px;line-height:1;color:var(--accent)}
+.rank{font-size:18px;font-weight:900;margin:6px 0 14px}
+.final-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:16px 0}
+.final-grid div{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 4px}
+.final-grid .v{font-family:Jua,sans-serif;font-size:22px}
+.final-grid .k{font-size:11px;color:var(--sub);font-weight:900}
+.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0;text-align:left}
+.legend div{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700}
+.legend .dot{width:20px;height:20px;border-radius:6px;flex:none}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:10px;padding:10px}
+  .board-wrap{min-height:0}
+  .side{overflow:visible;gap:9px}
+  .side .desktop-only{display:none}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .stat .v{font-size:20px}
+  .kingdom .name{font-size:18px}
+  .quest-card{padding:10px 12px}
+  .quest-card h2{display:none}
+  .quests-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .quest{border-top:none;padding:0}
+  .quest .qdesc{display:none}
+  .quest .qname{font-size:12px}
+  .quest .qreward{display:none}
+  .hand-card{padding:10px 12px}
+  .tile-card{min-height:92px}
+  .tile-card svg{width:44px;height:44px}
+  .preview{display:none}
+  .hint{display:none}
+  .modal{padding:18px}
+  .modal h1{font-size:32px}
+  .modal .lead{font-size:13.5px;margin-bottom:8px}
+  .howto{grid-template-columns:1fr;gap:7px;margin:10px 0}
+  .howto div{padding:9px 12px;font-size:12.5px}
+  .legend{display:none}
+  .big-btn{font-size:20px;padding:13px 34px}
+  .draft-grid{grid-template-columns:1fr;gap:9px}
+  .draft-card{min-height:0;display:grid;grid-template-columns:56px 1fr;text-align:left;align-items:center;column-gap:12px;padding:12px 16px}
+  .draft-card svg{width:52px;height:52px;grid-row:span 3}
+  .final-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="board-wrap" id="boardWrap" aria-label="왕국 보드">
+    <svg id="board" role="img" aria-label="육각 타일 보드"></svg>
+    <div class="topbar">
+      <div class="kingdom">
+        <div class="name" id="kingdomName">무한 타일 왕국</div>
+        <div class="era" id="eraLabel">봄 · 풍년</div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="soundBtn" aria-label="소리 켜기 끄기">🔊</button>
+        <button class="icon-btn" id="helpBtn" aria-label="도움말">?</button>
+        <button class="icon-btn" id="restartBtn" aria-label="새 왕국 시작">↻</button>
+      </div>
+    </div>
+    <div class="era-banner" id="eraBanner"></div>
+    <div class="hint">빈 칸 숫자는 예상 점수 · 드래그로 이동, 휠로 확대</div>
+    <div class="zoombar">
+      <button class="icon-btn" id="zoomIn" aria-label="확대">+</button>
+      <button class="icon-btn" id="zoomOut" aria-label="축소">−</button>
+      <button class="icon-btn" id="fitBtn" aria-label="전체 보기">⌂</button>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="stats">
+      <div class="stat"><div class="v" id="stScore">0</div><div class="k">왕국 점수</div></div>
+      <div class="stat"><div class="v" id="stGold">0</div><div class="k">골드</div></div>
+      <div class="stat"><div class="v" id="stTiles">30</div><div class="k">남은 타일</div></div>
+      <div class="stat" id="comboStat"><div class="v" id="stCombo">×1.0</div><div class="k">콤보 배율</div></div>
+    </div>
+
+    <div class="card quest-card">
+      <h2>📜 왕의 퀘스트 <span class="right" id="questCount"></span></h2>
+      <div class="quests-row" id="questList"></div>
+    </div>
+
+    <div class="card hand-card">
+      <h2>🃏 손패 <span class="right">타일을 고르고 빈 칸을 눌러요</span></h2>
+      <div class="hand" id="hand"></div>
+      <div class="preview" id="preview">타일을 선택하면 빈 칸마다 예상 점수가 표시돼요.</div>
+      <div class="hand-actions">
+        <button class="act-btn" id="rerollBtn">손패 다시 뽑기 <b id="rerollCost"></b></button>
+        <button class="act-btn" id="buyBtn">타일 +3장 구매 <b>30골드</b></button>
+      </div>
+    </div>
+
+    <div class="card desktop-only">
+      <h2>✨ 보유 유물</h2>
+      <div class="relics" id="relicList"><span class="empty-note">퀘스트를 깨면 유물이나 특별 타일 3장 중 1장을 골라 덱이 강해져요.</span></div>
+    </div>
+
+    <div class="card desktop-only">
+      <h2>🎴 덱 구성</h2>
+      <div class="deck-chips" id="deckChips"></div>
+    </div>
+
+    <div class="card desktop-only">
+      <h2>🏰 왕국 소식</h2>
+      <ul class="log" id="log"></ul>
+    </div>
+  </aside>
+</div>
+
+<!-- 시작 / 도움말 -->
+<div class="overlay show" id="startOverlay">
+  <div class="modal">
+    <h1>무한 타일 왕국</h1>
+    <p class="lead">육각 타일을 하나씩 놓아 숲·강·마을을 잇는 왕국을 키워요.
+    퀘스트는 매번 새로 생기고, 깰 때마다 특별 타일과 유물을 골라 덱이 강해집니다.
+    같은 판은 두 번 없어요.</p>
+    <div class="howto">
+      <div><span class="n">1</span><br><b>타일 고르기</b><br>손패 3장 중 하나를 고르면 빈 칸마다 예상 점수가 떠요.</div>
+      <div><span class="n">2</span><br><b>시너지 잇기</b><br>강 옆 들판, 마을 옆 시장처럼 어울리는 이웃이 점수를 키워요. 같은 지형끼리 길게 이으면 군락 보너스!</div>
+      <div><span class="n">3</span><br><b>퀘스트 &amp; 드래프트</b><br>퀘스트를 깨면 타일이 늘고, 특별 카드 3장 중 1장을 골라요. 계절이 바뀌면 보너스 지형도 바뀝니다.</div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <button class="big-btn" id="startBtn">왕국 세우기</button>
+    <p class="lead" style="margin-top:14px;font-size:13px">타일이 다 떨어지면 한 판이 끝나요. 퀘스트로 타일을 계속 벌면 왕국은 무한히 커집니다.</p>
+  </div>
+</div>
+
+<!-- 드래프트 -->
+<div class="overlay" id="draftOverlay">
+  <div class="modal">
+    <h2>🎉 퀘스트 완료!</h2>
+    <p class="lead" id="draftLead">보상으로 카드 3장 중 1장을 골라요.</p>
+    <div class="draft-grid" id="draftGrid"></div>
+  </div>
+</div>
+
+<!-- 게임 오버 -->
+<div class="overlay" id="overOverlay">
+  <div class="modal">
+    <h2 id="overTitle">왕국의 기록</h2>
+    <div class="final-score" id="finalScore">0</div>
+    <div class="rank" id="finalRank"></div>
+    <div class="final-grid">
+      <div><div class="v" id="fTiles">0</div><div class="k">놓은 타일</div></div>
+      <div><div class="v" id="fQuests">0</div><div class="k">깬 퀘스트</div></div>
+      <div><div class="v" id="fCombo">0</div><div class="k">최대 콤보</div></div>
+      <div><div class="v" id="fBest">0</div><div class="k">이번 세션 최고</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="ghost-btn" id="reviveBtn">💫 부활 — 타일 10장 받고 계속</button>
+      <button class="big-btn" id="againBtn">새 왕국 세우기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= 데이터 ================= */
+var TERRAIN = {
+  forest:  {name:"숲",   color:"#2e9e5b", dark:"#1f7a43", base:3, gold:0, desc:"숲끼리 이으면 군락 보너스"},
+  river:   {name:"강",   color:"#2f8fd0", dark:"#1f6da8", base:3, gold:1, desc:"길게 이을수록 큰 보너스"},
+  village: {name:"마을", color:"#e08a3c", dark:"#b96a26", base:4, gold:2, desc:"숲·강·들판 옆에서 행복"},
+  field:   {name:"들판", color:"#dfc03a", dark:"#b99a22", base:3, gold:1, desc:"강 옆이면 관개 보너스"},
+  mountain:{name:"산",   color:"#8d84a3", dark:"#665d7d", base:4, gold:1, desc:"숲·시장과 어울려요"},
+  market:  {name:"시장", color:"#c94f7c", dark:"#a03a60", base:3, gold:4, desc:"마을·강 옆이면 돈이 벌려요"},
+  castle:  {name:"성",   color:"#5b5bd6", dark:"#4040a8", base:0, gold:0, desc:"왕국의 중심"}
+};
+/* 서로 다른 지형 시너지 (양방향) */
+var SYNERGY = {
+  "field|river":5, "market|village":5, "river|village":4, "market|river":4,
+  "forest|village":3, "field|village":3, "forest|river":3, "forest|mountain":3,
+  "market|mountain":3, "field|market":2, "mountain|river":2, "mountain|village":2,
+  "field|forest":1, "castle|village":3, "castle|market":3, "castle|forest":2,
+  "castle|river":2, "castle|field":2, "castle|mountain":2,
+  "field|mountain":-2, "forest|market":-2
+};
+var SAME = {forest:3, river:4, village:2, field:2, mountain:2, market:1, castle:0};
+
+var SPECIALS = {
+  golden_field:{terrain:"field", name:"황금 들판", desc:"이 타일의 점수가 2배가 돼요. 덱에 2장 추가 + 손에 1장."},
+  ancient_forest:{terrain:"forest", name:"고대 숲", desc:"이웃한 숲마다 +4점. 덱에 2장 추가 + 손에 1장."},
+  big_city:{terrain:"village", name:"대도시", desc:"이웃 타일마다 +3점, 골드 +3. 덱에 2장 추가 + 손에 1장."},
+  mage_tower:{terrain:"mountain", name:"마법탑", desc:"이웃한 서로 다른 지형 종류마다 +6점. 덱에 2장 추가 + 손에 1장."},
+  harbor:{terrain:"market", name:"항구", desc:"강과 이웃하면 +12점, 골드 +8. 덱에 2장 추가 + 손에 1장."},
+  windmill:{terrain:"field", name:"풍차", desc:"이웃한 들판마다 +4점, 골드 +2. 덱에 2장 추가 + 손에 1장."},
+  crystal_cave:{terrain:"mountain", name:"수정 동굴", desc:"놓는 즉시 골드 +15. 덱에 2장 추가 + 손에 1장."},
+  great_river:{terrain:"river", name:"대하(大河)", desc:"강줄기 보너스가 2배. 덱에 2장 추가 + 손에 1장."}
+};
+var RELICS = {
+  horn:{name:"풍요의 뿔", desc:"들판을 놓을 때마다 +4점"},
+  river_heart:{name:"강의 심장", desc:"강줄기 군락 보너스 2배"},
+  forest_keeper:{name:"숲지기의 지팡이", desc:"숲끼리 이웃하면 +2점 추가"},
+  merchant_guild:{name:"상인 길드", desc:"시장·마을에서 골드 +3"},
+  royal_decree:{name:"왕의 칙령", desc:"퀘스트 보상 타일 +2장"},
+  lucky_coin:{name:"행운의 동전", desc:"손패 다시 뽑기가 무료"},
+  explorer_map:{name:"탐험가의 지도", desc:"손패가 4장으로 늘어요"},
+  combo_crown:{name:"콤보의 왕관", desc:"콤보 배율 증가폭이 2배"}
+};
+var INSTANTS = {
+  time_sand:{name:"시간의 모래", desc:"즉시 타일 +8장"},
+  gold_chest:{name:"보물 상자", desc:"즉시 골드 +45"},
+  festival:{name:"축제 선포", desc:"즉시 점수 +60, 골드 +10"}
+};
+var ERAS = [
+  {name:"봄 · 풍년", terrain:"field", label:"들판 점수 2배"},
+  {name:"여름 · 장마", terrain:"river", label:"강 점수 2배"},
+  {name:"가을 · 단풍 축제", terrain:"forest", label:"숲 점수 2배"},
+  {name:"겨울 · 장터", terrain:"market", label:"시장 점수 2배"},
+  {name:"봄 · 새 마을", terrain:"village", label:"마을 점수 2배"},
+  {name:"여름 · 광산 열풍", terrain:"mountain", label:"산 점수 2배"}
+];
+var NAME_A = ["푸른","황금","별빛","바람","달빛","초록","은하","새벽","노을","수정"];
+var NAME_B = ["언덕","강가","숲","평원","항구","계곡","섬","고원","마을","정원"];
+var DIRS = [[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+var HEX = 46;
+
+/* ================= 상태 ================= */
+var S = null;
+var sessionBest = 0;
+var soundOn = true;
+var audioCtx = null;
+var view = {x:0, y:0, k:1};
+var draftQueue = [];
+
+function rand(a){ return a[Math.floor(Math.random()*a.length)]; }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function key(q,r){ return q+","+r; }
+function parseKey(k){ var p=k.split(","); return {q:+p[0], r:+p[1]}; }
+function hexXY(q,r){ return {x:HEX*Math.sqrt(3)*(q+r/2), y:HEX*1.5*r}; }
+function neighbors(q,r){ return DIRS.map(function(d){ return {q:q+d[0], r:r+d[1]}; }); }
+
+function newGame(){
+  S = {
+    board:{}, hand:[], reserve:30, score:0, gold:20, combo:0, maxCombo:0,
+    placed:0, questsDone:0, quests:[], relics:{}, deck:{},
+    eraIdx:0, eraCount:0, rerolls:0, revived:false, over:false,
+    selected:0, lastPlaced:null,
+    stats:{goldEarned:0, bestPlacement:0, surrounded:0, placedBy:{}},
+    kingdom: rand(NAME_A)+" "+rand(NAME_B)+" 왕국",
+    log:[]
+  };
+  S.board[key(0,0)] = {terrain:"castle", special:null};
+  ["forest","river","village","field","mountain","market"].forEach(function(t){
+    S.deck[t] = {forest:6,river:6,village:5,field:6,mountain:4,market:4}[t];
+  });
+  for(var i=0;i<handSize();i++) drawCard();
+  S.quests = [genQuest(), genQuest(), genQuest()];
+  addLog(S.kingdom+"이(가) 세워졌어요. 성 주변부터 타일을 놓아보세요.");
+  view = {x:0,y:0,k:1};
+  draftQueue = [];
+  renderAll();
+  fitView();
+}
+function handSize(){ return S.relics.explorer_map ? 4 : 3; }
+function drawCard(){
+  if(S.reserve<=0) return false;
+  var pool=[];
+  Object.keys(S.deck).forEach(function(id){ for(var i=0;i<S.deck[id];i++) pool.push(id); });
+  var id = rand(pool);
+  S.reserve--;
+  if(SPECIALS[id]) S.hand.push({terrain:SPECIALS[id].terrain, special:id});
+  else S.hand.push({terrain:id, special:null});
+  return true;
+}
+function addLog(msg){
+  S.log.unshift(msg);
+  if(S.log.length>7) S.log.pop();
+}
+
+/* ================= 퀘스트 ================= */
+function componentSize(startKey, terrain, board){
+  var seen={}, stack=[startKey], n=0;
+  while(stack.length){
+    var k=stack.pop();
+    if(seen[k]) continue;
+    var t=board[k];
+    if(!t || t.terrain!==terrain) continue;
+    seen[k]=1; n++;
+    var c=parseKey(k);
+    neighbors(c.q,c.r).forEach(function(nb){ stack.push(key(nb.q,nb.r)); });
+  }
+  return n;
+}
+function maxComponent(terrain){
+  var best=0, seen={};
+  Object.keys(S.board).forEach(function(k){
+    if(S.board[k].terrain!==terrain || seen[k]) return;
+    var size=componentSize(k,terrain,S.board);
+    /* mark visited roughly */
+    var stack=[k];
+    while(stack.length){ var c=stack.pop(); if(seen[c])continue; seen[c]=1;
+      var cc=parseKey(c); neighbors(cc.q,cc.r).forEach(function(nb){
+        var nk=key(nb.q,nb.r); if(S.board[nk]&&S.board[nk].terrain===terrain) stack.push(nk); }); }
+    if(size>best) best=size;
+  });
+  return best;
+}
+function countTerrain(t){ return Object.keys(S.board).filter(function(k){return S.board[k].terrain===t;}).length; }
+function countPairs(a,b){
+  var n=0;
+  Object.keys(S.board).forEach(function(k){
+    if(S.board[k].terrain!==a) return;
+    var c=parseKey(k);
+    neighbors(c.q,c.r).forEach(function(nb){
+      var t=S.board[key(nb.q,nb.r)];
+      if(t && t.terrain===b) n++;
+    });
+  });
+  return a===b ? n/2 : n;
+}
+function maxDistinctNeighbors(){
+  var best=0;
+  Object.keys(S.board).forEach(function(k){
+    var c=parseKey(k), set={};
+    neighbors(c.q,c.r).forEach(function(nb){
+      var t=S.board[key(nb.q,nb.r)];
+      if(t) set[t.terrain]=1;
+    });
+    best=Math.max(best,Object.keys(set).length);
+  });
+  return best;
+}
+function questProgress(q){
+  switch(q.kind){
+    case "component": return maxComponent(q.a);
+    case "count": return countTerrain(q.a);
+    case "pairs": return countPairs(q.a,q.b);
+    case "distinct": return maxDistinctNeighbors();
+    case "gold": return S.stats.goldEarned - q.base;
+    case "best": return S.stats.bestPlacement - 0 >= 0 ? Math.max(0, q.bestSeen||0) : 0;
+    case "combo": return q.bestSeen||0;
+    case "surrounded": return S.stats.surrounded - q.base;
+  }
+  return 0;
+}
+function genQuest(){
+  var lv = S.questsDone;
+  var terrains=["forest","river","village","field","mountain","market"];
+  var kinds=["component","pairs","count","distinct","gold","best","combo","surrounded"];
+  var kind=rand(kinds), q={kind:kind, base:0, bestSeen:0};
+  var diff = Math.min(6, Math.floor(lv/2));
+  if(kind==="component"){
+    q.a=rand(["river","forest","field","village"]);
+    q.target=Math.min(9, Math.max(maxComponent(q.a)+2, 3+diff));
+    q.name=TERRAIN[q.a].name+" 군락";
+    q.desc=TERRAIN[q.a].name+" 타일 "+q.target+"개를 하나로 이어 붙이세요.";
+  }else if(kind==="pairs"){
+    var pairs=[["village","forest"],["village","river"],["field","river"],["market","village"],["forest","mountain"],["market","river"]];
+    var p=rand(pairs); q.a=p[0]; q.b=p[1];
+    q.target=Math.max(countPairs(q.a,q.b)+2, 3+diff);
+    q.name="어울리는 이웃";
+    q.desc=TERRAIN[q.a].name+"과(와) "+TERRAIN[q.b].name+"이(가) 이웃한 쌍을 "+q.target+"개 만드세요.";
+  }else if(kind==="count"){
+    q.a=rand(terrains);
+    q.target=countTerrain(q.a)+3+Math.floor(diff/2);
+    q.name=TERRAIN[q.a].name+" 확장";
+    q.desc="왕국에 "+TERRAIN[q.a].name+" 타일을 총 "+q.target+"개 놓으세요.";
+  }else if(kind==="distinct"){
+    q.target=Math.min(6, Math.max(maxDistinctNeighbors()+1, 4));
+    q.name="다채로운 동네";
+    q.desc="한 타일 주변에 서로 다른 지형 "+q.target+"종을 모으세요.";
+  }else if(kind==="gold"){
+    q.base=S.stats.goldEarned;
+    q.target=25+lv*6;
+    q.name="국고 채우기";
+    q.desc="골드를 "+q.target+"만큼 새로 벌어들이세요.";
+  }else if(kind==="best"){
+    q.target=22+lv*3;
+    q.name="한 방의 배치";
+    q.desc="타일 한 장으로 "+q.target+"점 이상 얻으세요.";
+  }else if(kind==="combo"){
+    q.target=Math.min(8, 3+Math.floor(lv/3));
+    q.name="연속 콤보";
+    q.desc="12점 이상 배치를 "+q.target+"번 연속으로 이어가세요.";
+  }else{
+    q.base=S.stats.surrounded;
+    q.target=3+Math.floor(diff/2);
+    q.name="꽉 찬 동네";
+    q.desc="이웃이 3개 이상인 빈 칸에 타일을 "+q.target+"번 놓으세요.";
+  }
+  q.rewardTiles = 4 + (S.relics.royal_decree?2:0);
+  q.rewardGold = 12 + lv*2;
+  return q;
+}
+function checkQuests(){
+  var completed=[];
+  S.quests.forEach(function(q,i){
+    if(questProgress(q) >= q.target) completed.push(i);
+  });
+  completed.sort(function(a,b){return b-a;});
+  completed.forEach(function(i){
+    var q=S.quests[i];
+    S.questsDone++;
+    S.reserve += q.rewardTiles;
+    S.gold += q.rewardGold;
+    addLog("📜 퀘스트 완료: "+q.name+" — 타일 +"+q.rewardTiles+"장, 골드 +"+q.rewardGold);
+    S.quests.splice(i,1);
+    S.quests.push(genQuest());
+    draftQueue.push(q);
+  });
+  return completed.length;
+}
+
+/* ================= 점수 계산 ================= */
+function synergyVal(a,b){
+  if(a===b) return SAME[a]||0;
+  var k=[a,b].sort().join("|");
+  return SYNERGY[k]||0;
+}
+function computePlacement(q,r,card){
+  var terrain=card.terrain, parts=[], total=TERRAIN[terrain].base, gold=TERRAIN[terrain].gold;
+  parts.push({label:"기본", val:TERRAIN[terrain].base});
+  var nbs=neighbors(q,r).map(function(nb){ return S.board[key(nb.q,nb.r)]; }).filter(Boolean);
+  var synTotal=0, sameCount=0;
+  nbs.forEach(function(t){
+    var v=synergyVal(terrain,t.terrain);
+    if(t.terrain===terrain) sameCount++;
+    if(S.relics.forest_keeper && terrain==="forest" && t.terrain==="forest") v+=2;
+    synTotal+=v;
+  });
+  if(synTotal!==0){ total+=synTotal; parts.push({label:"이웃 시너지 ×"+nbs.length, val:synTotal}); }
+  /* 군락 보너스 */
+  if(sameCount>0 && (terrain==="river"||terrain==="forest"||terrain==="field"||terrain==="village")){
+    var board2={}; Object.keys(S.board).forEach(function(k){board2[k]=S.board[k];});
+    board2[key(q,r)]={terrain:terrain};
+    var size=componentSize(key(q,r),terrain,board2);
+    if(size>=3){
+      var bonus=(size-2)*2;
+      if(terrain==="river" && (S.relics.river_heart || card.special==="great_river")) bonus*=2;
+      total+=bonus;
+      parts.push({label:TERRAIN[terrain].name+" 군락 "+size+"칸", val:bonus});
+    }
+  }
+  /* 특별 타일 */
+  if(card.special==="ancient_forest" && sameCount>0){ var v1=sameCount*4; total+=v1; parts.push({label:"고대 숲의 기운",val:v1}); }
+  if(card.special==="big_city" && nbs.length>0){ var v2=nbs.length*3; total+=v2; gold+=3; parts.push({label:"대도시 인구",val:v2}); }
+  if(card.special==="mage_tower"){
+    var set={}; nbs.forEach(function(t){set[t.terrain]=1;});
+    var v3=Object.keys(set).length*6; total+=v3; parts.push({label:"마법탑 공명",val:v3});
+  }
+  if(card.special==="harbor" && nbs.some(function(t){return t.terrain==="river";})){
+    total+=12; gold+=8; parts.push({label:"항구 교역",val:12});
+  }
+  if(card.special==="windmill"){
+    var fc=nbs.filter(function(t){return t.terrain==="field";}).length;
+    if(fc>0){ total+=fc*4; parts.push({label:"풍차 가동",val:fc*4}); }
+    gold+=2;
+  }
+  if(card.special==="crystal_cave"){ gold+=15; }
+  if(S.relics.horn && terrain==="field"){ total+=4; parts.push({label:"풍요의 뿔",val:4}); }
+  if(S.relics.merchant_guild && (terrain==="market"||terrain==="village")) gold+=3;
+  /* 계절 보너스 */
+  var era=ERAS[S.eraIdx];
+  if(era.terrain===terrain){ parts.push({label:era.name+" 보너스 ×2", val:total}); total*=2; }
+  if(card.special==="golden_field"){ parts.push({label:"황금 들판 ×2", val:total}); total*=2; }
+  /* 콤보 */
+  var comboNext = total>=12 ? S.combo+1 : 0;
+  var mult = 1 + comboNext*(S.relics.combo_crown?0.2:0.1);
+  var finalScore = Math.round(total*mult);
+  if(comboNext>=2) parts.push({label:"콤보 "+comboNext+"연속 ×"+mult.toFixed(1), val:finalScore-total});
+  gold += Math.floor(finalScore/9);
+  return {score:finalScore, gold:gold, parts:parts, comboNext:comboNext, neighbors:nbs.length};
+}
+function frontierCells(){
+  var set={};
+  Object.keys(S.board).forEach(function(k){
+    var c=parseKey(k);
+    neighbors(c.q,c.r).forEach(function(nb){
+      var nk=key(nb.q,nb.r);
+      if(!S.board[nk]) set[nk]=nb;
+    });
+  });
+  return Object.keys(set).map(function(k){return set[k];});
+}
+
+/* ================= 배치 ================= */
+function placeTile(q,r){
+  if(S.over || draftQueue.length) return;
+  var card=S.hand[S.selected];
+  if(!card) return;
+  var res=computePlacement(q,r,card);
+  S.board[key(q,r)]={terrain:card.terrain, special:card.special};
+  S.hand.splice(S.selected,1);
+  S.placed++;
+  S.score+=res.score;
+  S.gold+=res.gold;
+  S.stats.goldEarned+=res.gold;
+  S.stats.bestPlacement=Math.max(S.stats.bestPlacement,res.score);
+  if(res.neighbors>=3) S.stats.surrounded++;
+  S.combo=res.comboNext;
+  S.maxCombo=Math.max(S.maxCombo,S.combo);
+  S.quests.forEach(function(qst){
+    if(qst.kind==="best") qst.bestSeen=Math.max(qst.bestSeen||0,res.score);
+    if(qst.kind==="combo") qst.bestSeen=Math.max(qst.bestSeen||0,S.combo);
+  });
+  S.lastPlaced=key(q,r);
+  var breakdown=res.parts.map(function(p){return p.label+" "+(p.val>=0?"+":"")+p.val;}).join(", ");
+  addLog(TERRAIN[card.terrain].name+" 배치 +"+res.score+"점"+(res.gold?" · 골드 +"+res.gold:"")+" ("+breakdown+")");
+  beep(res.score>=25?880:res.score>=14?660:520);
+  floatScore(q,r,"+"+res.score);
+  /* 계절 교체 */
+  S.eraCount++;
+  if(S.eraCount>=12){
+    S.eraCount=0;
+    S.eraIdx=(S.eraIdx+1)%ERAS.length;
+    if(Math.random()<0.5) S.eraIdx=Math.floor(Math.random()*ERAS.length);
+    showEraBanner();
+    addLog("🍂 계절이 바뀌었어요: "+ERAS[S.eraIdx].name+" — "+ERAS[S.eraIdx].label);
+  }
+  var done=checkQuests();
+  while(S.hand.length<handSize() && drawCard()){}
+  if(S.selected>=S.hand.length) S.selected=Math.max(0,S.hand.length-1);
+  renderAll();
+  ensureVisible();
+  if(done>0){ setTimeout(openDraft, 420); }
+  else checkGameOver();
+}
+function checkGameOver(){
+  if(S.hand.length===0 && S.reserve<=0 && !S.over){
+    S.over=true;
+    sessionBest=Math.max(sessionBest,S.score);
+    document.getElementById("overTitle").textContent=S.kingdom+"의 기록";
+    document.getElementById("finalScore").textContent=S.score.toLocaleString();
+    document.getElementById("finalRank").textContent=rankTitle(S.score);
+    document.getElementById("fTiles").textContent=S.placed;
+    document.getElementById("fQuests").textContent=S.questsDone;
+    document.getElementById("fCombo").textContent=S.maxCombo+"연속";
+    document.getElementById("fBest").textContent=sessionBest.toLocaleString();
+    document.getElementById("reviveBtn").style.display=S.revived?"none":"";
+    document.getElementById("overOverlay").classList.add("show");
+    beep(392); setTimeout(function(){beep(523);},160); setTimeout(function(){beep(659);},320);
+  }
+}
+function rankTitle(score){
+  if(score>=1600) return "👑 전설의 군주";
+  if(score>=1100) return "🏆 위대한 왕";
+  if(score>=750) return "⚜️ 번영의 영주";
+  if(score>=450) return "🏰 든든한 성주";
+  if(score>=220) return "🌱 새싹 영주";
+  return "🐣 초보 개척자";
+}
+
+/* ================= 드래프트 ================= */
+function openDraft(){
+  if(!draftQueue.length){ checkGameOver(); return; }
+  var q=draftQueue[0];
+  document.getElementById("draftLead").textContent=
+    "「"+q.name+"」 완료! 타일 +"+q.rewardTiles+"장, 골드 +"+q.rewardGold+"을 받았어요. 보너스 카드 1장을 골라요.";
+  var pool=[];
+  Object.keys(SPECIALS).forEach(function(id){ pool.push({type:"special", id:id}); });
+  Object.keys(RELICS).forEach(function(id){ if(!S.relics[id]) pool.push({type:"relic", id:id}); });
+  Object.keys(INSTANTS).forEach(function(id){ pool.push({type:"instant", id:id}); });
+  shuffle(pool);
+  /* 서로 다른 종류가 섞이도록 */
+  var picks=[], usedKinds={};
+  pool.forEach(function(p){ if(picks.length<3 && !usedKinds[p.type]){ picks.push(p); usedKinds[p.type]=1; } });
+  pool.forEach(function(p){ if(picks.length<3 && picks.indexOf(p)<0) picks.push(p); });
+  var grid=document.getElementById("draftGrid");
+  grid.innerHTML="";
+  picks.forEach(function(p){
+    var btn=document.createElement("button");
+    var name,desc,kindLabel,bg,iconTerrain;
+    if(p.type==="special"){
+      name=SPECIALS[p.id].name; desc=SPECIALS[p.id].desc; kindLabel="★ 특별 타일";
+      iconTerrain=SPECIALS[p.id].terrain;
+      bg="linear-gradient(160deg,"+TERRAIN[iconTerrain].color+","+TERRAIN[iconTerrain].dark+")";
+      btn.className="draft-card";
+    }else if(p.type==="relic"){
+      name=RELICS[p.id].name; desc=RELICS[p.id].desc+" (영구 효과)"; kindLabel="✨ 유물";
+      iconTerrain=null; btn.className="draft-card relic";
+    }else{
+      name=INSTANTS[p.id].name; desc=INSTANTS[p.id].desc; kindLabel="⚡ 즉시 보상";
+      iconTerrain=null; btn.className="draft-card instant";
+    }
+    if(bg) btn.style.background=bg;
+    btn.innerHTML=(iconTerrain?tileIconSVG(iconTerrain,64):bigGlyph(p.type==="relic"?"✨":"⚡"))
+      +'<div><div class="kind">'+kindLabel+'</div><div class="dname">'+name+'</div><div class="ddesc">'+desc+'</div></div>';
+    btn.addEventListener("click",function(){ pickDraft(p); });
+    grid.appendChild(btn);
+  });
+  document.getElementById("draftOverlay").classList.add("show");
+}
+function bigGlyph(g){
+  return '<svg viewBox="0 0 64 64" aria-hidden="true"><text x="32" y="44" font-size="36" text-anchor="middle">'+g+'</text></svg>';
+}
+function pickDraft(p){
+  if(p.type==="special"){
+    S.deck[p.id]=(S.deck[p.id]||0)+2;
+    S.hand.push({terrain:SPECIALS[p.id].terrain, special:p.id});
+    addLog("★ 특별 타일 획득: "+SPECIALS[p.id].name+" (덱 +2장, 손에 1장)");
+  }else if(p.type==="relic"){
+    S.relics[p.id]=true;
+    addLog("✨ 유물 획득: "+RELICS[p.id].name+" — "+RELICS[p.id].desc);
+    if(p.id==="explorer_map"){ while(S.hand.length<handSize() && drawCard()){} }
+  }else{
+    if(p.id==="time_sand"){ S.reserve+=8; addLog("⚡ 시간의 모래: 타일 +8장"); }
+    if(p.id==="gold_chest"){ S.gold+=45; addLog("⚡ 보물 상자: 골드 +45"); }
+    if(p.id==="festival"){ S.score+=60; S.gold+=10; addLog("⚡ 축제 선포: 점수 +60, 골드 +10"); }
+    while(S.hand.length<handSize() && drawCard()){}
+  }
+  beep(784);
+  draftQueue.shift();
+  document.getElementById("draftOverlay").classList.remove("show");
+  renderAll();
+  if(draftQueue.length) setTimeout(openDraft,300);
+  else checkGameOver();
+}
+
+/* ================= 아이콘 (SVG) ================= */
+function tileIconSVG(terrain,size){
+  var inner="";
+  if(terrain==="forest"){
+    inner='<path d="M32 8 L44 30 H37 L48 46 H16 L27 30 H20 Z" fill="#14532d"/><rect x="29" y="44" width="6" height="10" rx="2" fill="#6b4423"/>';
+  }else if(terrain==="river"){
+    inner='<path d="M6 24 Q18 14 30 24 T54 24" stroke="#eaf7ff" stroke-width="6" fill="none" stroke-linecap="round"/>'
+         +'<path d="M6 40 Q18 30 30 40 T54 40" stroke="#bfe6ff" stroke-width="6" fill="none" stroke-linecap="round"/>';
+  }else if(terrain==="village"){
+    inner='<path d="M14 32 L32 16 L50 32" stroke="#7c3f12" stroke-width="6" fill="none" stroke-linecap="round"/>'
+         +'<rect x="19" y="32" width="26" height="20" rx="2" fill="#fff3e0"/><rect x="28" y="40" width="8" height="12" rx="2" fill="#7c3f12"/>';
+  }else if(terrain==="field"){
+    inner='<g stroke="#8a6d12" stroke-width="3.4" stroke-linecap="round">'
+         +'<path d="M20 52 V26"/><path d="M32 54 V20"/><path d="M44 52 V26"/></g>'
+         +'<g fill="#fff3b0"><ellipse cx="20" cy="22" rx="5" ry="8"/><ellipse cx="32" cy="16" rx="5" ry="9"/><ellipse cx="44" cy="22" rx="5" ry="8"/></g>';
+  }else if(terrain==="mountain"){
+    inner='<path d="M6 52 L26 18 L38 38 L44 28 L58 52 Z" fill="#4c4460"/>'
+         +'<path d="M21 27 L26 18 L31 27 L28 24 L25 28 L23 24 Z" fill="#fff"/>';
+  }else if(terrain==="market"){
+    inner='<path d="M12 28 L32 14 L52 28 L46 34 L39 28 L32 34 L25 28 L18 34 Z" fill="#fff"/>'
+         +'<rect x="17" y="36" width="30" height="16" rx="2" fill="#ffe3ee"/><rect x="27" y="41" width="10" height="11" rx="2" fill="#a03a60"/>';
+  }else if(terrain==="castle"){
+    inner='<g fill="#e6e6ff"><rect x="14" y="26" width="10" height="26"/><rect x="40" y="26" width="10" height="26"/><rect x="24" y="34" width="16" height="18"/></g>'
+         +'<path d="M12 26 L19 14 L26 26 Z M38 26 L45 14 L52 26 Z" fill="#ffd166"/>'
+         +'<rect x="28" y="42" width="8" height="10" rx="3" fill="#4040a8"/>';
+  }
+  return '<svg viewBox="0 0 64 64" width="'+size+'" height="'+size+'" aria-hidden="true">'+inner+'</svg>';
+}
+function hexPoints(cx,cy,size){
+  var pts=[];
+  for(var i=0;i<6;i++){
+    var ang=Math.PI/180*(60*i-30);
+    pts.push((cx+size*Math.cos(ang)).toFixed(1)+","+(cy+size*Math.sin(ang)).toFixed(1));
+  }
+  return pts.join(" ");
+}
+
+/* ================= 렌더링 ================= */
+var svg=document.getElementById("board");
+function renderBoard(){
+  var wrap=document.getElementById("boardWrap");
+  var w=wrap.clientWidth, h=wrap.clientHeight;
+  svg.setAttribute("viewBox","0 0 "+w+" "+h);
+  var out='<defs>'
+    +Object.keys(TERRAIN).map(function(t){
+      return '<linearGradient id="g-'+t+'" x1="0" y1="0" x2="0" y2="1">'
+        +'<stop offset="0" stop-color="'+TERRAIN[t].color+'"/>'
+        +'<stop offset="1" stop-color="'+TERRAIN[t].dark+'"/></linearGradient>';
+    }).join("")
+    +'</defs>';
+  out+='<g transform="translate('+(w/2+view.x)+','+(h/2+view.y)+') scale('+view.k+')">';
+  /* 장식 점 */
+  for(var i=0;i<40;i++){
+    var dx=((i*137)%900)-450, dy=((i*211)%700)-350;
+    out+='<circle cx="'+dx+'" cy="'+dy+'" r="3" fill="rgba(255,255,255,.35)"/>';
+  }
+  /* 배치된 타일 */
+  Object.keys(S.board).forEach(function(k){
+    var c=parseKey(k), p=hexXY(c.q,c.r), t=S.board[k];
+    var popCls = (k===S.lastPlaced) ? ' class="pop"' : '';
+    out+='<g'+popCls+'>'
+      +'<polygon points="'+hexPoints(p.x,p.y,HEX-2.5)+'" fill="url(#g-'+t.terrain+')" stroke="rgba(255,255,255,.75)" stroke-width="2.5"/>'
+      +'<g transform="translate('+(p.x-21)+','+(p.y-26)+') scale(0.66)">'+iconInner(t.terrain)+'</g>'
+      +(t.special?'<text x="'+(p.x+HEX*0.55)+'" y="'+(p.y-HEX*0.5)+'" font-size="17" text-anchor="middle">★</text>':"")
+      +'<text class="tile-label" x="'+p.x+'" y="'+(p.y+HEX*0.62)+'">'+(t.special?SPECIALS[t.special].name:TERRAIN[t.terrain].name)+'</text>'
+      +'</g>';
+  });
+  /* 빈 칸 + 예상 점수 */
+  var card=S.hand[S.selected];
+  if(card && !S.over){
+    frontierCells().forEach(function(c){
+      var p=hexXY(c.q,c.r);
+      var res=computePlacement(c.q,c.r,card);
+      var hot=res.score>=20;
+      out+='<g class="hex" role="button" aria-label="빈 칸에 놓기, 예상 '+res.score+'점" data-q="'+c.q+'" data-r="'+c.r+'">'
+        +'<polygon class="frontier" points="'+hexPoints(p.x,p.y,HEX-3)+'"/>'
+        +'<g class="'+(hot?"badge-hot":"")+'"><circle class="badge-bg" cx="'+p.x+'" cy="'+p.y+'" r="16"/>'
+        +'<text class="badge-txt" x="'+p.x+'" y="'+(p.y+1)+'">'+res.score+'</text></g>'
+        +'</g>';
+    });
+  }
+  out+='</g>';
+  svg.innerHTML=out;
+  svg.querySelectorAll(".hex").forEach(function(el){
+    el.addEventListener("click",function(){
+      if(dragMoved) return;
+      placeTile(+el.getAttribute("data-q"), +el.getAttribute("data-r"));
+    });
+  });
+}
+function iconInner(terrain){
+  var s=tileIconSVG(terrain,64);
+  return s.replace(/<svg[^>]*>/,"").replace(/<\/svg>/,"");
+}
+function renderSide(){
+  document.getElementById("kingdomName").textContent=S.kingdom;
+  var era=ERAS[S.eraIdx];
+  document.getElementById("eraLabel").textContent=era.name+" · "+era.label+" · 계절 교체까지 "+(12-S.eraCount)+"장";
+  document.getElementById("stScore").textContent=S.score.toLocaleString();
+  document.getElementById("stGold").textContent=S.gold;
+  document.getElementById("stTiles").textContent=S.reserve+S.hand.length;
+  var mult=1+(S.combo>0? (S.combo+1)*(S.relics.combo_crown?0.2:0.1) : 0);
+  document.getElementById("stCombo").textContent=S.combo>0?("×"+mult.toFixed(1)):"×1.0";
+  document.getElementById("comboStat").className="stat"+(S.combo>=2?" combo-hot":"");
+  document.getElementById("questCount").textContent="완료 "+S.questsDone+"개";
+  /* 퀘스트 */
+  var ql=document.getElementById("questList");
+  ql.innerHTML=S.quests.map(function(q){
+    var prog=Math.min(questProgress(q),q.target);
+    var pct=Math.round(prog/q.target*100);
+    return '<div class="quest"><div class="qtop"><span class="qname">'+q.name+'</span>'
+      +'<span class="qreward">타일 +'+q.rewardTiles+' · 골드 +'+q.rewardGold+'</span></div>'
+      +'<div class="qdesc">'+q.desc+'</div>'
+      +'<div class="bar"><i style="width:'+pct+'%"></i></div>'
+      +'<div class="qprog">'+prog+' / '+q.target+'</div></div>';
+  }).join("");
+  /* 손패 */
+  var hand=document.getElementById("hand");
+  hand.className="hand"+(S.hand.length>3?" four":"");
+  hand.innerHTML="";
+  S.hand.forEach(function(card,i){
+    var btn=document.createElement("button");
+    btn.className="tile-card"+(i===S.selected?" sel":"");
+    btn.style.background="linear-gradient(160deg,"+TERRAIN[card.terrain].color+","+TERRAIN[card.terrain].dark+")";
+    var name=card.special?SPECIALS[card.special].name:TERRAIN[card.terrain].name;
+    btn.setAttribute("aria-label",name+" 타일 선택");
+    btn.innerHTML=(card.special?'<span class="star">★</span>':"")
+      +tileIconSVG(card.terrain,52)
+      +'<div class="tname">'+name+'</div>'
+      +'<div class="tdesc">'+(card.special?SPECIALS[card.special].desc.split(".")[0]:TERRAIN[card.terrain].desc)+'</div>';
+    btn.addEventListener("click",function(){ S.selected=i; beep(440); renderAll(); });
+    hand.appendChild(btn);
+  });
+  if(!S.hand.length) hand.innerHTML='<div class="empty-note">손패가 비었어요.</div>';
+  /* 미리보기 */
+  var prev=document.getElementById("preview");
+  var card=S.hand[S.selected];
+  if(card){
+    var best=null;
+    frontierCells().forEach(function(c){
+      var res=computePlacement(c.q,c.r,card);
+      if(!best||res.score>best.res.score) best={c:c,res:res};
+    });
+    if(best){
+      prev.innerHTML="<b>"+(card.special?SPECIALS[card.special].name:TERRAIN[card.terrain].name)+"</b> 최고의 자리: <b>"+best.res.score+"점</b>"
+        +(best.res.gold?" · 골드 +"+best.res.gold:"")+"<br>"
+        +best.res.parts.map(function(p){return p.label+" "+(p.val>=0?"+":"")+p.val;}).join(" · ");
+    }
+  }else prev.textContent="타일이 모두 떨어졌어요.";
+  /* 버튼 상태 */
+  var cost=S.relics.lucky_coin?0:8+S.rerolls*4;
+  document.getElementById("rerollCost").textContent=cost===0?"무료":cost+"골드";
+  document.getElementById("rerollBtn").disabled=S.gold<cost||S.reserve<=0||S.over;
+  document.getElementById("buyBtn").disabled=S.gold<30||S.over;
+  /* 유물 */
+  var rl=document.getElementById("relicList");
+  var owned=Object.keys(S.relics);
+  rl.innerHTML=owned.length
+    ? owned.map(function(id){return '<span class="relic-chip">✨ '+RELICS[id].name+'<small>'+RELICS[id].desc+'</small></span>';}).join("")
+    : '<span class="empty-note">퀘스트를 깨면 유물이나 특별 타일 3장 중 1장을 골라 덱이 강해져요.</span>';
+  /* 덱 */
+  document.getElementById("deckChips").innerHTML=Object.keys(S.deck).map(function(id){
+    var t=SPECIALS[id]?SPECIALS[id].terrain:id;
+    var n=SPECIALS[id]?SPECIALS[id].name:TERRAIN[id].name;
+    return '<span class="deck-chip" style="background:'+TERRAIN[t].dark+'">'+n+' ×'+S.deck[id]+'</span>';
+  }).join("");
+  /* 로그 */
+  document.getElementById("log").innerHTML=S.log.map(function(m){return "<li>"+m+"</li>";}).join("");
+}
+function renderAll(){ renderBoard(); renderSide(); }
+
+/* ================= 효과 ================= */
+function floatScore(q,r,text){
+  var wrap=document.getElementById("boardWrap");
+  var p=hexXY(q,r);
+  var el=document.createElement("div");
+  el.className="float-score"; el.textContent=text;
+  el.style.left=(wrap.clientWidth/2+view.x+p.x*view.k)+"px";
+  el.style.top=(wrap.clientHeight/2+view.y+p.y*view.k)+"px";
+  wrap.appendChild(el);
+  setTimeout(function(){ el.remove(); },1200);
+}
+function showEraBanner(){
+  var b=document.getElementById("eraBanner");
+  b.textContent="🍂 "+ERAS[S.eraIdx].name+" — "+ERAS[S.eraIdx].label;
+  b.classList.add("show");
+  setTimeout(function(){ b.classList.remove("show"); },2400);
+}
+function beep(freq){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type="sine"; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.12,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.22);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+0.24);
+  }catch(e){}
+}
+
+/* ================= 카메라 ================= */
+var dragMoved=false;
+function ensureVisible(){
+  var wrap=document.getElementById("boardWrap");
+  var out=false;
+  frontierCells().forEach(function(c){
+    var p=hexXY(c.q,c.r);
+    var sx=wrap.clientWidth/2+view.x+p.x*view.k;
+    var sy=wrap.clientHeight/2+view.y+p.y*view.k;
+    if(sx<56||sx>wrap.clientWidth-56||sy<96||sy>wrap.clientHeight-40) out=true;
+  });
+  if(out) fitView();
+}
+function fitView(){
+  var wrap=document.getElementById("boardWrap");
+  var pts=Object.keys(S.board).map(function(k){var c=parseKey(k);return hexXY(c.q,c.r);});
+  frontierCells().forEach(function(c){pts.push(hexXY(c.q,c.r));});
+  var minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+  pts.forEach(function(p){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);});
+  var bw=(maxX-minX)+HEX*2.4, bh=(maxY-minY)+HEX*2.4;
+  view.k=Math.max(0.32,Math.min(1.15,Math.min(wrap.clientWidth/bw,wrap.clientHeight/bh)));
+  view.x=-((minX+maxX)/2)*view.k;
+  view.y=-((minY+maxY)/2)*view.k;
+  renderBoard();
+}
+(function initPan(){
+  var dragging=false,sx=0,sy=0,vx=0,vy=0;
+  svg.addEventListener("pointerdown",function(e){
+    dragging=true; dragMoved=false; sx=e.clientX; sy=e.clientY; vx=view.x; vy=view.y;
+  });
+  window.addEventListener("pointermove",function(e){
+    if(!dragging) return;
+    var dx=e.clientX-sx, dy=e.clientY-sy;
+    if(Math.abs(dx)+Math.abs(dy)>7) dragMoved=true;
+    if(dragMoved){ view.x=vx+dx; view.y=vy+dy; renderBoard(); }
+  });
+  window.addEventListener("pointerup",function(){
+    dragging=false;
+    setTimeout(function(){ dragMoved=false; },60);
+  });
+  svg.addEventListener("wheel",function(e){
+    e.preventDefault();
+    view.k=Math.max(0.3,Math.min(1.8,view.k*(e.deltaY<0?1.1:0.9)));
+    renderBoard();
+  },{passive:false});
+})();
+
+/* ================= 버튼 ================= */
+document.getElementById("zoomIn").addEventListener("click",function(){view.k=Math.min(1.8,view.k*1.2);renderBoard();});
+document.getElementById("zoomOut").addEventListener("click",function(){view.k=Math.max(0.3,view.k*0.83);renderBoard();});
+document.getElementById("fitBtn").addEventListener("click",fitView);
+document.getElementById("soundBtn").addEventListener("click",function(){
+  soundOn=!soundOn; this.textContent=soundOn?"🔊":"🔇";
+});
+document.getElementById("helpBtn").addEventListener("click",function(){
+  document.getElementById("startOverlay").classList.add("show");
+  document.getElementById("startBtn").textContent="게임으로 돌아가기";
+});
+document.getElementById("restartBtn").addEventListener("click",function(){
+  document.getElementById("overOverlay").classList.remove("show");
+  newGame();
+});
+document.getElementById("startBtn").addEventListener("click",function(){
+  document.getElementById("startOverlay").classList.remove("show");
+  beep(659);
+});
+document.getElementById("againBtn").addEventListener("click",function(){
+  document.getElementById("overOverlay").classList.remove("show");
+  newGame();
+});
+document.getElementById("reviveBtn").addEventListener("click",function(){
+  S.revived=true; S.over=false; S.reserve+=10;
+  while(S.hand.length<handSize() && drawCard()){}
+  addLog("💫 부활! 타일 10장을 받고 왕국이 이어집니다.");
+  document.getElementById("overOverlay").classList.remove("show");
+  renderAll();
+});
+document.getElementById("rerollBtn").addEventListener("click",function(){
+  var cost=S.relics.lucky_coin?0:8+S.rerolls*4;
+  if(S.gold<cost||S.reserve<=0) return;
+  S.gold-=cost; S.rerolls++;
+  var n=S.hand.length;
+  S.reserve+=n; S.hand=[];
+  for(var i=0;i<n;i++) drawCard();
+  S.selected=0;
+  addLog("🔀 손패를 다시 뽑았어요"+(cost?" (골드 -"+cost+")":"")+".");
+  beep(587);
+  renderAll();
+});
+document.getElementById("buyBtn").addEventListener("click",function(){
+  if(S.gold<30) return;
+  S.gold-=30; S.reserve+=3;
+  addLog("🛒 타일 3장을 구매했어요 (골드 -30).");
+  beep(698);
+  renderAll();
+});
+window.addEventListener("resize",function(){ if(S) renderBoard(); });
+
+/* 범례 */
+document.getElementById("legend").innerHTML=
+  ["forest","river","village","field","mountain","market"].map(function(t){
+    return '<div><span class="dot" style="background:'+TERRAIN[t].color+'"></span>'+TERRAIN[t].name+" — "+TERRAIN[t].desc+"</div>";
+  }).join("");
+
+newGame();
+</script>
+</body>
+</html>
