@@ -1,0 +1,1081 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>종이배 대양</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{font-family:"Noto Sans KR",system-ui,sans-serif;background:#04293a;color:#17323f;overflow:hidden;
+ background-image:radial-gradient(circle at 20% 15%,rgba(255,209,102,.14),transparent 34%),radial-gradient(circle at 85% 85%,rgba(17,138,178,.35),transparent 42%)}
+button{font-family:inherit;cursor:pointer;border:0}
+#wrap{height:100dvh;display:flex;align-items:center;justify-content:center}
+#game{position:relative;width:min(100vw,560px);height:100dvh;max-height:100dvh;overflow:hidden;background:#0d7ea8;box-shadow:0 0 60px rgba(0,0,0,.45)}
+@media(min-width:620px){#game{height:min(100dvh,940px);border-radius:26px}}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* HUD */
+.hud{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 0;display:flex;flex-direction:column;gap:7px;pointer-events:none;z-index:5}
+.hudrow{display:flex;align-items:center;gap:7px}
+.pill{background:rgba(255,253,245,.94);border:2px solid rgba(23,50,63,.12);border-radius:999px;padding:6px 12px;font-weight:900;font-size:14px;box-shadow:0 3px 10px rgba(4,41,58,.22);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pill small{font-weight:700;color:#6b7f88;font-size:11px}
+#hullBar{width:64px;height:9px;background:#e3dcc9;border-radius:99px;overflow:hidden}
+#hullFill{height:100%;background:linear-gradient(90deg,#ff6b6b,#ffd166);border-radius:99px;transition:width .3s}
+.spacer{flex:1}
+.iconbtn{pointer-events:auto;min-height:38px;padding:7px 12px;border-radius:999px;background:rgba(255,253,245,.94);border:2px solid rgba(23,50,63,.12);font-weight:900;font-size:13px;color:#17323f;box-shadow:0 3px 10px rgba(4,41,58,.22)}
+.iconbtn:active{transform:scale(.95)}
+/* wind + minimap */
+#windCard{pointer-events:none;background:rgba(255,253,245,.94);border:2px solid rgba(23,50,63,.12);border-radius:18px;padding:7px 11px 7px 8px;display:flex;align-items:center;gap:9px;box-shadow:0 3px 10px rgba(4,41,58,.22)}
+#windDial{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#e8f6fb,#bfe6f2);border:2px dashed #7db8cc;position:relative;flex:none}
+#windDial b{position:absolute;left:50%;top:1px;transform:translateX(-50%);font-size:9px;color:#4a7a8c}
+#windArrow{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;color:#e4572e;transition:transform .25s linear}
+#windTxt{line-height:1.15}
+#windTxt b{font-size:15px}
+#windTxt span{display:block;font-size:11px;font-weight:700;color:#6b7f88}
+#gustBars{letter-spacing:2px;color:#118ab2;font-size:11px}
+#mini{pointer-events:auto;width:78px;height:78px;border-radius:50%;border:3px solid rgba(255,253,245,.95);box-shadow:0 3px 12px rgba(4,41,58,.3);background:#0a5d7d;flex:none;padding:0;overflow:hidden}
+#targetPill{font-size:13px;flex:none}
+#targetArrow{display:inline-block;color:#e4572e;font-size:17px;transition:transform .2s linear}
+#questPill{font-size:12px;color:#5a6d75;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;display:block;line-height:1.9}
+.iconbtn{white-space:nowrap}
+@media(max-width:480px){
+ .pill{padding:5px 9px;font-size:13px}
+ #hullBar{width:42px}
+ .iconbtn{padding:7px 9px;font-size:12.5px}
+ #windTxt b{font-size:14px}
+}
+#questPill b{color:#17323f}
+/* bottom controls */
+#controls{position:absolute;left:10px;right:10px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;
+ background:rgba(255,253,245,.96);border:2px solid rgba(23,50,63,.1);border-radius:22px;padding:10px 12px 12px;box-shadow:0 8px 26px rgba(4,41,58,.32)}
+#statusRow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#sailStatus{font-family:Jua,sans-serif;font-size:18px;letter-spacing:.02em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#speedTxt{font-weight:900;font-size:13px;color:#118ab2;white-space:nowrap}
+#effMeter{height:10px;background:#e9e2cf;border-radius:99px;overflow:hidden;margin-bottom:10px}
+#effFill{height:100%;width:0%;border-radius:99px;background:#ffd166;transition:width .15s,background .15s}
+#ctlRow{display:flex;align-items:center;gap:10px}
+.steer{flex:none;width:58px;height:58px;border-radius:18px;background:#118ab2;color:#fff;font-size:26px;font-weight:900;box-shadow:0 4px 0 #0a5d7d;touch-action:none;user-select:none}
+.steer:active{transform:translateY(3px);box-shadow:0 1px 0 #0a5d7d;background:#0d7396}
+#sailBox{flex:1;min-width:0}
+#sailLabels{display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:#6b7f88;margin-bottom:2px}
+input[type=range]{width:100%;height:40px;accent-color:#e4572e;margin:0;touch-action:pan-x}
+#hintLine{text-align:center;font-size:11.5px;font-weight:700;color:#8296a0;margin-top:1px}
+/* toast / banner */
+#toast{position:absolute;left:50%;bottom:196px;transform:translate(-50%,8px);z-index:8;background:rgba(23,50,63,.93);color:#fffdf5;font-weight:900;font-size:15px;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;max-width:92%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#banner{position:absolute;left:0;right:0;top:34%;z-index:7;text-align:center;pointer-events:none;opacity:0;transition:.5s}
+#banner.show{opacity:1}
+#banner h2{font-family:Jua,sans-serif;font-size:44px;margin:0;color:#fffdf5;text-shadow:0 4px 0 rgba(4,41,58,.35),0 8px 30px rgba(4,41,58,.5);letter-spacing:.04em}
+#banner p{margin:2px 0 0;color:#ffe9b8;font-weight:900;text-shadow:0 2px 10px rgba(4,41,58,.6)}
+#stormWarn{position:absolute;left:50%;top:19%;transform:translateX(-50%);z-index:6;background:#e4572e;color:#fff;font-weight:900;font-size:13px;padding:7px 14px;border-radius:999px;display:none;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.06)}}
+/* overlays */
+.overlay{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,41,58,.55);backdrop-filter:blur(3px)}
+.overlay.open{display:flex}
+.card{background:#fffdf5;border-radius:26px;padding:24px 22px;width:min(100%,440px);max-height:92%;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.4);border:3px dashed #e5d9b8;outline:6px solid #fffdf5}
+.card h1{font-family:Jua,sans-serif;font-size:40px;margin:0 0 2px;text-align:center;color:#0a5d7d;letter-spacing:.02em}
+.card h2{font-family:Jua,sans-serif;font-size:30px;margin:0 0 4px;text-align:center;color:#0a5d7d}
+.sub{text-align:center;color:#6b7f88;font-weight:700;font-size:14px;margin:0 0 16px;line-height:1.55}
+.bigbtn{display:block;width:100%;min-height:56px;border-radius:18px;background:#e4572e;color:#fff;font-family:Jua,sans-serif;font-size:22px;letter-spacing:.03em;box-shadow:0 5px 0 #b23c1a;margin-top:12px}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #b23c1a}
+.ghostbtn{display:block;width:100%;min-height:50px;border-radius:16px;background:#eef6f8;color:#0a5d7d;font-weight:900;font-size:16px;margin-top:9px;border:2px solid #cfe6ee}
+.ghostbtn:disabled{opacity:.45}
+.howto{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.howto>div{display:flex;gap:11px;align-items:flex-start;background:#f4efe0;border-radius:16px;padding:11px 13px;font-size:14px;line-height:1.55;font-weight:500;word-break:keep-all}
+.howto>div>div{flex:1;min-width:0}
+.howto b{color:#0a5d7d}
+.howto .n{flex:none;width:28px;height:28px;border-radius:50%;background:#ffd166;display:grid;place-items:center;font-family:Jua,sans-serif;color:#7a5200}
+.boatArt{text-align:center;font-size:54px;line-height:1;margin:2px 0 4px;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px) rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){.boatArt,#stormWarn{animation:none}}
+.reward{background:#fff3d6;border:2px solid #ffd166;border-radius:18px;padding:13px;text-align:center;font-weight:900;font-size:16px;line-height:1.6;margin:12px 0}
+.reward span{color:#b97b00}
+.shopItem{display:flex;align-items:center;gap:10px;background:#f4efe0;border-radius:16px;padding:9px 11px;margin-bottom:7px}
+.shopItem .ic{flex:none;width:42px;height:42px;border-radius:13px;background:#fff;display:grid;place-items:center;font-size:22px}
+.shopItem .tx{flex:1;min-width:0}
+.shopItem b{font-size:15px}
+.shopItem p{margin:1px 0 3px;font-size:12px;color:#6b7f88;font-weight:600;line-height:1.4}
+.lvls{display:flex;gap:3px}
+.lvls i{width:16px;height:6px;border-radius:99px;background:#ddd2b4}
+.lvls i.on{background:#118ab2}
+.buyBtn{flex:none;min-height:46px;padding:8px 13px;border-radius:14px;background:#118ab2;color:#fff;font-weight:900;font-size:14px;box-shadow:0 3px 0 #0a5d7d}
+.buyBtn:disabled{background:#c9d4d8;box-shadow:none;color:#7d8f97}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}
+.statGrid div{background:#f4efe0;border-radius:16px;padding:11px;text-align:center}
+.statGrid b{display:block;font-family:Jua,sans-serif;font-size:24px;color:#0a5d7d}
+.statGrid span{font-size:12px;font-weight:800;color:#6b7f88}
+.isleList{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.isleList div{display:flex;justify-content:space-between;gap:8px;background:#f4efe0;border-radius:13px;padding:9px 12px;font-size:13.5px;font-weight:700}
+.isleList span{color:#b97b00;font-weight:900;white-space:nowrap}
+.empty{text-align:center;color:#8296a0;font-weight:700;padding:16px 0}
+#albumMap{width:100%;height:190px;border-radius:18px;background:#0a5d7d;display:block}
+.secT{font-family:Jua,sans-serif;font-size:19px;color:#0a5d7d;margin:16px 0 4px}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="game">
+<canvas id="cv"></canvas>
+
+<div class="hud">
+  <div class="hudrow">
+    <div class="pill"><small>선체</small><div id="hullBar"><div id="hullFill"></div></div><span id="hullTxt">100</span></div>
+    <div class="pill">★ <span id="coinTxt">0</span><small>별조각</small></div>
+    <div class="pill">섬 <span id="isleTxt">0</span></div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="soundBtn" aria-label="소리 켜기 끄기">소리 켬</button>
+  </div>
+  <div class="hudrow">
+    <div id="windCard">
+      <div id="windDial"><b>북</b><div id="windArrow">➤</div></div>
+      <div id="windTxt"><b id="windName">북동풍</b><span>바람이 부는 쪽 <em id="gustBars">●●○</em></span></div>
+    </div>
+    <div class="spacer"></div>
+    <button id="mini" aria-label="지도와 도감 열기"><canvas id="miniCv" width="156" height="156" style="width:100%;height:100%;display:block"></canvas></button>
+  </div>
+  <div class="hudrow">
+    <div class="pill" id="targetPill"><span id="targetArrow">➤</span><span id="targetTxt">새 섬을 찾는 중…</span></div>
+    <div class="pill" id="questPill"></div>
+  </div>
+  <div class="hudrow">
+    <button class="iconbtn" id="shopBtn">정비소</button>
+    <button class="iconbtn" id="albumBtn">섬 도감</button>
+    <button class="iconbtn" id="helpBtn">항해법</button>
+    <div class="spacer"></div>
+    <div class="pill"><small>항해</small><span id="distTxt">0m</span></div>
+  </div>
+</div>
+
+<div id="stormWarn">폭풍 속이에요! 선체가 닳아요</div>
+<div id="banner"><h2 id="bannerT"></h2><p id="bannerP"></p></div>
+<div id="toast"></div>
+
+<div id="controls">
+  <div id="statusRow"><div id="sailStatus">돛을 펴고 출항하세요</div><div id="speedTxt">0.0 노트</div></div>
+  <div id="effMeter"><div id="effFill"></div></div>
+  <div id="ctlRow">
+    <button class="steer" id="leftBtn" aria-label="왼쪽으로 키 돌리기">◀</button>
+    <div id="sailBox">
+      <div id="sailLabels"><span>◀ 돛 당기기</span><span>돛 각도</span><span>돛 풀기 ▶</span></div>
+      <input type="range" id="sailRange" min="0" max="80" value="35" aria-label="돛 각도 조절">
+    </div>
+    <button class="steer" id="rightBtn" aria-label="오른쪽으로 키 돌리기">▶</button>
+  </div>
+  <div id="hintLine">바다를 눌러 가고 싶은 쪽을 가리키거나, ◀ ▶ 로 키를 돌리세요</div>
+</div>
+
+<!-- 시작 -->
+<div class="overlay open" id="startOv"><div class="card">
+  <div class="boatArt">⛵</div>
+  <h1>종이배 대양</h1>
+  <p class="sub">바람을 읽고 돛을 맞춰, 종이배 한 척으로<br>끝없는 바다의 섬들을 찾아다니는 항해</p>
+  <div class="howto">
+    <div><span class="n">1</span><div><b>바람 방향을 보세요.</b> 왼쪽 위 나침반 화살표가 바람이 부는 쪽이에요. 바다 위 흰 줄무늬도 같은 방향으로 흘러요.</div></div>
+    <div><span class="n">2</span><div><b>맞바람으로는 못 가요.</b> 바람을 정면으로 받으면 돛이 펄럭이며 멈춰요. 그럴 땐 지그재그로 비켜 가며 거슬러 오르세요.</div></div>
+    <div><span class="n">3</span><div><b>돛 각도를 맞추세요.</b> 아래 슬라이더로 돛을 당기고 풀어, 상태 표시가 <b>“최고의 돛!”</b>이 되게 하면 가장 빨라요. 바람이 바뀌면 다시 맞춰야 해요.</div></div>
+    <div><span class="n">4</span><div><b>섬을 발견하고, 폭풍은 피하세요.</b> 섬마다 수집품과 별조각이 있어요. 폭풍 속 보물상자는 크지만 선체가 닳아요. 별조각으로 배를 키워 더 먼 바다로!</div></div>
+  </div>
+  <button class="bigbtn" id="startBtn">출항하기</button>
+  <p class="sub" style="margin:12px 0 0;font-size:12px">기록은 이 페이지를 닫으면 초기화돼요</p>
+</div></div>
+
+<!-- 섬 도착 -->
+<div class="overlay" id="dockOv"><div class="card">
+  <div class="boatArt" id="dockArt">🏝</div>
+  <h2 id="dockName">새 섬 발견!</h2>
+  <p class="sub" id="dockDesc"></p>
+  <div class="reward" id="dockReward"></div>
+  <button class="ghostbtn" id="repairBtn">선체 수리하기</button>
+  <button class="ghostbtn" id="dockShopBtn">정비·업그레이드 열기</button>
+  <button class="bigbtn" id="sailOnBtn">다시 출항하기</button>
+</div></div>
+
+<!-- 상점 -->
+<div class="overlay" id="shopOv"><div class="card">
+  <h2>배 정비소</h2>
+  <p class="sub">가진 별조각 ★ <b id="shopCoins">0</b> · 업그레이드는 항해가 끝나도 남아요</p>
+  <div id="shopList"></div>
+  <button class="bigbtn" id="shopClose">닫고 항해 계속하기</button>
+</div></div>
+
+<!-- 도감 -->
+<div class="overlay" id="albumOv"><div class="card">
+  <h2>항해 지도와 섬 도감</h2>
+  <p class="sub" id="albumSub"></p>
+  <canvas id="albumMap" width="800" height="380"></canvas>
+  <div class="secT">발견한 섬</div>
+  <div class="isleList" id="isleList"></div>
+  <div class="secT">모은 수집품</div>
+  <div class="isleList" id="collList"></div>
+  <button class="bigbtn" id="albumClose">닫기</button>
+</div></div>
+
+<!-- 도움말 -->
+<div class="overlay" id="helpOv"><div class="card">
+  <h2>항해법</h2>
+  <div class="howto">
+    <div><span class="n">바</span><div><b>옆바람이 가장 빨라요.</b> 바람을 옆에서 받으면 최고 속도, 뒤에서 받으면 그다음, 비스듬히 거슬러 오르면 느리지만 갈 수 있어요.</div></div>
+    <div><span class="n">돛</span><div><b>거슬러 오를 땐 돛을 바짝 당기고, 바람을 등질 땐 활짝 푸세요.</b> 상태 표시의 힌트 화살표를 따라 슬라이더를 움직이면 돼요.</div></div>
+    <div><span class="n">폭</span><div><b>폭풍</b> 속에서는 속도가 붙지만 선체가 계속 닳아요. 가운데 보물상자를 노릴 거면 선체를 든든히 하고 들어가세요. 바위에 부딪혀도 선체가 닳아요.</div></div>
+    <div><span class="n">먼</span><div><b>멀리 갈수록</b> 바다가 거칠어지고 섬의 보상이 커져요. 잔잔한 만 → 산호 바다 → 안개 해역 → 폭풍 해역 → 별빛 대양 순서예요.</div></div>
+  </div>
+  <button class="bigbtn" id="helpClose">알겠어요</button>
+</div></div>
+
+<!-- 구조 -->
+<div class="overlay" id="overOv"><div class="card">
+  <div class="boatArt">🛟</div>
+  <h2>종이배가 젖어버렸어요</h2>
+  <p class="sub">지나가던 거북이가 항구까지 데려다줬어요.<br>업그레이드와 도감은 그대로고, 별조각의 일부만 바다에 흘렸어요.</p>
+  <div class="statGrid" id="overStats"></div>
+  <button class="bigbtn" id="retryBtn">새 종이배로 다시 출항</button>
+</div></div>
+
+</div></div>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
+var lerp=function(a,b,t){return a+(b-a)*t};
+var TAU=Math.PI*2;
+function angDiff(a,b){var d=(a-b)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d}
+function rand(a,b){return a+Math.random()*(b-a)}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function fmt(n){return Math.floor(n).toLocaleString("ko-KR")}
+
+/* ---------- 상태 ---------- */
+var G={
+ started:false,paused:true,sound:true,time:0,
+ x:0,y:0,heading:-Math.PI/2,targetHeading:null,speed:0,sail:35,
+ windFrom:Math.PI*.75,windStr:1,windTargetFrom:0,windTimer:24,gust:0,
+ hull:100,coins:0,dist:0,maxDist:0,zone:0,
+ islands:[],items:[],rocks:[],storms:[],wake:[],streaks:[],
+ discovered:[],collections:{},up:{sail:0,hull:0,compass:0,rig:0,lamp:0,map:0},
+ questIdx:0,stats:{islands:0,items:0,stormChests:0,upgrades:0,bestDist:0},
+ shake:0,flash:0,eff:0,ideal:35,diffDeg:90,inStorm:false,dockIsland:null,
+ spawnT:0,weatherT:rand(35,55),msgCd:0
+};
+G.windTargetFrom=G.windFrom;
+var ZONES=[
+ {d:0,name:"잔잔한 만",sub:"바람이 순한 출발 바다",sea:"#0f8ab5",deep:"#0a6d94",wind:1},
+ {d:750,name:"산호 바다",sub:"섬이 풍성해지고 바람이 살아나요",sea:"#0b9a9e",deep:"#077a80",wind:1.12},
+ {d:1800,name:"안개 해역",sub:"시야가 좁아지니 등불이 빛나요",sea:"#4d8fa8",deep:"#356d84",wind:1.22},
+ {d:3200,name:"폭풍 해역",sub:"폭풍이 잦고 거세지만 보물도 커요",sea:"#2e6d96",deep:"#1d4f73",wind:1.35},
+ {d:5200,name:"별빛 대양",sub:"전설의 섬들이 기다리는 바다",sea:"#274b8f",deep:"#183363",wind:1.45}
+];
+var ISLE_TYPES=[
+ {k:"sand",name:"모래섬",art:"🏝",sand:"#f2dc9b",land:"#7fc96b",coll:"조개 껍데기",base:14},
+ {k:"palm",name:"야자섬",art:"🌴",sand:"#f6e3a8",land:"#4fae5e",coll:"코코넛",base:18},
+ {k:"flower",name:"꽃섬",art:"🌸",sand:"#f2dc9b",land:"#8fd07a",coll:"꽃 화관",base:22},
+ {k:"rock",name:"바위섬",art:"🪨",sand:"#d8cfb8",land:"#8d99a0",coll:"반짝 수정",base:26},
+ {k:"light",name:"등대섬",art:"🗼",sand:"#efe0b0",land:"#6fb98a",coll:"등대 렌즈",base:34},
+ {k:"ice",name:"얼음섬",art:"🧊",sand:"#eaf6fb",land:"#bfe3f2",coll:"얼음 꽃",base:44},
+ {k:"volcano",name:"화산섬",art:"🌋",sand:"#cbb59a",land:"#7a6a5e",coll:"용암 유리",base:52},
+ {k:"star",name:"별섬",art:"⭐",sand:"#f7e7ae",land:"#5e7fc9",coll:"떨어진 별",base:80}
+];
+var NAME_A=["새벽","달빛","조개","바람","물결","구름","노을","파도","은하","산호","갈매기","소금","안개","별빛","무지개","고래","거북","진주","모래","등대"];
+var NAME_B=["섬","도","바위","언덕","포구","정원","쉼터","마을","곶","숲"];
+var UPGRADES=[
+ {k:"sail",ic:"⛵",name:"큰 돛",desc:"최고 속도가 단계마다 13% 빨라져요",cost:[30,55,90,140,210]},
+ {k:"hull",ic:"🛡",name:"튼튼한 종이 선체",desc:"선체 최대치 +30, 폭풍 피해 감소",cost:[30,55,90,140,210]},
+ {k:"rig",ic:"🪢",name:"부드러운 돛줄",desc:"돛 각도가 조금 어긋나도 속도가 덜 줄어요",cost:[25,45,75,120,180]},
+ {k:"compass",ic:"🧭",name:"황동 나침반",desc:"새 섬 안내가 정확해지고 지도가 넓어져요",cost:[25,45,75,120,180]},
+ {k:"lamp",ic:"🏮",name:"반딧불 등불",desc:"안개가 걷히고 수집품을 멀리서 끌어와요",cost:[25,45,75,120,180]},
+ {k:"map",ic:"🗺",name:"보물 지도",desc:"섬 보상 +25%, 희귀한 섬이 자주 나와요",cost:[35,65,105,160,240]}
+];
+var QUESTS=[
+ {t:"첫 섬을 발견하기",need:1,get:function(){return G.stats.islands},reward:20},
+ {t:"바다 수집품 6개 줍기",need:6,get:function(){return G.stats.items},reward:25},
+ {t:"한 번에 900m 항해하기",need:900,get:function(){return Math.floor(G.maxDist)},reward:35},
+ {t:"섬 4개 발견하기",need:4,get:function(){return G.stats.islands},reward:45},
+ {t:"업그레이드 3번 하기",need:3,get:function(){return G.stats.upgrades},reward:50},
+ {t:"폭풍 속 보물상자 열기",need:1,get:function(){return G.stats.stormChests},reward:80},
+ {t:"섬 9개 발견하기",need:9,get:function(){return G.stats.islands},reward:90},
+ {t:"한 번에 2,600m 항해하기",need:2600,get:function(){return Math.floor(G.maxDist)},reward:120},
+ {t:"섬 15개 발견하기",need:15,get:function(){return G.stats.islands},reward:160},
+ {t:"별빛 대양에 닿기 (5,200m)",need:5200,get:function(){return Math.floor(G.maxDist)},reward:250}
+];
+function maxHull(){return 100+G.up.hull*30}
+
+/* ---------- 소리 ---------- */
+var AC=null,windGain=null;
+function initAudio(){
+ if(AC||!window.AudioContext&&!window.webkitAudioContext)return;
+ try{
+  AC=new (window.AudioContext||window.webkitAudioContext)();
+  var len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0),last=0;
+  for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2}
+  var src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+  var f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=480;
+  windGain=AC.createGain();windGain.gain.value=0;
+  src.connect(f);f.connect(windGain);windGain.connect(AC.destination);src.start();
+ }catch(e){AC=null}
+}
+function tone(fr,dur,type,vol,when){
+ if(!AC||!G.sound)return;
+ var t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();
+ o.type=type||"sine";o.frequency.setValueAtTime(fr,t);
+ g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.02);
+}
+function sfx(name){
+ if(!G.sound)return;
+ if(name==="pick"){tone(880,.14,"sine",.1);tone(1318,.2,"sine",.09,.07)}
+ else if(name==="coin"){tone(1046,.1,"triangle",.12);tone(1568,.18,"triangle",.1,.06)}
+ else if(name==="dock"){tone(523,.35,"sine",.14);tone(659,.35,"sine",.12,.16);tone(784,.55,"sine",.13,.32)}
+ else if(name==="hit"){tone(130,.25,"sawtooth",.1);tone(90,.3,"square",.06,.03)}
+ else if(name==="quest"){tone(659,.16,"triangle",.12);tone(880,.16,"triangle",.12,.12);tone(1174,.3,"triangle",.12,.24)}
+ else if(name==="buy"){tone(784,.12,"triangle",.12);tone(1046,.22,"triangle",.11,.08)}
+ else if(name==="thunder"){tone(65,.7,"sawtooth",.07);tone(48,.9,"square",.05,.08)}
+}
+function buzz(ms){if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
+
+/* ---------- 생성 ---------- */
+function zoneAt(d){var z=0;for(var i=0;i<ZONES.length;i++)if(d>=ZONES[i].d)z=i;return z}
+function spawnIsland(forceDist){
+ var ang=rand(0,TAU),dist=forceDist||rand(650,1250);
+ if(Math.random()<.55)ang=G.heading+rand(-1.15,1.15);
+ var x=G.x+Math.cos(ang)*dist,y=G.y+Math.sin(ang)*dist;
+ for(var i=0;i<G.islands.length;i++){var o=G.islands[i];if(Math.hypot(o.x-x,o.y-y)<330)return}
+ var dHome=Math.hypot(x,y),z=zoneAt(dHome);
+ var pool=[0,0,1,1,2,3];
+ if(z>=1)pool.push(2,4); if(z>=2)pool.push(3,4,5); if(z>=3)pool.push(5,6); if(z>=4)pool.push(6,7,7);
+ if(Math.random()<.03+G.up.map*.015)pool.push(7);
+ var type=ISLE_TYPES[pick(pool)];
+ var rare=Math.random()<.12+G.up.map*.03;
+ G.islands.push({x:x,y:y,r:rand(52,86),type:type,rare:rare,found:false,seed:Math.random()*1000,
+  name:pick(NAME_A)+pick(NAME_B),value:Math.round((type.base+z*16)*rand(.85,1.3)*(rare?2.2:1))});
+}
+function spawnItem(x,y,kind){
+ var kinds=[["shell","조개",3],["star","별조각 뭉치",7],["bottle","병 편지",5],["wood","떠다니는 나무판",0],["wind","바람 구슬",0]];
+ var k=kind||pick(kinds);
+ G.items.push({x:x!==undefined?x:G.x+rand(-700,700),y:y!==undefined?y:G.y+rand(-700,700),
+  kind:k[0],name:k[1],val:k[2],bob:rand(0,TAU),chest:false});
+}
+function spawnStorm(){
+ var ang=rand(0,TAU),dist=rand(800,1300);
+ G.storms.push({x:G.x+Math.cos(ang)*dist,y:G.y+Math.sin(ang)*dist,r:rand(190,300),
+  vx:rand(-7,7),vy:rand(-7,7),rot:rand(0,TAU),chest:true,seed:rand(0,100)});
+}
+function spawnRock(){
+ var ang=G.heading+rand(-1.3,1.3),dist=rand(420,900);
+ G.rocks.push({x:G.x+Math.cos(ang)*dist,y:G.y+Math.sin(ang)*dist,r:rand(20,38),seed:rand(0,100),hitCd:0});
+}
+function ensureWorld(){
+ var near=G.islands.filter(function(o){return !o.found&&Math.hypot(o.x-G.x,o.y-G.y)<2100}).length;
+ var guard=0;while(near<5&&guard++<14){var before=G.islands.length;spawnIsland();if(G.islands.length>before)near++}
+ if(G.items.length<7)spawnItem();
+ var wantStorms=G.zone>=3?3:(G.zone>=1?2:1);
+ if(G.storms.length<wantStorms)spawnStorm();
+ if(G.rocks.length<6)spawnRock();
+ G.islands=G.islands.filter(function(o){return o.found||Math.hypot(o.x-G.x,o.y-G.y)<2800});
+ G.items=G.items.filter(function(o){return o.chest||Math.hypot(o.x-G.x,o.y-G.y)<1600});
+ G.rocks=G.rocks.filter(function(o){return Math.hypot(o.x-G.x,o.y-G.y)<1700});
+ G.storms=G.storms.filter(function(o){return Math.hypot(o.x-G.x,o.y-G.y)<2600});
+}
+
+/* ---------- UI 도우미 ---------- */
+var toastTimer=null;
+function toast(msg,ms){
+ var el=$("toast");el.textContent=msg;el.classList.add("show");
+ clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("show")},ms||2600);
+}
+function banner(t,p){
+ $("bannerT").textContent=t;$("bannerP").textContent=p;
+ var b=$("banner");b.classList.add("show");
+ setTimeout(function(){b.classList.remove("show")},3400);
+}
+function addCoins(n){G.coins+=n;updateHud()}
+function checkQuest(){
+ var q=QUESTS[G.questIdx];if(!q)return;
+ if(q.get()>=q.need){
+  G.questIdx++;addCoins(q.reward);sfx("quest");buzz(60);
+  toast("항해 목표 달성! ★ +"+q.reward+" — "+q.t,3400);
+  setTimeout(checkQuest,400);
+ }
+ updateQuest();
+}
+function updateQuest(){
+ var q=QUESTS[G.questIdx],el=$("questPill");
+ if(!q){el.innerHTML="<b>전설의 항해자</b> · 모든 목표 달성";return}
+ el.innerHTML="목표 <b>"+q.t+"</b> "+fmt(Math.min(q.get(),q.need))+"/"+fmt(q.need);
+}
+function updateHud(){
+ $("hullTxt").textContent=Math.ceil(G.hull);
+ $("hullFill").style.width=clamp(G.hull/maxHull()*100,0,100)+"%";
+ $("coinTxt").textContent=fmt(G.coins);
+ $("isleTxt").textContent=G.stats.islands;
+ $("distTxt").textContent=fmt(G.maxDist)+"m";
+}
+/* ---------- 항해 물리 ---------- */
+function idealSail(diff){
+ var pts=[[40,10],[65,26],[90,45],[120,60],[150,72],[180,79]];
+ if(diff<=40)return 6;
+ for(var i=1;i<pts.length;i++){
+  if(diff<=pts[i][0]){var a=pts[i-1],b=pts[i];return lerp(a[1],b[1],(diff-a[0])/(b[0]-a[0]))}
+ }
+ return 79;
+}
+function pointFactor(diff){
+ if(diff<38)return .05;
+ if(diff<50)return lerp(.18,.5,(diff-38)/12);
+ if(diff<75)return lerp(.5,.88,(diff-50)/25);
+ if(diff<110)return lerp(.88,1.05,(diff-75)/35);
+ if(diff<150)return lerp(1.05,.92,(diff-110)/40);
+ return lerp(.92,.72,(diff-150)/30);
+}
+var DIRNAMES=["동","남동","남","남서","서","북서","북","북동"];
+function dirName(a){
+ var idx=Math.round(((a%TAU)+TAU)%TAU/(Math.PI/4))%8;return DIRNAMES[idx];
+}
+function nearestIsland(){
+ var best=null,bd=1e12;
+ for(var i=0;i<G.islands.length;i++){var o=G.islands[i];if(o.found)continue;
+  var d=Math.hypot(o.x-G.x,o.y-G.y);if(d<bd){bd=d;best=o}}
+ return best?{isle:best,dist:bd}:null;
+}
+function damage(n,why){
+ G.hull-=n;G.shake=Math.max(G.shake,5);updateHud();
+ if(G.hull<=0){G.hull=0;gameOver()}
+}
+function gameOver(){
+ if(G.paused)return;
+ G.paused=true;sfx("hit");buzz([80,60,120]);
+ var lost=Math.floor(G.coins*.25);G.coins-=lost;
+ $("overStats").innerHTML=
+  "<div><b>"+G.stats.islands+"</b><span>발견한 섬</span></div>"+
+  "<div><b>"+fmt(G.stats.bestDist)+"m</b><span>가장 먼 항해</span></div>"+
+  "<div><b>★ "+fmt(G.coins)+"</b><span>남은 별조각 (-"+lost+")</span></div>"+
+  "<div><b>"+G.discovered.length+"</b><span>도감의 섬</span></div>";
+ $("overOv").classList.add("open");updateHud();
+}
+function dock(isle){
+ isle.found=true;G.dockIsland=isle;G.paused=true;G.speed=0;
+ G.stats.islands++;
+ var reward=Math.round(isle.value*(1+G.up.map*.25));
+ addCoins(reward);
+ G.collections[isle.type.coll]=(G.collections[isle.type.coll]||0)+1;
+ G.discovered.push({name:isle.name,type:isle.type.name,art:isle.type.art,coll:isle.type.coll,rare:isle.rare,x:isle.x,y:isle.y});
+ var events=[
+  "섬 주민들이 종이배를 보고 손을 흔들어요.",
+  "해변에 발자국이 하나도 없는, 아무도 몰랐던 섬이에요.",
+  "야자수 그늘에서 낮잠 자던 거북이가 길을 비켜줘요.",
+  "모래 속에 옛 항해자의 나침반이 반쯤 묻혀 있어요.",
+  "섬 한가운데 샘물이 솟아 종이배를 살짝 적셔요. 조심조심!"
+ ];
+ var extra="";
+ if(Math.random()<.35){var heal=Math.round(maxHull()*.18);G.hull=Math.min(maxHull(),G.hull+heal);extra="<br>섬에서 종이를 덧대 선체 +" +heal+" 수리!";}
+ $("dockArt").textContent=isle.type.art;
+ $("dockName").textContent=(isle.rare?"희귀한 ":"")+isle.name+" 발견!";
+ $("dockDesc").textContent=isle.type.name+" · "+pick(events);
+ $("dockReward").innerHTML="수집품 <span>"+isle.type.coll+"</span> 획득<br>별조각 <span>★ +"+reward+"</span>"+extra;
+ updateRepairBtn();updateHud();checkQuest();updateTargetUi();updateSailUi();
+ sfx("dock");buzz([40,50,40]);
+ $("dockOv").classList.add("open");
+}
+function repairCost(){return Math.ceil((maxHull()-G.hull)*.45)}
+function updateRepairBtn(){
+ var c=repairCost(),b=$("repairBtn");
+ if(c<=0){b.textContent="선체가 멀쩡해요";b.disabled=true}
+ else{b.textContent="선체 전부 수리하기 (★ "+c+")";b.disabled=G.coins<c}
+}
+function pickup(it){
+ G.stats.items++;sfx("pick");buzz(25);
+ if(it.chest){
+  G.stats.stormChests++;var v=Math.round(rand(70,120)*(1+G.zone*.35));addCoins(v);
+  toast("폭풍 속 보물상자! ★ +"+v,3400);sfx("coin");
+ }else if(it.kind==="wood"){
+  var heal=Math.round(maxHull()*.16);G.hull=Math.min(maxHull(),G.hull+heal);
+  toast("나무판으로 선체 +"+heal+" 수리");updateHud();
+ }else if(it.kind==="wind"){
+  G.gustBoost=6;toast("바람 구슬! 잠시 순풍이 세게 불어요");
+ }else if(it.kind==="bottle"){
+  var v2=it.val+Math.floor(rand(0,14));addCoins(v2);
+  toast("병 편지 속 지도 조각… ★ +"+v2);
+ }else{
+  addCoins(it.val);toast(it.name+" 획득 ★ +"+it.val);
+ }
+ checkQuest();updateHud();
+}
+G.gustBoost=0;
+
+function step(dt){
+ G.time+=dt;
+ /* 바람: 천천히 방향이 틀어지고 가끔 크게 바뀐다 */
+ G.windTimer-=dt;
+ if(G.windTimer<=0){G.windTimer=rand(14,26);G.windTargetFrom=G.windFrom+rand(-1.5,1.5)}
+ G.windFrom+=angDiff(G.windTargetFrom,G.windFrom)*Math.min(1,dt*.12);
+ G.weatherT-=dt;
+ if(G.weatherT<=0){
+  G.weatherT=rand(38,65);
+  var roll=Math.random();
+  if(roll<.3){G.windTargetFrom=G.windFrom+rand(1.8,3.4)*(Math.random()<.5?-1:1);toast("바람 방향이 크게 바뀌어요! 돛을 다시 맞추세요")}
+  else if(roll<.55){G.gustBoost=7;toast("돌풍이 불어요! 속도가 붙어요")}
+  else if(roll<.75){G.calmT=8;toast("바람이 잦아들었어요… 잠시 느려져요")}
+  else toast("갈매기 떼가 섬 쪽으로 날아가요");
+ }
+ G.calmT=Math.max(0,(G.calmT||0)-dt);
+ G.gustBoost=Math.max(0,G.gustBoost-dt);
+ var gustWave=.82+.28*Math.sin(G.time*.45)+.14*Math.sin(G.time*1.37+2);
+ G.windStr=ZONES[G.zone].wind*gustWave*(G.calmT>0?.45:1)*(G.gustBoost>0?1.45:1);
+
+ /* 조향 */
+ var turn=1.75*(0.45+clamp(G.speed/90,0,1)*.75);
+ if(keys.left){G.heading-=turn*dt;G.targetHeading=null}
+ if(keys.right){G.heading+=turn*dt;G.targetHeading=null}
+ if(G.targetHeading!==null&&G.targetHeading!==undefined){
+  var d=angDiff(G.targetHeading,G.heading);
+  G.heading+=clamp(d,-turn*dt,turn*dt);
+  if(Math.abs(d)<.02)G.targetHeading=null;
+ }
+ /* 돛 효율 */
+ var diff=Math.abs(angDiff(G.heading,G.windFrom))*180/Math.PI;
+ G.diffDeg=diff;G.ideal=idealSail(diff);
+ var err=Math.abs(G.sail-G.ideal),tol=13+G.up.rig*5;
+ var trim=clamp(1-Math.max(0,err-tol)/58,.28,1);
+ var pf=pointFactor(diff);
+ G.eff=pf*trim;
+ var target=104*G.windStr*G.eff*(1+G.up.sail*.13);
+ if(G.inStorm)target*=1.3;
+ G.speed=lerp(G.speed,target,1-Math.exp(-dt*.75));
+ G.x+=Math.cos(G.heading)*G.speed*dt;
+ G.y+=Math.sin(G.heading)*G.speed*dt;
+ var stepDist=G.speed*dt/9; /* 9px = 1m */
+ G.dist+=stepDist;
+ var homeDist=Math.hypot(G.x,G.y)/9;
+ if(homeDist>G.maxDist){G.maxDist=homeDist;G.stats.bestDist=Math.max(G.stats.bestDist,Math.floor(G.maxDist))}
+ var z=zoneAt(G.maxDist);
+ if(z>G.zone){G.zone=z;banner(ZONES[z].name,ZONES[z].sub);sfx("quest");checkQuest()}
+ /* 항적 */
+ if(G.speed>14&&Math.random()<dt*22)
+  G.wake.push({x:G.x-Math.cos(G.heading)*20,y:G.y-Math.sin(G.heading)*20,life:1,r:rand(4,9)});
+ for(var i=G.wake.length-1;i>=0;i--){G.wake[i].life-=dt*.55;G.wake[i].r+=dt*15;if(G.wake[i].life<=0)G.wake.splice(i,1)}
+ /* 폭풍 */
+ G.inStorm=false;
+ for(var s=0;s<G.storms.length;s++){
+  var st=G.storms[s];
+  st.x+=(st.vx+Math.cos(G.windFrom+Math.PI)*6)*dt;
+  st.y+=(st.vy+Math.sin(G.windFrom+Math.PI)*6)*dt;
+  st.rot+=dt*.25;
+  var sd=Math.hypot(st.x-G.x,st.y-G.y);
+  if(sd<st.r){
+   G.inStorm=true;
+   G.heading+=Math.sin(G.time*2.1+st.seed)*dt*.35;
+   var dmg=(3.4+G.zone*.7)*(1-G.up.hull*.11)*dt;
+   G.hull-=dmg;
+   if(Math.random()<dt*.5){G.flash=.5;sfx("thunder");buzz(45)}
+   if(G.hull<=0){G.hull=0;updateHud();gameOver();return}
+  }
+ }
+ $("stormWarn").style.display=G.inStorm?"block":"none";
+ if(G.inStorm&&Math.floor(G.time*2)!==G._hudT){G._hudT=Math.floor(G.time*2);updateHud()}
+ /* 섬 접안 / 충돌 */
+ for(var j=0;j<G.islands.length;j++){
+  var isle=G.islands[j],id=Math.hypot(isle.x-G.x,isle.y-G.y);
+  if(!isle.found&&id<isle.r+26){dock(isle);return}
+  if(isle.found&&id<isle.r+14){
+   var a=Math.atan2(G.y-isle.y,G.x-isle.x);
+   G.x=isle.x+Math.cos(a)*(isle.r+14);G.y=isle.y+Math.sin(a)*(isle.r+14);
+   G.speed*=.55;
+  }
+ }
+ /* 바위 */
+ for(var r=0;r<G.rocks.length;r++){
+  var rk=G.rocks[r];rk.hitCd-=dt;
+  var rd=Math.hypot(rk.x-G.x,rk.y-G.y);
+  if(rd<rk.r+16){
+   var ra=Math.atan2(G.y-rk.y,G.x-rk.x);
+   G.x=rk.x+Math.cos(ra)*(rk.r+16);G.y=rk.y+Math.sin(ra)*(rk.r+16);
+   if(rk.hitCd<=0&&G.speed>26){
+    rk.hitCd=1.2;var rdmg=Math.round(6+G.speed*.09);
+    toast("바위에 부딪혔어요! 선체 -"+rdmg);sfx("hit");buzz(90);damage(rdmg);
+    if(G.paused)return;
+   }
+   G.speed*=.35;
+  }
+ }
+ /* 수집품 (자석) */
+ var magnet=34+G.up.lamp*22;
+ for(var m=G.items.length-1;m>=0;m--){
+  var it=G.items[m],md=Math.hypot(it.x-G.x,it.y-G.y);
+  if(md<magnet&&md>4){it.x+=(G.x-it.x)*dt*3.2;it.y+=(G.y-it.y)*dt*3.2}
+  if(md<30){G.items.splice(m,1);pickup(it)}
+ }
+ /* 폭풍 보물상자 배치 유지 */
+ for(var c=0;c<G.storms.length;c++){
+  var cs=G.storms[c];
+  if(cs.chest&&!G.items.some(function(o){return o.chest&&o.storm===cs})){
+   G.items.push({x:cs.x,y:cs.y,kind:"chest",name:"보물상자",val:0,bob:rand(0,TAU),chest:true,storm:cs});
+  }
+ }
+ for(var ci=0;ci<G.items.length;ci++){var cit=G.items[ci];if(cit.chest&&cit.storm){cit.x=cit.storm.x;cit.y=cit.storm.y}}
+ G.spawnT-=dt;
+ if(G.spawnT<=0){G.spawnT=1.2;ensureWorld()}
+ G.shake=Math.max(0,G.shake-dt*16);
+ G.flash=Math.max(0,G.flash-dt*1.6);
+ if(windGain)windGain.gain.value=G.sound?clamp(.012+G.speed*.00055+(G.inStorm?.05:0),0,.11):0;
+ updateSailUi();updateWindUi();updateTargetUi();
+ if(Math.floor(G.time)!==G._secT){G._secT=Math.floor(G.time);updateHud();updateQuest()}
+}
+var keys={left:false,right:false};
+
+function updateSailUi(){
+ var st=$("sailStatus"),txt,eff=G.eff;
+ if(G.diffDeg<38)txt="맞바람! 지그재그로 비켜 가세요";
+ else if(eff>.92)txt="최고의 돛! 바람을 제대로 탔어요";
+ else if(G.sail<G.ideal-9)txt="돛이 너무 당겨졌어요 → 풀어보세요";
+ else if(G.sail>G.ideal+9)txt="돛이 너무 풀렸어요 ← 당겨보세요";
+ else if(eff>.62)txt="좋은 바람이에요";
+ else txt="돛 각도를 조절해 보세요";
+ if(st.textContent!==txt)st.textContent=txt;
+ st.style.color=G.diffDeg<38?"#d64524":(eff>.92?"#1c8a4d":"#17323f");
+ var fill=$("effFill");
+ fill.style.width=clamp(eff*100,2,100)+"%";
+ fill.style.background=eff>.85?"#35b26f":(eff>.55?"#ffd166":"#ff8a5c");
+ $("speedTxt").textContent=(G.speed/13).toFixed(1)+" 노트";
+}
+function updateWindUi(){
+ var windTo=G.windFrom+Math.PI;
+ $("windArrow").style.transform="rotate("+(windTo*180/Math.PI)+"deg)";
+ $("windName").textContent=dirName(G.windFrom)+"풍";
+ var bars=G.windStr<.75?1:(G.windStr<1.25?2:3);
+ $("gustBars").textContent="●".repeat(bars)+"○".repeat(3-bars);
+}
+function updateTargetUi(){
+ var near=nearestIsland(),el=$("targetTxt"),ar=$("targetArrow");
+ if(!near){el.textContent="새 섬을 찾는 중…";return}
+ var a=Math.atan2(near.isle.y-G.y,near.isle.x-G.x);
+ ar.style.transform="rotate("+(a*180/Math.PI)+"deg)";
+ var m=Math.round(near.dist/9);
+ if(G.up.compass===0&&m>260)el.textContent="새 섬 어딘가에…";
+ else el.textContent="새 섬 "+fmt(m)+"m"+(G.up.compass>=2?" · "+near.isle.type.name:"")+(G.up.compass>=4&&near.isle.rare?" · 희귀!":"");
+}
+/* ---------- 그리기 ---------- */
+var cv=$("cv"),ctx=cv.getContext("2d"),W=0,H=0,vt=0;
+function resize(){
+ var r=$("game").getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+ W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener("resize",resize);resize();
+function srand(s){var x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function boatScreen(){return{x:W/2,y:H*.43}}
+function toScreen(wx,wy){
+ var b=boatScreen();
+ return{x:b.x+(wx-G.x)+(G.shake?rand(-G.shake,G.shake):0),
+        y:b.y+(wy-G.y)+(G.shake?rand(-G.shake,G.shake):0)};
+}
+for(var si=0;si<42;si++)G.streaks.push({x:Math.random(),y:Math.random(),l:rand(14,34),sp:rand(.6,1.3)});
+
+function drawIsland(isle){
+ var p=toScreen(isle.x,isle.y);
+ if(p.x<-180||p.x>W+180||p.y<-180||p.y>H+180)return;
+ var r=isle.r,t=isle.type;
+ ctx.save();ctx.translate(p.x,p.y);
+ ctx.fillStyle="rgba(255,255,255,.28)";
+ ctx.beginPath();ctx.ellipse(0,6,r*1.22,r*.78,0,0,TAU);ctx.fill();
+ ctx.fillStyle=t.sand;
+ ctx.beginPath();ctx.ellipse(0,0,r*1.08,r*.72,0,0,TAU);ctx.fill();
+ ctx.fillStyle=t.land;
+ for(var i=0;i<5;i++){
+  var a=srand(isle.seed+i)*TAU,d=srand(isle.seed+i+20)*r*.38;
+  ctx.beginPath();ctx.ellipse(Math.cos(a)*d,Math.sin(a)*d*.6,r*(.42+srand(isle.seed+i+40)*.22),r*.3,0,0,TAU);ctx.fill();
+ }
+ if(t.k==="volcano"){
+  ctx.fillStyle="#5e5049";ctx.beginPath();ctx.moveTo(-r*.42,r*.25);ctx.lineTo(0,-r*.62);ctx.lineTo(r*.42,r*.25);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#e4572e";ctx.beginPath();ctx.ellipse(0,-r*.6,r*.16,r*.07,0,0,TAU);ctx.fill();
+  ctx.strokeStyle="#ff8a5c";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,-r*.58);ctx.quadraticCurveTo(r*.12,-r*.2,r*.05,r*.2);ctx.stroke();
+ }else if(t.k==="ice"){
+  ctx.fillStyle="rgba(255,255,255,.9)";
+  for(var j=0;j<4;j++){var ix=(srand(isle.seed+j+60)-.5)*r*1.1,ih=r*(.35+srand(isle.seed+j+70)*.4);
+   ctx.beginPath();ctx.moveTo(ix-11,r*.25);ctx.lineTo(ix,r*.25-ih);ctx.lineTo(ix+11,r*.25);ctx.closePath();ctx.fill()}
+ }else if(t.k==="light"){
+  ctx.fillStyle="#fffdf5";ctx.fillRect(-9,-r*.78,18,r*.95);
+  ctx.fillStyle="#e4572e";ctx.fillRect(-9,-r*.58,18,11);ctx.fillRect(-9,-r*.3,18,11);
+  ctx.fillStyle="#17323f";ctx.beginPath();ctx.moveTo(-13,-r*.78);ctx.lineTo(0,-r*1.02);ctx.lineTo(13,-r*.78);ctx.closePath();ctx.fill();
+  var gl=.5+.5*Math.sin(vt*2.4+isle.seed);
+  ctx.fillStyle="rgba(255,209,102,"+(.25+gl*.4)+")";
+  ctx.beginPath();ctx.arc(0,-r*.72,13+gl*9,0,TAU);ctx.fill();
+ }else{
+  var trees=t.k==="rock"?1:3;
+  for(var k=0;k<trees;k++){
+   var tx=(srand(isle.seed+k+80)-.5)*r*1.05,ty=(srand(isle.seed+k+90)-.5)*r*.5;
+   ctx.strokeStyle="#8a5a33";ctx.lineWidth=4;ctx.lineCap="round";
+   ctx.beginPath();ctx.moveTo(tx,ty+12);ctx.quadraticCurveTo(tx+4,ty-4,tx+8,ty-14);ctx.stroke();
+   ctx.strokeStyle=t.k==="flower"?"#e87fb0":"#2e8b57";ctx.lineWidth=3.4;
+   for(var f=0;f<5;f++){var fa=-Math.PI*.15-f*.42;
+    ctx.beginPath();ctx.moveTo(tx+8,ty-14);
+    ctx.quadraticCurveTo(tx+8+Math.cos(fa)*15,ty-14+Math.sin(fa)*11-4,tx+8+Math.cos(fa)*22,ty-14+Math.sin(fa)*15+5);ctx.stroke()}
+  }
+  if(t.k==="flower"){ctx.fillStyle="#ff8fb8";
+   for(var fl=0;fl<9;fl++){ctx.beginPath();ctx.arc((srand(isle.seed+fl+110)-.5)*r*1.3,(srand(isle.seed+fl+120)-.5)*r*.75,3.4,0,TAU);ctx.fill()}}
+ }
+ if(isle.rare||t.k==="star"){
+  ctx.fillStyle="#ffd166";
+  for(var sp=0;sp<5;sp++){var sx2=(srand(isle.seed+sp+140)-.5)*r*1.7,sy2=-r*.5+Math.sin(vt*3+sp*1.7)*5+srand(isle.seed+sp+150)*r*.5;
+   ctx.save();ctx.translate(sx2,sy2);ctx.rotate(vt+sp);
+   ctx.fillRect(-1.6,-7,3.2,14);ctx.fillRect(-7,-1.6,14,3.2);ctx.restore()}
+ }
+ if(!isle.found){
+  ctx.strokeStyle="rgba(255,253,245,"+(.55+.35*Math.sin(vt*3.4))+")";
+  ctx.lineWidth=3;ctx.setLineDash([9,8]);ctx.lineDashOffset=-vt*22;
+  ctx.beginPath();ctx.ellipse(0,0,r*1.34,r*.94,0,0,TAU);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#e4572e";
+  ctx.beginPath();ctx.arc(0,-r*.95-8+Math.sin(vt*3)*3,13,0,TAU);ctx.fill();
+  ctx.fillStyle="#fff";ctx.font="900 16px 'Noto Sans KR'";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("?",0,-r*.95-7+Math.sin(vt*3)*3);
+ }else{
+  ctx.font="800 12.5px 'Noto Sans KR'";ctx.textAlign="center";
+  ctx.fillStyle="rgba(4,41,58,.55)";
+  var tw=ctx.measureText(isle.name).width+16;
+  ctx.beginPath();ctx.roundRect(-tw/2,r*.72,tw,21,10);ctx.fill();
+  ctx.fillStyle="#fffdf5";ctx.fillText(isle.name,0,r*.72+11);
+ }
+ ctx.restore();
+}
+function drawItem(it){
+ var p=toScreen(it.x,it.y+Math.sin(vt*2.6+it.bob)*4);
+ if(p.x<-60||p.x>W+60||p.y<-60||p.y>H+60)return;
+ ctx.save();ctx.translate(p.x,p.y);
+ var glow=ctx.createRadialGradient(0,0,2,0,0,30);
+ glow.addColorStop(0,it.chest?"rgba(255,190,60,.75)":"rgba(255,255,255,.55)");
+ glow.addColorStop(1,"rgba(255,255,255,0)");
+ ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,30,0,TAU);ctx.fill();
+ if(it.chest){
+  ctx.fillStyle="#8a5a33";ctx.beginPath();ctx.roundRect(-17,-11,34,24,5);ctx.fill();
+  ctx.fillStyle="#6e4525";ctx.beginPath();ctx.roundRect(-17,-16,34,12,6);ctx.fill();
+  ctx.fillStyle="#ffd166";ctx.fillRect(-17,-5,34,4);ctx.beginPath();ctx.roundRect(-5,-6,10,12,3);ctx.fill();
+ }else if(it.kind==="star"){
+  ctx.fillStyle="#ffd166";ctx.strokeStyle="#d99a16";ctx.lineWidth=2;
+  ctx.beginPath();
+  for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,rr=i%2?7:15;
+   var px=Math.cos(a)*rr,py=Math.sin(a)*rr;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}
+  ctx.closePath();ctx.fill();ctx.stroke();
+ }else if(it.kind==="shell"){
+  ctx.fillStyle="#ffb7c9";ctx.strokeStyle="#e87f9d";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(0,2,13,Math.PI,0);ctx.lineTo(10,11);ctx.lineTo(-10,11);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();for(var s2=-2;s2<=2;s2++){ctx.moveTo(0,10);ctx.lineTo(s2*6,-8+Math.abs(s2)*2)}ctx.stroke();
+ }else if(it.kind==="bottle"){
+  ctx.rotate(Math.sin(vt*2+it.bob)*.35);
+  ctx.fillStyle="rgba(120,220,190,.85)";ctx.beginPath();ctx.roundRect(-7,-15,14,29,6);ctx.fill();
+  ctx.fillStyle="#c98d4b";ctx.fillRect(-4,-20,8,7);
+  ctx.fillStyle="#fff6da";ctx.beginPath();ctx.roundRect(-4.5,-8,9,17,3);ctx.fill();
+ }else if(it.kind==="wood"){
+  ctx.rotate(.5+Math.sin(vt*1.8+it.bob)*.1);
+  ctx.fillStyle="#b07a45";ctx.beginPath();ctx.roundRect(-17,-6,34,12,4);ctx.fill();
+  ctx.strokeStyle="#8a5a33";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-15,0);ctx.lineTo(15,0);ctx.stroke();
+ }else{
+  ctx.strokeStyle="#bfefff";ctx.lineWidth=3.4;ctx.lineCap="round";
+  for(var w2=0;w2<3;w2++){ctx.beginPath();ctx.arc(0,0,6+w2*6,vt*3+w2,vt*3+w2+3.6);ctx.stroke()}
+ }
+ ctx.restore();
+}
+function drawBoat(){
+ var b=boatScreen();
+ ctx.save();ctx.translate(b.x,b.y);ctx.scale(1.18,1.18);
+ /* 목표 방향 점선 */
+ var near=nearestIsland();
+ if(near&&G.started){
+  var ta=Math.atan2(near.isle.y-G.y,near.isle.x-G.x);
+  ctx.save();ctx.rotate(ta);
+  ctx.fillStyle="rgba(255,209,102,.95)";
+  ctx.translate(52+Math.sin(vt*4)*3,0);
+  ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-6,-7);ctx.lineTo(-2,0);ctx.lineTo(-6,7);ctx.closePath();ctx.fill();
+  ctx.restore();
+ }
+ ctx.rotate(G.heading+Math.PI/2);
+ ctx.fillStyle="rgba(4,41,58,.25)";
+ ctx.beginPath();ctx.ellipse(3,16,30,11,0,0,TAU);ctx.fill();
+ var flap=(G.eff<.3)?Math.sin(vt*22)*.28:Math.sin(vt*3)*.04;
+ var sailW=(13+G.sail*.4)*(1+flap);
+ /* 돛 */
+ ctx.fillStyle="#fffdf5";ctx.strokeStyle="rgba(23,50,63,.25)";ctx.lineWidth=1.6;
+ ctx.beginPath();ctx.moveTo(0,-36);ctx.quadraticCurveTo(sailW,-10,sailW*.86,15);ctx.lineTo(0,15);ctx.closePath();ctx.fill();ctx.stroke();
+ var stripeCols=["#ff8a5c","#e4572e","#118ab2","#35b26f","#8e6cc9","#ffd166"];
+ ctx.save();ctx.clip();
+ ctx.fillStyle=stripeCols[G.up.sail];
+ ctx.fillRect(-2,2,sailW+4,8);
+ ctx.globalAlpha=.55;ctx.fillRect(-2,-16,sailW+4,5);ctx.globalAlpha=1;
+ ctx.restore();
+ /* 작은 앞돛 */
+ ctx.fillStyle="#fdf3da";
+ ctx.beginPath();ctx.moveTo(0,-32);ctx.quadraticCurveTo(-sailW*.55,-8,-sailW*.45,13);ctx.lineTo(0,13);ctx.closePath();ctx.fill();ctx.stroke();
+ /* 돛대와 깃발 */
+ ctx.strokeStyle="#8a5a33";ctx.lineWidth=3.4;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(0,-38);ctx.lineTo(0,18);ctx.stroke();
+ var flagA=angDiff(G.windFrom+Math.PI,G.heading)-Math.PI/2;
+ ctx.save();ctx.translate(0,-38);ctx.rotate(flagA);
+ ctx.fillStyle="#e4572e";
+ ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(17+Math.sin(vt*9)*2.4,0);ctx.lineTo(0,4);ctx.closePath();ctx.fill();
+ ctx.restore();
+ /* 종이배 선체 */
+ ctx.fillStyle="#ffffff";ctx.strokeStyle="rgba(23,50,63,.28)";ctx.lineWidth=1.8;
+ ctx.beginPath();ctx.moveTo(-30,12);ctx.lineTo(30,12);ctx.lineTo(17,29);ctx.lineTo(-17,29);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle="#e9f2f5";
+ ctx.beginPath();ctx.moveTo(-30,12);ctx.lineTo(0,21);ctx.lineTo(-17,29);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.moveTo(30,12);ctx.lineTo(0,21);ctx.lineTo(17,29);ctx.closePath();ctx.fill();
+ ctx.strokeStyle="rgba(23,50,63,.18)";ctx.lineWidth=1.2;
+ ctx.beginPath();ctx.moveTo(-30,12);ctx.lineTo(0,21);ctx.lineTo(30,12);ctx.moveTo(0,21);ctx.lineTo(0,29);ctx.stroke();
+ if(G.up.lamp>0){
+  var lg=ctx.createRadialGradient(0,0,4,0,0,60+G.up.lamp*16);
+  lg.addColorStop(0,"rgba(255,220,130,.5)");lg.addColorStop(1,"rgba(255,220,130,0)");
+  ctx.fillStyle=lg;ctx.beginPath();ctx.arc(0,0,60+G.up.lamp*16,0,TAU);ctx.fill();
+ }
+ ctx.restore();
+}
+function draw(){
+ var zone=ZONES[G.zone];
+ var grad=ctx.createLinearGradient(0,0,0,H);
+ grad.addColorStop(0,zone.sea);grad.addColorStop(1,zone.deep);
+ ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ /* 물결 무늬 */
+ ctx.strokeStyle="rgba(255,255,255,.16)";ctx.lineWidth=2.4;ctx.lineCap="round";
+ var sp=72,ox=-((G.x%sp)+sp)%sp,oy=-((G.y%sp)+sp)%sp;
+ var gx0=Math.floor(G.x/sp),gy0=Math.floor(G.y/sp);
+ for(var ix=-1;ix<W/sp+2;ix++)for(var iy=-1;iy<H/sp+2;iy++){
+  var h=srand((gx0+ix)*31+(gy0+iy)*57);
+  if(h<.42)continue;
+  var wx=ox+ix*sp+h*26,wy=oy+iy*sp+Math.sin(vt*1.6+h*9)*3;
+  ctx.beginPath();ctx.arc(wx,wy,9+h*8,Math.PI*1.12,Math.PI*1.88);ctx.stroke();
+ }
+ /* 바람 줄무늬 */
+ var windTo=G.windFrom+Math.PI,wvx=Math.cos(windTo),wvy=Math.sin(windTo);
+ ctx.strokeStyle="rgba(255,255,255,.34)";ctx.lineWidth=2;
+ for(var s=0;s<G.streaks.length;s++){
+  var st=G.streaks[s];
+  if(!G.paused){st.x+=wvx*dtDraw*.055*st.sp*G.windStr;st.y+=wvy*dtDraw*.055*st.sp*G.windStr;
+   st.x=((st.x%1.15)+1.15)%1.15-.07;st.y=((st.y%1.15)+1.15)%1.15-.07}
+  var sx=st.x*W,sy=st.y*H;
+  ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx-wvx*st.l,sy-wvy*st.l);ctx.stroke();
+ }
+ /* 항적 */
+ for(var w=0;w<G.wake.length;w++){
+  var wk=G.wake[w],wp=toScreen(wk.x,wk.y);
+  ctx.fillStyle="rgba(255,255,255,"+(wk.life*.34)+")";
+  ctx.beginPath();ctx.ellipse(wp.x,wp.y,wk.r,wk.r*.55,0,0,TAU);ctx.fill();
+ }
+ for(var i=0;i<G.islands.length;i++)drawIsland(G.islands[i]);
+ for(var r=0;r<G.rocks.length;r++){
+  var rk=G.rocks[r],rp=toScreen(rk.x,rk.y);
+  if(rp.x<-70||rp.x>W+70||rp.y<-70||rp.y>H+70)continue;
+  ctx.save();ctx.translate(rp.x,rp.y);
+  ctx.fillStyle="rgba(255,255,255,.35)";ctx.beginPath();ctx.ellipse(0,5,rk.r*1.35,rk.r*.6,0,0,TAU);ctx.fill();
+  ctx.fillStyle="#77858d";ctx.strokeStyle="#5a686f";ctx.lineWidth=2;
+  ctx.beginPath();
+  for(var v=0;v<7;v++){var va=v/7*TAU,vr=rk.r*(.72+srand(rk.seed+v)*.42);
+   var vx=Math.cos(va)*vr,vy=Math.sin(va)*vr*.78;v?ctx.lineTo(vx,vy):ctx.moveTo(vx,vy)}
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle="#98a6ad";ctx.beginPath();ctx.ellipse(-rk.r*.2,-rk.r*.25,rk.r*.42,rk.r*.26,-.5,0,TAU);ctx.fill();
+  ctx.restore();
+ }
+ for(var m=0;m<G.items.length;m++)drawItem(G.items[m]);
+ drawBoat();
+ /* 폭풍 구름 */
+ for(var c=0;c<G.storms.length;c++){
+  var cs=G.storms[c],cp=toScreen(cs.x,cs.y);
+  if(cp.x<-cs.r-80||cp.x>W+cs.r+80||cp.y<-cs.r-80||cp.y>H+cs.r+80)continue;
+  var cg=ctx.createRadialGradient(cp.x,cp.y,cs.r*.1,cp.x,cp.y,cs.r);
+  cg.addColorStop(0,"rgba(24,36,58,.66)");cg.addColorStop(.72,"rgba(38,54,80,.5)");cg.addColorStop(1,"rgba(38,54,80,0)");
+  ctx.fillStyle=cg;ctx.beginPath();ctx.arc(cp.x,cp.y,cs.r,0,TAU);ctx.fill();
+  ctx.strokeStyle="rgba(220,232,245,.28)";ctx.lineWidth=5;ctx.lineCap="round";
+  for(var arc=0;arc<4;arc++){
+   ctx.beginPath();ctx.arc(cp.x,cp.y,cs.r*(.34+arc*.17),cs.rot+arc*1.7,cs.rot+arc*1.7+2.1);ctx.stroke();
+  }
+  ctx.strokeStyle="rgba(190,220,245,.5)";ctx.lineWidth=1.8;
+  for(var rn=0;rn<26;rn++){
+   var ra=srand(cs.seed+rn+Math.floor(vt*7))*TAU,rd2=Math.sqrt(srand(cs.seed+rn+50+Math.floor(vt*7)))*cs.r*.86;
+   var rx=cp.x+Math.cos(ra)*rd2,ry=cp.y+Math.sin(ra)*rd2;
+   ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-5,ry+13);ctx.stroke();
+  }
+ }
+ /* 안개 / 어둠 / 번쩍임 */
+ var fog=G.zone>=2?clamp(.52-G.up.lamp*.09,0,.52):0;
+ if(fog>0||G.inStorm){
+  var b=boatScreen(),clear=190+G.up.lamp*55;
+  var fg=ctx.createRadialGradient(b.x,b.y,clear*.45,b.x,b.y,Math.max(W,H)*.78);
+  fg.addColorStop(0,"rgba(226,238,244,0)");
+  fg.addColorStop(1,G.inStorm?"rgba(16,26,44,.62)":"rgba(226,238,244,"+fog+")");
+  ctx.fillStyle=fg;ctx.fillRect(0,0,W,H);
+ }
+ if(G.flash>0){ctx.fillStyle="rgba(255,255,240,"+(G.flash*.55)+")";ctx.fillRect(0,0,W,H)}
+ drawMini();
+}
+var dtDraw=0;
+function drawMini(){
+ var mc=$("miniCv"),m=mc.getContext("2d"),S=156,cx=S/2,cy=S/2;
+ m.clearRect(0,0,S,S);
+ m.fillStyle="#0a5d7d";m.beginPath();m.arc(cx,cy,cx,0,TAU);m.fill();
+ m.strokeStyle="rgba(255,255,255,.16)";m.lineWidth=1.4;
+ [26,50,72].forEach(function(rr){m.beginPath();m.arc(cx,cy,rr,0,TAU);m.stroke()});
+ var range=2400-G.up.compass*260; /* 업그레이드할수록 좁게 = 자세히 */
+ function plot(wx,wy,col,rad){
+  var dx=(wx-G.x)/range*cx,dy=(wy-G.y)/range*cy;
+  if(Math.hypot(dx,dy)>cx-6){var a=Math.atan2(dy,dx);dx=Math.cos(a)*(cx-8);dy=Math.sin(a)*(cx-8)}
+  m.fillStyle=col;m.beginPath();m.arc(cx+dx,cy+dy,rad,0,TAU);m.fill();
+ }
+ G.islands.forEach(function(o){if(o.found)plot(o.x,o.y,"#ffd166",4.4)});
+ var near=nearestIsland();
+ if(near){var blink=.6+.4*Math.sin(vt*5);plot(near.isle.x,near.isle.y,"rgba(255,120,70,"+blink+")",5.4)}
+ G.storms.forEach(function(o){plot(o.x,o.y,"rgba(160,180,205,.8)",5)});
+ m.save();m.translate(cx,cy);m.rotate(G.heading);
+ m.fillStyle="#fff";m.beginPath();m.moveTo(9,0);m.lineTo(-6,-5.4);m.lineTo(-3,0);m.lineTo(-6,5.4);m.closePath();m.fill();
+ m.restore();
+ m.fillStyle="rgba(255,255,255,.85)";m.font="900 13px 'Noto Sans KR'";m.textAlign="center";
+ m.fillText("북",cx,16);
+}
+/* ---------- 입력 ---------- */
+var steering=false;
+function pointSteer(e){
+ var r=cv.getBoundingClientRect(),b=boatScreen();
+ var dx=(e.clientX-r.left)-b.x,dy=(e.clientY-r.top)-b.y;
+ if(Math.hypot(dx,dy)>26)G.targetHeading=Math.atan2(dy,dx);
+}
+cv.addEventListener("pointerdown",function(e){steering=true;cv.setPointerCapture(e.pointerId);pointSteer(e)});
+cv.addEventListener("pointermove",function(e){if(steering)pointSteer(e)});
+["pointerup","pointercancel"].forEach(function(ev){cv.addEventListener(ev,function(){steering=false})});
+function holdBtn(id,key){
+ var el=$(id);
+ function on(e){e.preventDefault();keys[key]=true}
+ function off(){keys[key]=false}
+ el.addEventListener("pointerdown",on);
+ ["pointerup","pointerleave","pointercancel"].forEach(function(ev){el.addEventListener(ev,off)});
+ el.addEventListener("contextmenu",function(e){e.preventDefault()});
+}
+holdBtn("leftBtn","left");holdBtn("rightBtn","right");
+$("sailRange").addEventListener("input",function(){G.sail=+this.value});
+window.addEventListener("keydown",function(e){
+ if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A")keys.left=true;
+ if(e.key==="ArrowRight"||e.key==="d"||e.key==="D")keys.right=true;
+ if(e.key==="ArrowUp"||e.key==="w"||e.key==="W"){G.sail=clamp(G.sail+3,0,80);$("sailRange").value=G.sail}
+ if(e.key==="ArrowDown"||e.key==="s"||e.key==="S"){G.sail=clamp(G.sail-3,0,80);$("sailRange").value=G.sail}
+});
+window.addEventListener("keyup",function(e){
+ if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A")keys.left=false;
+ if(e.key==="ArrowRight"||e.key==="d"||e.key==="D")keys.right=false;
+});
+
+/* ---------- 오버레이 / 상점 / 도감 ---------- */
+function openOv(id){G.paused=true;$(id).classList.add("open")}
+function closeOv(id){
+ $(id).classList.remove("open");
+ if(G.started&&!document.querySelector(".overlay.open"))G.paused=false;
+}
+function renderShop(){
+ $("shopCoins").textContent=fmt(G.coins);
+ var html="";
+ UPGRADES.forEach(function(u){
+  var lv=G.up[u.k],maxed=lv>=5,cost=maxed?null:u.cost[lv];
+  var pips="";for(var i=0;i<5;i++)pips+='<i class="'+(i<lv?"on":"")+'"></i>';
+  html+='<div class="shopItem"><div class="ic">'+u.ic+'</div><div class="tx"><b>'+u.name+
+   (lv?' <span style="color:#118ab2">Lv.'+lv+"</span>":"")+"</b><p>"+u.desc+'</p><div class="lvls">'+pips+"</div></div>"+
+   '<button class="buyBtn" data-k="'+u.k+'" '+((maxed||G.coins<cost)?"disabled":"")+">"+
+   (maxed?"완성":"★ "+cost)+"</button></div>";
+ });
+ $("shopList").innerHTML=html;
+ Array.prototype.forEach.call($("shopList").querySelectorAll(".buyBtn"),function(btn){
+  btn.addEventListener("click",function(){
+   var u=UPGRADES.filter(function(x){return x.k===btn.dataset.k})[0];
+   var lv=G.up[u.k];if(lv>=5||G.coins<u.cost[lv])return;
+   G.coins-=u.cost[lv];G.up[u.k]++;G.stats.upgrades++;
+   if(u.k==="hull")G.hull=Math.min(maxHull(),G.hull+30);
+   sfx("buy");buzz(40);updateHud();renderShop();checkQuest();
+   toast(u.name+" Lv."+G.up[u.k]+" 완성!");
+  });
+ });
+}
+function renderAlbum(){
+ $("albumSub").textContent="발견한 섬 "+G.discovered.length+"곳 · 가장 먼 항해 "+fmt(G.stats.bestDist)+"m · 지금은 "+ZONES[G.zone].name;
+ var list=$("isleList");
+ list.innerHTML=G.discovered.length?G.discovered.slice().reverse().map(function(d){
+  return "<div><span style='color:#17323f'>"+d.art+" "+d.name+" <small style='color:#8296a0'>"+d.type+"</small></span><span>"+d.coll+"</span></div>";
+ }).join(""):'<div class="empty">아직 발견한 섬이 없어요. 바람을 타고 떠나보세요.</div>';
+ var keys2=Object.keys(G.collections);
+ $("collList").innerHTML=keys2.length?keys2.map(function(k){
+  return "<div><span style='color:#17323f'>"+k+"</span><span>× "+G.collections[k]+"</span></div>";
+ }).join(""):'<div class="empty">섬에 닿으면 수집품이 여기 모여요.</div>';
+ /* 큰 지도 */
+ var mc=$("albumMap"),m=mc.getContext("2d"),mw=mc.width,mh=mc.height;
+ m.fillStyle="#0a5d7d";m.fillRect(0,0,mw,mh);
+ m.strokeStyle="rgba(255,255,255,.12)";m.lineWidth=1.4;
+ for(var gx=0;gx<mw;gx+=56){m.beginPath();m.moveTo(gx,0);m.lineTo(gx,mh);m.stroke()}
+ for(var gy=0;gy<mh;gy+=56){m.beginPath();m.moveTo(0,gy);m.lineTo(mw,gy);m.stroke()}
+ var pts=G.discovered.concat([{x:G.x,y:G.y},{x:0,y:0}]);
+ var minX=Math.min.apply(null,pts.map(function(p){return p.x})),maxX=Math.max.apply(null,pts.map(function(p){return p.x}));
+ var minY=Math.min.apply(null,pts.map(function(p){return p.y})),maxY=Math.max.apply(null,pts.map(function(p){return p.y}));
+ var span=Math.max(maxX-minX,maxY-minY,900),sc=Math.min(mw,mh)*.86/span;
+ function px(p){return mw/2+(p.x-(minX+maxX)/2)*sc}
+ function py(p){return mh/2+(p.y-(minY+maxY)/2)*sc}
+ m.fillStyle="#fff";m.beginPath();m.arc(px({x:0}),py({y:0}),6,0,TAU);m.fill();
+ m.font="800 19px 'Noto Sans KR'";m.textAlign="center";m.fillText("출발 항구",px({x:0}),py({y:0})-14);
+ G.discovered.forEach(function(d){
+  m.fillStyle=d.rare?"#ffb347":"#ffd166";
+  m.beginPath();m.arc(px(d),py(d),8,0,TAU);m.fill();
+  m.fillStyle="#fffdf5";m.font="700 17px 'Noto Sans KR'";
+  m.fillText(d.name,px(d),py(d)-15);
+ });
+ m.save();m.translate(px(G),py(G));m.rotate(G.heading);
+ m.fillStyle="#ff6b6b";m.beginPath();m.moveTo(15,0);m.lineTo(-10,-9);m.lineTo(-5,0);m.lineTo(-10,9);m.closePath();m.fill();
+ m.restore();
+}
+$("shopBtn").addEventListener("click",function(){if(!G.started)return;renderShop();openOv("shopOv")});
+$("shopClose").addEventListener("click",function(){closeOv("shopOv")});
+$("albumBtn").addEventListener("click",function(){if(!G.started)return;renderAlbum();openOv("albumOv")});
+$("mini").addEventListener("click",function(){if(!G.started)return;renderAlbum();openOv("albumOv")});
+$("albumClose").addEventListener("click",function(){closeOv("albumOv")});
+$("helpBtn").addEventListener("click",function(){openOv("helpOv")});
+$("helpClose").addEventListener("click",function(){closeOv("helpOv")});
+$("sailOnBtn").addEventListener("click",function(){closeOv("dockOv");toast("돛을 맞추고 다음 섬으로!")});
+$("dockShopBtn").addEventListener("click",function(){
+ $("dockOv").classList.remove("open");renderShop();openOv("shopOv");
+});
+$("repairBtn").addEventListener("click",function(){
+ var c=repairCost();if(c<=0||G.coins<c)return;
+ G.coins-=c;G.hull=maxHull();sfx("buy");updateHud();updateRepairBtn();
+ toast("선체를 새 종이처럼 수리했어요");
+});
+$("soundBtn").addEventListener("click",function(){
+ G.sound=!G.sound;this.textContent=G.sound?"소리 켬":"소리 끔";
+ if(windGain&&!G.sound)windGain.gain.value=0;
+});
+
+/* ---------- 시작 / 재시작 ---------- */
+function seedWorld(){
+ G.islands.push({x:60,y:-580,r:70,type:ISLE_TYPES[1],rare:false,found:false,seed:7,
+  name:"첫바람섬",value:20});
+ spawnItem(8,-240,["star","별조각 뭉치",7]);
+ spawnItem(-190,-420,["shell","조개",3]);
+ spawnItem(320,-180,["bottle","병 편지",5]);
+ ensureWorld();
+}
+$("startBtn").addEventListener("click",function(){
+ initAudio();if(AC&&AC.state==="suspended")AC.resume();
+ G.started=true;$("startOv").classList.remove("open");G.paused=false;
+ banner("잔잔한 만","주황 화살표를 따라 첫 섬으로 가보세요");
+ toast("바람 화살표와 돛 상태 표시를 보며 항해하세요",3600);
+});
+$("retryBtn").addEventListener("click",function(){
+ G.x=0;G.y=0;G.heading=-Math.PI/2;G.targetHeading=null;G.speed=0;
+ G.windFrom=Math.PI*.75;G.windTargetFrom=G.windFrom;G.windTimer=24;
+ G.hull=maxHull();G.maxDist=0;G.zone=0;G.dist=0;
+ G.islands=G.islands.filter(function(o){return o.found});
+ G.items=[];G.rocks=[];G.storms=[];G.wake=[];
+ seedWorld();updateHud();updateQuest();
+ $("overOv").classList.remove("open");G.paused=false;
+ banner("잔잔한 만","새 종이배로 다시 출항해요");
+});
+
+/* ---------- 메인 루프 ---------- */
+seedWorld();updateHud();updateQuest();updateWindUi();updateSailUi();updateTargetUi();
+var lastT=performance.now();
+function loop(now){
+ requestAnimationFrame(loop);
+ var dt=Math.min(.05,(now-lastT)/1000);lastT=now;dtDraw=dt;vt+=dt;
+ if(G.started&&!G.paused)step(dt);
+ draw();
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
