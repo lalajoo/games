@@ -1,0 +1,1352 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>옛날 물가 맞추기 게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fdf3df; --paper:#fffdf6; --ink:#2b2118; --sub:#6f5b45;
+    --red:#c93a2b; --red-d:#a52a1e; --teal:#14665a; --teal-d:#0d4f45;
+    --mustard:#e9a13b; --mustard-soft:#fbe3b8; --line:#e7d2ab;
+    --good:#1e7d46; --good-bg:#e2f4e6; --bad:#b3261e; --bad-bg:#fbe7e4;
+    --shadow:0 4px 0 rgba(120,84,30,.18);
+    color-scheme:light dark;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#1d1710; --paper:#2a2118; --ink:#f7ecd9; --sub:#c9b394;
+      --red:#e2604d; --red-d:#e2604d; --teal:#3fae9c; --teal-d:#3fae9c;
+      --mustard:#e9a13b; --mustard-soft:#4a3517; --line:#4d3d28;
+      --good:#5fce8d; --good-bg:#173a26; --bad:#ff9d94; --bad-bg:#47211d;
+      --shadow:0 4px 0 rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{font-size:17px}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans KR",system-ui,sans-serif;font-weight:500;
+    line-height:1.5;word-break:keep-all;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    background-image:radial-gradient(var(--line) 1.1px,transparent 1.2px);
+    background-size:26px 26px;
+  }
+  button{font-family:inherit;cursor:pointer;color:inherit}
+  button:focus-visible{outline:4px solid var(--mustard);outline-offset:2px}
+  .wrap{max-width:620px;margin:0 auto;padding:0 16px 48px}
+  @media(min-width:900px){.wrap{max-width:760px}}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:30;background:var(--bg);
+    border-bottom:3px solid var(--line);
+  }
+  .topbar-in{max-width:620px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:8px}
+  @media(min-width:900px){.topbar-in{max-width:760px}}
+  .topbar .spacer{flex:1}
+  .tool-btn{
+    min-height:48px;min-width:48px;padding:6px 14px;border-radius:14px;
+    border:2.5px solid var(--line);background:var(--paper);
+    font-size:1rem;font-weight:700;display:inline-flex;align-items:center;gap:6px;
+  }
+  .tool-btn:active{transform:translateY(2px)}
+  .tool-btn[aria-pressed="true"]{background:var(--mustard-soft);border-color:var(--mustard)}
+  .home-btn{border-color:var(--teal);color:var(--teal-d)}
+  [hidden]{display:none !important}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;margin:22px 0 8px;text-align:center;padding:8px 4px 0}
+  .hero .sun{
+    position:absolute;left:50%;top:-6px;transform:translateX(-50%);
+    width:210px;height:210px;border-radius:50%;
+    background:var(--mustard-soft);z-index:0;
+  }
+  .hero>*{position:relative;z-index:1}
+  .hero .kicker{
+    display:inline-block;background:var(--teal);color:#fff;font-weight:900;
+    font-size:1rem;padding:5px 18px;border-radius:999px;letter-spacing:.04em;
+  }
+  .hero h1{
+    font-family:"Jua",sans-serif;font-weight:400;margin:14px 0 6px;
+    font-size:2.55rem;line-height:1.18;letter-spacing:.01em;
+  }
+  .hero h1 .yr{color:var(--red)}
+  .hero p{margin:0 auto;max-width:30rem;font-size:1.13rem;color:var(--sub);font-weight:700}
+  .price-tag{
+    display:inline-flex;align-items:center;gap:10px;margin-top:18px;
+    background:var(--red);color:#fff;border-radius:16px;padding:10px 22px 10px 16px;
+    transform:rotate(-2.5deg);box-shadow:var(--shadow);
+    font-family:"Jua",sans-serif;font-size:1.5rem;
+  }
+  .price-tag .hole{width:16px;height:16px;border-radius:50%;background:var(--bg);flex:none}
+  .price-tag small{font-family:"Noto Sans KR";font-size:.92rem;font-weight:700;opacity:.92}
+  .today-line{margin-top:16px;font-size:1.05rem;font-weight:700;color:var(--teal-d)}
+
+  /* ---------- session stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 6px}
+  .stat{
+    background:var(--paper);border:2.5px solid var(--line);border-radius:18px;
+    padding:12px 6px;text-align:center;box-shadow:var(--shadow);
+  }
+  .stat b{display:block;font-family:"Jua",sans-serif;font-weight:400;font-size:1.65rem;line-height:1.15;color:var(--red-d)}
+  .stat span{font-size:.95rem;font-weight:700;color:var(--sub)}
+  .rank-bar{margin:14px 2px 0}
+  .rank-bar .rank-top{display:flex;justify-content:space-between;gap:10px;font-weight:900;font-size:1.05rem}
+  .rank-bar .rank-top .next{color:var(--sub);font-weight:700;font-size:.98rem;text-align:right}
+  .track{height:18px;border-radius:999px;background:var(--mustard-soft);border:2px solid var(--line);overflow:hidden;margin-top:6px}
+  .track i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--mustard) 0 14px,#f2b45c 14px 28px);border-radius:999px;transition:width .6s ease}
+
+  /* ---------- mode cards ---------- */
+  h2.section{font-family:"Jua",sans-serif;font-weight:400;font-size:1.7rem;margin:30px 2px 12px}
+  .mode{
+    display:flex;align-items:center;gap:16px;width:100%;text-align:left;
+    background:var(--paper);border:3px solid var(--line);border-radius:22px;
+    padding:18px;min-height:92px;margin-bottom:14px;box-shadow:var(--shadow);
+  }
+  .mode:active{transform:translateY(3px);box-shadow:none}
+  .mode .ico{
+    flex:none;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;color:#fff;
+  }
+  .mode .ico svg{width:36px;height:36px}
+  .mode h3{margin:0;font-size:1.42rem;font-weight:900;line-height:1.25}
+  .mode p{margin:3px 0 0;font-size:1.05rem;color:var(--sub);font-weight:700;line-height:1.4}
+  .mode .go{margin-left:auto;flex:none;font-size:1.9rem;font-weight:900;color:var(--mustard)}
+  .mode.daily{border-color:var(--red);background:linear-gradient(0deg,var(--paper),var(--paper))}
+  .mode.daily .ico{background:var(--red)}
+  .mode.decade .ico{background:var(--teal)}
+  .mode.endless .ico{background:var(--mustard)}
+  .mode.timeline .ico{background:#7a5aa6}
+  .done-mark{
+    display:inline-block;background:var(--good-bg);color:var(--good);font-weight:900;
+    border-radius:999px;padding:1px 12px;font-size:.95rem;margin-left:8px;vertical-align:2px;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin:-2px 0 16px}
+  .chip{
+    min-height:56px;padding:8px 20px;border-radius:999px;border:3px solid var(--teal);
+    background:var(--paper);font-size:1.18rem;font-weight:900;color:var(--teal-d);
+    box-shadow:var(--shadow);
+  }
+  .chip:active{transform:translateY(3px);box-shadow:none}
+  .chip.cat{border-color:var(--mustard);color:var(--ink)}
+  .how{
+    background:var(--paper);border:2.5px dashed var(--mustard);border-radius:20px;
+    padding:16px 20px;font-size:1.08rem;font-weight:700;line-height:1.75;
+  }
+  .how b{color:var(--red-d)}
+  .note{color:var(--sub);font-size:.98rem;font-weight:700;text-align:center;margin:20px 8px 0;line-height:1.6}
+
+  /* badges */
+  .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .badge{
+    background:var(--paper);border:2.5px solid var(--line);border-radius:18px;
+    padding:14px 10px;text-align:center;opacity:.45;filter:grayscale(.7);
+  }
+  .badge.on{opacity:1;filter:none;border-color:var(--mustard);background:var(--mustard-soft)}
+  .badge .medal{
+    width:52px;height:52px;margin:0 auto 6px;border-radius:50%;
+    background:var(--mustard);color:#fff;display:grid;place-items:center;
+    font-family:"Jua",sans-serif;font-size:1.35rem;border:3px dashed rgba(255,255,255,.75);
+  }
+  .badge b{display:block;font-size:1.05rem}
+  .badge span{font-size:.92rem;color:var(--sub);font-weight:700;line-height:1.35;display:block}
+
+  /* ---------- quiz ---------- */
+  .quiz-head{margin-top:18px}
+  .quiz-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:900;font-size:1.08rem}
+  .pill{
+    background:var(--paper);border:2.5px solid var(--line);border-radius:999px;
+    padding:5px 16px;display:inline-flex;align-items:center;gap:6px;min-height:44px;
+  }
+  .pill.score{color:var(--red-d)}
+  .pill.streak{color:#c46a00}
+  .pill.hearts{color:var(--red);letter-spacing:.15em}
+  .q-track{height:16px;border-radius:999px;background:var(--mustard-soft);border:2px solid var(--line);overflow:hidden;margin-top:12px}
+  .q-track i{display:block;height:100%;background:var(--teal);transition:width .5s ease}
+  .q-count{text-align:right;font-weight:900;color:var(--sub);margin-top:6px;font-size:1.02rem}
+
+  .q-card{
+    position:relative;background:var(--paper);border:3px solid var(--line);border-radius:26px;
+    padding:26px 20px 22px;margin-top:14px;text-align:center;box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .q-card::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:12px;
+    background:repeating-linear-gradient(90deg,var(--red) 0 26px,var(--mustard) 26px 52px,var(--teal) 52px 78px);
+  }
+  .q-year{
+    font-family:"Jua",sans-serif;font-size:3.1rem;line-height:1;color:var(--red);margin-top:8px;
+  }
+  .q-year small{font-size:1.5rem;color:var(--ink)}
+  .q-cat{
+    display:inline-block;margin-top:10px;background:var(--mustard-soft);color:var(--ink);
+    font-weight:900;border-radius:999px;padding:3px 16px;font-size:1rem;
+  }
+  .q-item{font-size:1.95rem;font-weight:900;line-height:1.3;margin:12px 0 2px;word-break:keep-all}
+  .q-ask{font-size:1.2rem;color:var(--sub);font-weight:700;margin:0}
+  .q-calm{margin-top:12px;font-size:1rem;color:var(--teal-d);font-weight:700}
+  .hint-box{
+    margin-top:16px;background:var(--mustard-soft);border:2.5px dashed var(--mustard);
+    border-radius:16px;padding:12px 16px;font-size:1.12rem;font-weight:700;line-height:1.55;text-align:left;
+  }
+  .hint-box b{color:var(--red-d)}
+
+  .hint-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .hint-btn{
+    min-height:64px;border-radius:18px;border:3px solid var(--mustard);
+    background:var(--paper);font-size:1.12rem;font-weight:900;padding:8px 6px;
+    box-shadow:var(--shadow);line-height:1.3;
+  }
+  .hint-btn small{display:block;font-size:.92rem;color:var(--sub);font-weight:700}
+  .hint-btn:active{transform:translateY(3px);box-shadow:none}
+  .hint-btn:disabled{opacity:.4;box-shadow:none;transform:none}
+
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+  .choice{
+    position:relative;min-height:118px;border-radius:22px;border:3.5px solid var(--line);
+    background:var(--paper);padding:38px 8px 12px;box-shadow:var(--shadow);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  }
+  .choice:active{transform:translateY(3px);box-shadow:none}
+  .choice .num{
+    position:absolute;top:10px;left:12px;width:34px;height:34px;border-radius:50%;
+    background:var(--mustard-soft);display:grid;place-items:center;
+    font-weight:900;font-size:1.05rem;color:var(--ink);
+  }
+  .choice .amt{font-family:"Jua",sans-serif;font-size:1.8rem;line-height:1.15;word-break:keep-all;white-space:nowrap}
+  .choice .amt.long{font-size:1.42rem}
+  .choice .amt small{font-size:1.15rem}
+  .choice .sub-amt{font-size:.95rem;color:var(--sub);font-weight:700}
+  .choice.eliminated{opacity:.28;box-shadow:none}
+  .choice.eliminated .amt{text-decoration:line-through}
+  .choice.correct{border-color:var(--good);background:var(--good-bg)}
+  .choice.correct .num{background:var(--good);color:#fff}
+  .choice.wrong{border-color:var(--bad);background:var(--bad-bg);animation:shake .45s ease}
+  .choice.wrong .num{background:var(--bad);color:#fff}
+  .choice:disabled{cursor:default}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+  /* feedback */
+  .feedback{
+    margin-top:20px;background:var(--paper);border:3px solid var(--line);border-radius:26px;
+    padding:22px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .stamp{
+    position:absolute;top:16px;right:14px;transform:rotate(10deg);
+    border:4px solid var(--good);color:var(--good);border-radius:12px;
+    font-family:"Jua",sans-serif;font-size:1.5rem;padding:2px 16px;
+    animation:stampIn .35s ease;background:var(--paper);
+  }
+  .stamp.no{border-color:var(--mustard);color:#c46a00}
+  @keyframes stampIn{0%{transform:rotate(10deg) scale(2.2);opacity:0}100%{transform:rotate(10deg) scale(1);opacity:1}}
+  .fb-title{font-size:1.55rem;font-weight:900;margin:0 110px 4px 0;line-height:1.35;word-break:keep-all}
+  .fb-price{font-family:"Jua",sans-serif;font-size:2.5rem;color:var(--red-d);line-height:1.2;margin:6px 0}
+  .fb-price small{font-size:1.3rem;color:var(--sub);font-family:"Noto Sans KR";font-weight:700}
+  .fb-points{display:inline-block;background:var(--mustard-soft);border-radius:999px;padding:3px 18px;font-weight:900;font-size:1.1rem}
+  .fb-memory{font-size:1.14rem;font-weight:700;line-height:1.65;margin:14px 0 0;word-break:keep-all}
+  .compare{margin-top:18px;border-top:2.5px dashed var(--line);padding-top:14px}
+  .compare h4{margin:0 0 10px;font-size:1.08rem;font-weight:900;color:var(--sub)}
+  .bar-row{display:grid;grid-template-columns:5.2rem 1fr;align-items:center;gap:10px;margin-bottom:9px}
+  .bar-row .lab{font-weight:900;font-size:1.02rem;text-align:right}
+  .bar{height:30px;border-radius:9px;background:var(--mustard-soft);position:relative;overflow:hidden}
+  .bar i{position:absolute;inset:0 auto 0 0;border-radius:9px;transition:width .8s ease}
+  .bar.then i{background:var(--teal)}
+  .bar.now i{background:var(--red)}
+  .bar b{position:relative;z-index:1;display:block;line-height:30px;padding-left:12px;color:#fff;font-size:1rem;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .compare .ratio{font-size:1.12rem;font-weight:900;margin-top:8px}
+  .compare .ratio em{color:var(--red-d);font-style:normal}
+
+  .big-btn{
+    display:block;width:100%;min-height:76px;border:none;border-radius:22px;
+    background:var(--red);color:#fff;font-size:1.5rem;font-weight:900;
+    box-shadow:0 5px 0 var(--red-d);margin-top:20px;padding:14px;
+  }
+  .big-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--red-d)}
+  .big-btn.teal{background:var(--teal);box-shadow:0 5px 0 var(--teal-d)}
+  .big-btn.teal:active{box-shadow:0 1px 0 var(--teal-d)}
+  .big-btn.ghost{
+    background:var(--paper);color:var(--ink);border:3px solid var(--line);
+    box-shadow:var(--shadow);font-size:1.3rem;min-height:68px;
+  }
+  .big-btn.ghost:active{box-shadow:none}
+
+  /* ---------- result ---------- */
+  .result-card{
+    margin-top:22px;background:var(--paper);border:3px solid var(--mustard);border-radius:28px;
+    padding:30px 22px 24px;text-align:center;box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .result-card::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:12px;
+    background:repeating-linear-gradient(90deg,var(--red) 0 26px,var(--mustard) 26px 52px,var(--teal) 52px 78px);
+  }
+  .stars{font-size:2.4rem;letter-spacing:.18em;color:var(--mustard);line-height:1.2;margin-top:8px}
+  .stars .off{color:var(--line)}
+  .grade{font-family:"Jua",sans-serif;font-size:2.7rem;line-height:1.2;margin:6px 0 2px;color:var(--red-d)}
+  .grade-msg{font-size:1.15rem;font-weight:700;color:var(--sub);margin:0;word-break:keep-all}
+  .result-score{font-family:"Jua",sans-serif;font-size:3.4rem;line-height:1.15;margin-top:14px}
+  .result-score small{font-size:1.4rem;color:var(--sub)}
+  .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+  .new-badges{margin-top:18px;background:var(--mustard-soft);border-radius:18px;padding:14px;font-weight:900;font-size:1.12rem;line-height:1.6}
+  .review{margin-top:8px}
+  .review-item{
+    background:var(--paper);border:2.5px solid var(--line);border-radius:18px;
+    padding:14px 18px;margin-bottom:10px;font-size:1.1rem;font-weight:700;line-height:1.55;
+  }
+  .review-item b{color:var(--red-d)}
+  .review-item .mine{color:var(--bad)}
+  .perfect{
+    background:var(--good-bg);border:2.5px solid var(--good);border-radius:18px;
+    padding:16px;font-size:1.18rem;font-weight:900;text-align:center;margin-top:8px;
+  }
+
+  /* ---------- timeline ---------- */
+  .tl-tools{margin-top:18px}
+  .search{
+    width:100%;min-height:64px;border-radius:18px;border:3px solid var(--line);
+    background:var(--paper);font-size:1.2rem;font-weight:700;padding:10px 18px;color:var(--ink);
+    font-family:inherit;
+  }
+  .search::placeholder{color:var(--sub)}
+  .tl-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+  .tl-chip{
+    min-height:52px;padding:6px 18px;border-radius:999px;border:3px solid var(--line);
+    background:var(--paper);font-size:1.08rem;font-weight:900;
+  }
+  .tl-chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+  .tl-chip.cat.on{background:var(--mustard);border-color:var(--mustard);color:#3a2703}
+  .tl-list{margin-top:18px}
+  .tl-item{
+    width:100%;text-align:left;background:var(--paper);border:2.5px solid var(--line);
+    border-radius:20px;padding:16px 18px;margin-bottom:11px;box-shadow:var(--shadow);
+    display:flex;align-items:center;gap:14px;min-height:84px;
+  }
+  .tl-item .yr-badge{
+    flex:none;background:var(--teal);color:#fff;border-radius:14px;text-align:center;
+    padding:7px 10px;font-family:"Jua",sans-serif;font-size:1.25rem;line-height:1.1;min-width:76px;
+  }
+  .tl-item .yr-badge small{display:block;font-family:"Noto Sans KR";font-size:.82rem;font-weight:700;opacity:.9}
+  .tl-item .tl-name{font-size:1.22rem;font-weight:900;line-height:1.35;word-break:keep-all}
+  .tl-item .tl-cat{font-size:.95rem;color:var(--sub);font-weight:700}
+  .tl-item .tl-price{margin-left:auto;text-align:right;flex:none}
+  .tl-item .tl-price b{font-family:"Jua",sans-serif;font-weight:400;font-size:1.55rem;color:var(--red-d);display:block;line-height:1.15}
+  .tl-item .tl-price span{font-size:.92rem;color:var(--sub);font-weight:700}
+  .tl-detail{
+    background:var(--mustard-soft);border:2.5px dashed var(--mustard);border-radius:18px;
+    padding:15px 18px;margin:-4px 0 14px;font-size:1.1rem;font-weight:700;line-height:1.65;
+  }
+  .tl-empty{text-align:center;font-size:1.2rem;font-weight:900;color:var(--sub);padding:36px 10px}
+
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+  .confetti i{position:absolute;top:-30px;border-radius:4px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(680deg)}}
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <button class="tool-btn home-btn" id="btnHome" hidden>← 처음으로</button>
+    <div class="spacer"></div>
+    <button class="tool-btn" id="btnFont" aria-label="글씨 크기 바꾸기">글씨 <b id="fontLabel">보통</b></button>
+    <button class="tool-btn" id="btnSound" aria-pressed="true" aria-label="소리 켜고 끄기">소리 <b id="soundLabel">켬</b></button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= HOME ================= -->
+  <section id="screenHome">
+    <div class="hero">
+      <div class="sun" aria-hidden="true"></div>
+      <span class="kicker">추억이 새록새록</span>
+      <h1><span class="yr" id="heroYear">1980년</span> 짜장면 한 그릇,<br>얼마였을까요?</h1>
+      <p>옛날 가격을 맞히는 퀴즈예요.<br>시간 제한 없이, 천천히 떠올려 보세요.</p>
+      <div><span class="price-tag"><span class="hole"></span><span id="heroTag">? ? ? 원</span><small>맞혀 보세요</small></span></div>
+      <p class="today-line" id="todayLine"></p>
+    </div>
+
+    <div class="stats" aria-label="지금까지 기록">
+      <div class="stat"><b id="stScore">0점</b><span>모은 점수</span></div>
+      <div class="stat"><b id="stCorrect">0문제</b><span>맞힌 문제</span></div>
+      <div class="stat"><b id="stStreak">0연속</b><span>최고 연속 정답</span></div>
+    </div>
+    <div class="rank-bar">
+      <div class="rank-top"><span id="rankNow">칭호 · 동네 새내기</span><span class="next" id="rankNext"></span></div>
+      <div class="track"><i id="rankFill" style="width:0%"></i></div>
+    </div>
+
+    <h2 class="section">어떻게 놀까요?</h2>
+
+    <button class="mode daily" id="modeDaily">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="2.4" fill="currentColor" stroke="none"/></svg></span>
+      <span>
+        <h3>오늘의 퀴즈 10문제<span class="done-mark" id="dailyDone" hidden>오늘 완료!</span></h3>
+        <p id="dailyDesc">매일 새 문제가 나와요. 연도 순서대로 추억 여행을 떠나요.</p>
+      </span>
+      <span class="go" aria-hidden="true">›</span>
+    </button>
+
+    <button class="mode decade" id="modeDecadeInfo">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
+      <span>
+        <h3>연도별 도전</h3>
+        <p>그 시절로 돌아가 10문제를 풀어요. 아래에서 연도를 고르세요.</p>
+      </span>
+    </button>
+    <div class="chips" id="decadeChips"></div>
+
+    <button class="mode endless" id="modeEndless">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8 3.8c0 5.7-8 10.7-8 10.7Z"/></svg></span>
+      <span>
+        <h3>끝없이 추억 퀴즈</h3>
+        <p>하트 3개로 오래 버티기. 5연속 맞히면 하트가 하나 늘어요.</p>
+      </span>
+      <span class="go" aria-hidden="true">›</span>
+    </button>
+
+    <h2 class="section">분야별로 골라 풀기</h2>
+    <div class="chips" id="catChips"></div>
+
+    <button class="mode timeline" id="modeTimeline">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V6M4 19h16"/><path d="M7 15l4-5 3.5 3L19 7"/></svg></span>
+      <span>
+        <h3>옛날 물가 연표 보기</h3>
+        <p>짜장면부터 자동차까지, 그때 그 가격을 한눈에 봐요.</p>
+      </span>
+      <span class="go" aria-hidden="true">›</span>
+    </button>
+
+    <h2 class="section">놀이 방법</h2>
+    <div class="how">
+      <b>1.</b> 연도와 물건을 보고, 그때 가격을 보기 4개 중에서 골라요.<br>
+      <b>2.</b> 헷갈리면 <b>힌트</b>를 눌러요. 보기 2개를 지우거나 추억 힌트를 볼 수 있어요.<br>
+      <b>3.</b> 연속으로 맞히면 점수가 더 붙어요. 틀려도 괜찮아요, 옛날이야기가 나오거든요.
+    </div>
+
+    <h2 class="section">모은 배지</h2>
+    <div class="badges" id="badgeGrid"></div>
+
+    <p class="note">가격은 지역과 가게마다 조금씩 달랐던 대략적인 추억 가격이에요.<br>“우리 동네는 달랐는데?” 하시는 그 이야기가 이 게임의 재미랍니다.</p>
+  </section>
+
+  <!-- ================= QUIZ ================= -->
+  <section id="screenQuiz" hidden>
+    <div class="quiz-head">
+      <div class="quiz-meta">
+        <span class="pill" id="quizTitle">오늘의 퀴즈</span>
+        <span class="pill score">점수 <b id="quizScore">0</b></span>
+        <span class="pill streak" id="quizStreak" hidden>연속 <b id="quizStreakN">0</b></span>
+        <span class="pill hearts" id="quizHearts" hidden aria-label="남은 하트"></span>
+      </div>
+      <div class="q-track" id="qTrackWrap"><i id="qTrackFill" style="width:0%"></i></div>
+      <div class="q-count" id="qCount"></div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-year"><span id="qYear">1980</span><small>년</small></div>
+      <div><span class="q-cat" id="qCat">먹거리</span></div>
+      <p class="q-item" id="qItem">짜장면 한 그릇</p>
+      <p class="q-ask">그때는 얼마였을까요?</p>
+      <p class="q-calm">시간 제한이 없어요. 천천히 떠올려 보세요.</p>
+      <div class="hint-box" id="hintBox" hidden></div>
+    </div>
+
+    <div class="hint-row" id="hintRow">
+      <button class="hint-btn" id="hintErase">보기 2개 지우기<small>남은 힌트 <b class="hintLeft">3</b>개</small></button>
+      <button class="hint-btn" id="hintMemory">추억 힌트 보기<small>남은 힌트 <b class="hintLeft">3</b>개</small></button>
+    </div>
+
+    <div class="choices" id="choices" role="group" aria-label="가격 보기"></div>
+
+    <div class="feedback" id="feedback" hidden aria-live="polite">
+      <div class="stamp" id="fbStamp">정답!</div>
+      <p class="fb-title" id="fbTitle"></p>
+      <div class="fb-price" id="fbPrice"></div>
+      <span class="fb-points" id="fbPoints"></span>
+      <p class="fb-memory" id="fbMemory"></p>
+      <div class="compare" id="fbCompare"></div>
+      <button class="big-btn" id="btnNext">다음 문제 ›</button>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section id="screenResult" hidden>
+    <div class="result-card">
+      <div class="stars" id="resStars">★★★</div>
+      <div class="grade" id="resGrade">물가 박사</div>
+      <p class="grade-msg" id="resMsg"></p>
+      <div class="result-score"><span id="resScore">0</span><small>점</small></div>
+      <div class="result-grid">
+        <div class="stat"><b id="resCorrect">0/10</b><span>맞힌 문제</span></div>
+        <div class="stat"><b id="resStreak">0연속</b><span>최고 연속</span></div>
+        <div class="stat"><b id="resTime">0초</b><span>천천히 푼 시간</span></div>
+      </div>
+      <div class="new-badges" id="resBadges" hidden></div>
+    </div>
+
+    <h2 class="section" id="reviewTitle">틀린 문제 다시 보기</h2>
+    <div class="review" id="reviewList"></div>
+
+    <button class="big-btn teal" id="btnRetryMissed" hidden>틀린 문제만 다시 풀기</button>
+    <button class="big-btn" id="btnAgain">같은 놀이 다시 하기</button>
+    <button class="big-btn ghost" id="btnResultHome">처음으로 돌아가기</button>
+  </section>
+
+  <!-- ================= TIMELINE ================= -->
+  <section id="screenTimeline" hidden>
+    <h2 class="section" style="margin-top:22px">옛날 물가 연표</h2>
+    <p style="font-size:1.12rem;font-weight:700;color:var(--sub);margin:0 2px">물건을 누르면 그 시절 이야기가 나와요.</p>
+    <div class="tl-tools">
+      <input class="search" id="tlSearch" type="search" placeholder="찾고 싶은 물건 (예: 짜장면, 버스)" aria-label="물건 찾기">
+      <div class="tl-chips" id="tlDecades"></div>
+      <div class="tl-chips" id="tlCats"></div>
+    </div>
+    <div class="tl-list" id="tlList"></div>
+    <p class="note">지금 가격은 요즘 대략적인 가격이에요. 가게마다 다를 수 있어요.</p>
+  </section>
+
+</main>
+
+<script>
+"use strict";
+/* ============================================================
+   옛날 물가 데이터
+   [물건, 연도, 그때 가격(원), 단위, 분야, 지금 대략 가격(원, 없으면 0), 추억 한마디, 추억 힌트]
+   가격은 지역·가게마다 달랐던 대략적인 추억 가격입니다.
+   ============================================================ */
+var CATS = { food:"먹거리", move:"교통·여행", life:"생활", fun:"놀이·문화", big:"큰 물건·월급" };
+var DATA = [
+/* ---------- 1970년대 ---------- */
+["짜장면",1970,100,"한 그릇","food",7000,"졸업식 날이면 온 가족이 중국집에 모였지요. 춘장 냄새가 골목까지 퍼졌어요.","동전 하나로 해결되던 시절이에요."],
+["서울 버스 요금",1977,50,"","move",1500,"안내양이 “오라이~” 외치며 문을 두드리던 시절이에요.","10원짜리 동전 다섯 개면 탔어요."],
+["지하철 기본요금",1974,30,"","move",1400,"서울 지하철 1호선이 처음 열린 해예요. 구경하러 타는 사람도 많았어요.","버스 요금보다도 쌌어요."],
+["영화표",1978,300,"한 장","fun",15000,"극장 앞 간판 그림을 보고 영화를 고르던 시절이에요.","짜장면 세 그릇 값쯤이었어요."],
+["라면",1975,50,"한 봉지","food",1000,"밤에 몰래 끓여 먹던 라면 맛, 아직도 기억나시지요?","과자 한 봉지와 비슷한 값이었어요."],
+["새우깡",1971,50,"한 봉지","food",1500,"“손이 가요 손이 가” 새우깡이 처음 나온 해예요.","동전 하나로 사 먹던 간식이에요."],
+["초코파이",1974,50,"한 개","food",500,"군대 간 아들이 휴가 때 사 오던 그 과자예요.","새우깡 한 봉지와 같은 값이었어요."],
+["아이스크림 하드",1975,20,"한 개","food",1000,"여름이면 아이스케키 장수 종소리를 듣고 뛰어나갔어요.","10원짜리 두 개면 됐어요."],
+["공중전화",1975,10,"한 통화","life",0,"동전 넣고 “여보세요” 하던 빨간 전화기, 기억나세요?","10원짜리 동전 하나면 됐어요."],
+["신문",1978,50,"한 부","life",1000,"아침마다 신문 배달 자전거 소리가 들렸어요.","버스 요금과 같은 값이었어요."],
+["우표",1979,40,"한 장","life",430,"편지 봉투에 침 발라 붙이던 우표예요.","신문 한 부보다 조금 쌌어요."],
+["목욕탕",1978,200,"입장료","life",9000,"때밀이 아저씨 손맛에 “아이고 시원해” 하던 시절이에요.","영화표보다 조금 쌌어요."],
+["다방 커피",1977,150,"한 잔","food",4500,"레지 아가씨가 쌍화차에 노른자를 동동 띄워 주던 시절이에요.","짜장면 한 그릇보다 비쌌어요."],
+["병 콜라",1975,50,"한 병","food",2000,"병을 반납하면 보증금을 돌려받았지요.","라면 한 봉지와 같은 값이었어요."],
+["연탄",1978,60,"한 장","life",800,"연탄 갈아 넣고 구들장이 따뜻해지길 기다리던 겨울밤이에요.","아이스크림 세 개 값쯤이었어요."],
+["대졸 초봉 월급",1975,60000,"한 달","big",3000000,"월급봉투를 받아 부모님께 드리던 그 기분, 기억나세요?","지금 초봉의 50분의 1쯤이었어요."],
+["포니 자동차",1976,2300000,"한 대","big",20000000,"우리나라 첫 고유 모델 자동차예요. 동네에 한 대 있으면 구경거리였어요.","월급을 3년 넘게 모아야 했어요."],
+["흑백텔레비전",1975,80000,"한 대","big",400000,"동네에서 텔레비전 있는 집에 모여 만화를 봤어요.","대졸 초봉보다 비쌌어요."],
+["쌀 한 가마",1975,18000,"80kg","life",220000,"쌀가마를 지고 오던 아버지의 어깨가 생각나요.","월급의 3분의 1쯤이었어요."],
+["소주",1978,200,"한 병","food",2000,"두꺼비 그림 소주병, 그때도 있었어요.","목욕탕 입장료와 같은 값이었어요."],
+["계란 한 판",1978,900,"30개","food",7000,"계란은 아플 때나 먹는 귀한 음식이었어요.","짜장면 아홉 그릇 값이었어요."],
+["택시 기본요금",1978,300,"","move",4800,"택시는 급할 때나 타는 귀한 차였어요.","영화표 한 장과 같은 값이었어요."],
+["이발소",1978,500,"한 번","life",15000,"바리캉 소리와 함께 스포츠머리가 되던 시절이에요.","계란 반 판 값쯤이었어요."],
+["미용실 파마",1978,2000,"한 번","life",80000,"동네 미용실에 모여 수다 떨며 파마하던 어머니들이 생각나요.","짜장면 스무 그릇 값이었어요."],
+
+/* ---------- 1980년대 ---------- */
+["짜장면",1982,700,"한 그릇","food",7000,"88올림픽을 앞두고 동네마다 중국집이 북적였어요.","천 원짜리 한 장이면 거스름돈을 받았어요."],
+["서울 버스 요금",1986,170,"","move",1500,"토큰을 내고 타던 버스, 주머니에서 딸랑거렸지요.","200원이 안 됐어요."],
+["지하철 기본요금",1988,250,"","move",1400,"올림픽 해, 지하철이 새 단장을 했어요.","버스 요금보다 조금 비쌌어요."],
+["영화표",1985,2000,"한 장","fun",15000,"극장 앞에서 표를 사려고 줄을 서던 시절이에요.","짜장면 두 그릇 값쯤이었어요."],
+["신라면",1986,200,"한 봉지","food",1000,"“사나이 울리는” 신라면이 처음 나온 해예요.","버스 요금과 비슷한 값이었어요."],
+["떡볶이",1985,300,"1인분","food",4500,"학교 앞 분식집에서 친구들과 나눠 먹던 그 맛이에요.","신라면보다 조금 비쌌어요."],
+["김밥",1985,500,"한 줄","food",3500,"소풍 날 어머니가 새벽부터 말아 주시던 김밥이에요.","동전 하나로 사 먹었어요."],
+["붕어빵",1985,50,"한 개","food",1000,"겨울 골목 붕어빵 틀에서 김이 모락모락 났어요.","10원짜리 다섯 개면 됐어요."],
+["공중전화",1985,20,"한 통화","life",0,"삐삐가 없던 시절, 약속 장소에 안 오면 공중전화로 뛰었어요.","10원짜리 두 개면 됐어요."],
+["신문",1985,150,"한 부","life",1000,"스포츠 신문을 돌려 보던 시절이에요.","버스 요금보다 조금 쌌어요."],
+["목욕탕",1985,900,"입장료","life",9000,"명절 전날이면 목욕탕이 북새통이었어요.","천 원이 안 됐어요."],
+["자판기 커피",1985,100,"한 잔","food",1000,"종이컵이 툭 떨어지고 커피가 쪼르륵 나오던 자판기예요.","동전 하나로 뽑아 마셨어요."],
+["캔 콜라",1985,200,"한 캔","food",2000,"캔 음료는 소풍 때나 마시는 특별한 음료였어요.","신라면 한 봉지와 같은 값이었어요."],
+["컬러텔레비전",1982,300000,"14인치 한 대","big",400000,"컬러 방송이 시작되고 동네마다 텔레비전을 바꾸던 시절이에요.","대졸 초봉 한 달치쯤이었어요."],
+["냉장고",1985,250000,"한 대","big",1000000,"냉장고 문을 열면 시원한 바람이 신기하던 시절이에요.","컬러텔레비전과 비슷한 값이었어요."],
+["세탁기",1985,200000,"한 대","big",800000,"탈수기가 따로 있던 반자동 세탁기, 기억나세요?","월급 한 달치가 안 됐어요."],
+["엑셀 자동차",1987,5000000,"한 대","big",20000000,"마이카 시대가 열리던 시절, 차 있는 집이 늘었어요.","월급을 1년 넘게 모아야 했어요."],
+["대졸 초봉 월급",1985,300000,"한 달","big",3000000,"월급봉투 대신 통장으로 받기 시작하던 시절이에요.","지금 초봉의 10분의 1쯤이었어요."],
+["금 한 돈",1985,30000,"3.75g","big",500000,"돌잔치 금반지 한 돈이 큰 선물이던 시절이에요.","지금 금값의 10분의 1도 안 됐어요."],
+["휘발유",1988,450,"1리터","move",1700,"주유소에서 “만원어치요” 하면 기름이 가득 찼어요.","짜장면 한 그릇보다 쌌어요."],
+["통닭",1985,4000,"한 마리","food",20000,"월급날 아버지가 종이봉투에 통닭을 사 오시던 날이에요.","영화표 두 장 값이었어요."],
+["프로야구 입장권",1985,1500,"한 장","fun",15000,"야구장에 신문지 깔고 앉아 응원하던 시절이에요.","통닭 한 마리보다 쌌어요."],
+["빅맥 햄버거",1988,2200,"한 개","food",5500,"압구정에 맥도날드 1호점이 문을 연 해예요.","영화표와 비슷한 값이었어요."],
+["대학 등록금",1985,500000,"한 학기","big",4000000,"등록금 고지서를 들고 은행에 줄 서던 시절이에요.","대졸 초봉 두 달치쯤이었어요."],
+["비디오테이프 대여",1987,1000,"하루","fun",0,"주말이면 비디오 가게에서 영화 테이프를 빌려 봤어요.","짜장면 한 그릇 값쯤이었어요."],
+["만화책",1985,600,"한 권","fun",12000,"만화방에서 라면 먹으며 만화책을 보던 시절이에요.","김밥 한 줄보다 조금 비쌌어요."],
+["소주",1985,400,"한 병","food",2000,"포장마차에서 소주 한잔에 인생 이야기를 나눴어요.","김밥 한 줄보다 쌌어요."],
+["병맥주",1985,600,"한 병","food",2500,"병따개로 톡 따는 소리가 시원했어요.","만화책 한 권과 같은 값이었어요."],
+["우유",1985,150,"200ml 한 병","food",1100,"아침마다 우유 배달 가방이 문 앞에 걸려 있었어요.","신문 한 부와 같은 값이었어요."],
+["식빵",1985,400,"한 봉지","food",3000,"토스트기에 구워 설탕 뿌려 먹던 식빵이에요.","소주 한 병과 같은 값이었어요."],
+["계란 한 판",1985,1500,"30개","food",7000,"계란값이 오르면 뉴스에 나오던 시절이에요.","야구 입장권과 같은 값이었어요."],
+["택시 기본요금",1986,600,"","move",4800,"심야 할증이 붙으면 요금이 쑥 올랐어요.","만화책 한 권과 같은 값이었어요."],
+["서울-부산 기차표",1988,12000,"무궁화호","move",29000,"기차에서 삶은 계란과 사이다를 사 먹던 시절이에요.","통닭 세 마리 값이었어요."],
+
+/* ---------- 1990년대 ---------- */
+["짜장면",1993,2000,"한 그릇","food",7000,"배달 오토바이 철가방 소리가 골목을 울렸어요.","영화표보다 쌌어요."],
+["서울 버스 요금",1996,400,"","move",1500,"버스카드가 나오기 전, 동전을 챙겨 타던 시절이에요.","동전 하나로 탔어요."],
+["지하철 기본요금",1995,400,"","move",1400,"지하철 노선이 하나둘 늘어나던 시절이에요.","버스 요금과 같은 값이었어요."],
+["영화표",1995,5000,"한 장","fun",15000,"멀티플렉스가 생기기 전, 단관 극장 시절이에요.","짜장면 두 그릇 반 값이었어요."],
+["라면",1994,350,"한 봉지","food",1000,"컵라면이 학교 매점의 인기 메뉴였어요.","버스 요금보다 조금 쌌어요."],
+["떡볶이",1995,1000,"1인분","food",4500,"천 원이면 떡볶이에 튀김까지 먹던 시절이에요.","동전 두 개면 됐어요."],
+["김밥",1995,1000,"한 줄","food",3500,"김밥천국이 동네마다 생기던 시절이에요.","떡볶이 1인분과 같은 값이었어요."],
+["삼겹살",1995,4000,"1인분","food",18000,"회식이면 삼겹살에 소주가 정석이었어요.","영화표보다 쌌어요."],
+["치킨",1995,8000,"한 마리","food",20000,"양념반 후라이드반, 그 주문은 그때도 있었어요.","삼겹살 2인분 값이었어요."],
+["피자",1995,12000,"라지 한 판","food",30000,"생일날 피자 한 판이면 동네 잔치였어요.","치킨 한 마리보다 비쌌어요."],
+["노래방",1995,10000,"1시간","fun",20000,"탬버린 흔들며 목청껏 노래하던 시절이에요.","피자 한 판보다 쌌어요."],
+["PC방",1998,2000,"1시간","fun",1000,"스타크래프트 하려고 PC방에 줄 서던 시절이에요. 지금보다 비쌌어요!","짜장면 한 그릇과 같은 값이었어요."],
+["삐삐 요금",1995,10000,"한 달","life",0,"“8282” 숫자 암호로 마음을 전하던 삐삐 시절이에요.","노래방 1시간과 같은 값이었어요."],
+["휴대폰 스타택",1996,1000000,"한 대","big",1200000,"접으면 작아지는 폴더폰이 부의 상징이었어요.","대졸 초봉 한 달치였어요."],
+["펜티엄 컴퓨터",1995,2000000,"한 대","big",1200000,"컴퓨터 한 대면 거실의 자랑거리였어요. 지금보다 비쌌어요!","스타택 두 대 값이었어요."],
+["게임기 슈퍼컴보이",1993,130000,"한 대","fun",500000,"친구 집에 모여 게임하던 주말이 생각나요.","금 세 돈 값쯤이었어요."],
+["만화책 대여",1995,300,"한 권","fun",0,"책 대여점에서 만화책을 빌려 밤새 읽었어요.","라면 한 봉지보다 쌌어요."],
+["비디오 대여",1995,1500,"하루","fun",0,"신작 비디오는 예약까지 해야 빌릴 수 있었어요.","김밥 한 줄보다 비쌌어요."],
+["음악 CD",1995,10000,"한 장","fun",20000,"좋아하는 가수 CD를 사서 가사집을 외우던 시절이에요.","노래방 1시간과 같은 값이었어요."],
+["카세트테이프",1995,5000,"한 개","fun",0,"라디오 노래를 녹음하려고 녹음 버튼에 손을 얹고 기다렸어요.","영화표 한 장과 같은 값이었어요."],
+["청바지",1995,30000,"한 벌","life",60000,"청바지 한 벌이면 멋쟁이 소리를 들었어요.","금 한 돈 값에 가까웠어요."],
+["나이키 운동화",1995,50000,"한 켤레","life",120000,"에어 운동화는 학생들의 로망이었어요.","청바지보다 비쌌어요."],
+["대졸 초봉 월급",1995,1000000,"한 달","big",3000000,"연봉이라는 말이 막 퍼지던 시절이에요.","지금 초봉의 3분의 1쯤이었어요."],
+["금 한 돈",1995,40000,"3.75g","big",500000,"금값이 오를 줄 알았으면 사둘 걸 그랬지요.","운동화 한 켤레보다 쌌어요."],
+["휘발유",1996,800,"1리터","move",1700,"기름값 걱정 없이 드라이브하던 시절이에요.","김밥 한 줄보다 쌌어요."],
+["택시 기본요금",1995,1000,"","move",4800,"천 원이면 택시를 타던 시절이에요.","떡볶이 1인분과 같은 값이었어요."],
+["서울-부산 기차표",1995,18000,"무궁화호","move",29000,"명절 기차표 예매는 전쟁이었어요.","피자 한 판보다 비쌌어요."],
+["김포-제주 비행기표",1995,40000,"편도","move",80000,"신혼여행은 제주도로 가던 시절이에요.","금 한 돈과 같은 값이었어요."],
+["여관 숙박",1995,20000,"하룻밤","move",60000,"여행 가면 여관에서 하룻밤 자던 시절이에요.","노래방 두 시간 값이었어요."],
+["목욕탕",1995,2500,"입장료","life",9000,"사우나에서 땀 빼고 식혜 마시던 시절이에요.","짜장면 한 그릇보다 조금 비쌌어요."],
+["이발소",1995,5000,"한 번","life",15000,"이발소 의자에 앉으면 졸음이 솔솔 왔어요.","영화표 한 장과 같은 값이었어요."],
+["카페 커피",1995,2000,"한 잔","food",4500,"카페에서 커피 한 잔에 몇 시간씩 이야기했어요.","짜장면 한 그릇과 같은 값이었어요."],
+["소주",1995,600,"한 병","food",2000,"슈퍼에서 소주 한 병 사 들고 집에 가던 시절이에요.","라면 두 봉지 값쯤이었어요."],
+["생맥주",1995,1500,"500cc 한 잔","food",5000,"호프집에서 생맥주 한잔에 하루 피로를 풀었어요.","비디오 대여료와 같은 값이었어요."],
+["우유",1995,350,"200ml 한 팩","food",1100,"학교 급식 우유를 안 먹고 가져오던 아이도 있었어요.","라면 한 봉지와 같은 값이었어요."],
+["계란 한 판",1995,2500,"30개","food",7000,"계란 한 판이면 한 달 반찬 걱정이 줄었어요.","목욕탕 입장료와 같은 값이었어요."],
+["신문",1995,400,"한 부","life",1000,"지하철에서 신문을 접어 읽던 시절이에요.","버스 요금과 같은 값이었어요."],
+["우표",1996,150,"한 장","life",430,"연하장을 주고받던 연말이 생각나요.","버스 요금보다 쌌어요."],
+["공중전화",1995,50,"한 통화","life",0,"카드 전화기가 나오고 동전 전화가 사라지던 시절이에요.","동전 하나로 통화했어요."],
+["놀이공원 자유이용권",1995,18000,"롯데월드","fun",62000,"소풍이면 놀이공원, 자유이용권 팔찌가 자랑이었어요.","기차표와 같은 값이었어요."],
+["스키장 리프트권",1995,30000,"하루","fun",80000,"스키복 빌려 입고 리프트 줄을 서던 겨울이에요.","청바지 한 벌과 같은 값이었어요."],
+
+/* ---------- 2000년대 ---------- */
+["짜장면",2005,3500,"한 그릇","food",7000,"짜장면값이 오르면 서민 물가가 뉴스에 나왔어요.","김밥 두 줄 값쯤이었어요."],
+["서울 버스 요금",2004,800,"","move",1500,"교통카드로 찍고 타는 버스가 익숙해지던 시절이에요.","천 원이 안 됐어요."],
+["지하철 기본요금",2005,800,"","move",1400,"환승 할인이 생겨 교통비가 줄던 시절이에요.","버스 요금과 같은 값이었어요."],
+["영화표",2005,7000,"한 장","fun",15000,"멀티플렉스에서 팝콘 들고 영화 보던 시절이에요.","짜장면 두 그릇 값이었어요."],
+["라면",2005,600,"한 봉지","food",1000,"라면값 600원 시대, 지금은 옛말이 됐어요.","버스 요금보다 쌌어요."],
+["김밥",2005,1500,"한 줄","food",3500,"편의점 삼각김밥이 인기를 끌던 시절이에요.","라면 두 봉지 반 값이었어요."],
+["떡볶이",2005,2000,"1인분","food",4500,"떡볶이 2천 원이면 배부르게 먹던 시절이에요.","김밥 한 줄보다 비쌌어요."],
+["삼겹살",2005,7000,"1인분","food",18000,"삼겹살 1인분이 만 원이 안 되던 시절이에요.","영화표 한 장과 같은 값이었어요."],
+["치킨",2005,12000,"한 마리","food",20000,"치킨 한 마리로 온 가족이 나눠 먹었어요.","삼겹살 2인분보다 쌌어요."],
+["아메리카노",2003,3000,"한 잔","food",4500,"커피 전문점이 거리마다 생기던 시절이에요.","짜장면 한 그릇보다 쌌어요."],
+["PC방",2005,1000,"1시간","fun",1000,"천 원이면 한 시간 게임하던 PC방이에요. 지금도 비슷해요.","떡볶이 반 인분 값이었어요."],
+["노래방",2005,15000,"1시간","fun",20000,"서비스 시간 더 달라고 조르던 노래방이에요.","치킨 한 마리보다 비쌌어요."],
+["폴더 휴대폰",2005,400000,"한 대","big",1200000,"카메라 달린 폴더폰이 최신 유행이었어요.","대졸 초봉의 5분의 1쯤이었어요."],
+["MP3 플레이어",2004,200000,"한 대","big",0,"좋아하는 노래를 넣어 다니던 MP3 플레이어예요.","폴더폰의 반값이었어요."],
+["디지털카메라",2005,300000,"한 대","big",600000,"필름 없이 찍는 디카가 신기하던 시절이에요.","MP3 플레이어보다 비쌌어요."],
+["대졸 초봉 월급",2005,2000000,"한 달","big",3000000,"연봉 2천4백만 원이면 괜찮은 직장이던 시절이에요.","지금 초봉의 3분의 2쯤이었어요."],
+["금 한 돈",2005,60000,"3.75g","big",500000,"금값이 오르기 시작하던 무렵이에요.","치킨 다섯 마리 값이었어요."],
+["휘발유",2005,1400,"1리터","move",1700,"기름값이 지금과 크게 다르지 않던 시절이에요.","김밥 한 줄과 비슷한 값이었어요."],
+["택시 기본요금",2005,1900,"","move",4800,"2천 원이 안 되는 택시 기본요금 시절이에요.","떡볶이 1인분보다 쌌어요."],
+["KTX 서울-부산",2004,45000,"일반실 편도","move",59800,"KTX가 처음 달린 해, 부산이 가까워졌어요.","금 한 돈보다 쌌어요."],
+["목욕탕",2005,4000,"입장료","life",9000,"찜질방이 유행하며 목욕 문화가 바뀌던 시절이에요.","아메리카노보다 비쌌어요."],
+["소주",2005,1000,"한 병","food",2000,"슈퍼 소주 천 원 시대예요.","PC방 1시간과 같은 값이었어요."],
+["생맥주",2005,2500,"500cc 한 잔","food",5000,"월드컵 응원 열기가 식지 않던 시절이에요.","떡볶이 1인분보다 비쌌어요."],
+["우유",2005,600,"200ml 한 팩","food",1100,"우유값이 오르면 장바구니가 무거워졌어요.","라면 한 봉지와 같은 값이었어요."],
+["계란 한 판",2005,3500,"30개","food",7000,"계란 한 판 3천 원대, 지금은 꿈같은 가격이에요.","짜장면 한 그릇과 같은 값이었어요."],
+["신문",2005,500,"한 부","life",1000,"인터넷 뉴스가 신문을 밀어내던 시절이에요.","동전 하나로 샀어요."],
+["우표",2005,220,"한 장","life",430,"이메일이 늘며 편지가 줄어들던 시절이에요.","버스 요금보다 쌌어요."],
+["놀이공원 자유이용권",2005,31000,"롯데월드","fun",62000,"아이들 손잡고 놀이공원 가던 주말이 생각나요.","KTX 표보다 쌌어요."],
+["대학 등록금",2005,3000000,"한 학기","big",4000000,"등록금 3백만 원 시대가 열리던 무렵이에요.","대졸 초봉 한 달 반치였어요."],
+["쌀",2005,45000,"20kg 한 포대","life",65000,"쌀 한 포대면 한 달 밥상이 든든했어요.","KTX 표와 같은 값이었어요."],
+["사과",2005,1000,"한 개","food",3000,"사과 한 개 천 원이면 비싸다고 했어요.","소주 한 병과 같은 값이었어요."],
+["수박",2005,10000,"한 통","food",25000,"여름이면 수박 한 통 사서 온 가족이 나눠 먹었어요.","노래방 1시간보다 쌌어요."],
+["미용실 커트",2005,8000,"한 번","life",20000,"동네 미용실 커트값이 만 원이 안 됐어요.","영화표보다 조금 비쌌어요."],
+["헬스장",2005,50000,"한 달","life",50000,"헬스장 월 회비가 지금과 비슷한 게 신기해요.","금 한 돈보다 쌌어요."],
+["DVD 대여",2005,2000,"하루","fun",0,"DVD 대여점에서 영화를 빌려 보던 시절이에요.","떡볶이 1인분과 같은 값이었어요."],
+["휴대폰 요금",2005,40000,"한 달","life",60000,"문자 한 통에 30원 하던 시절이에요.","쌀 한 포대보다 쌌어요."]
+];
+
+var DECADES = [1970,1980,1990,2000];
+var RANK_LADDER = [
+  [0,"동네 새내기"],[300,"시장 구경꾼"],[800,"시장 단골"],
+  [1600,"추억 수집가"],[2800,"물가 박사"],[4500,"전설의 장바구니"]
+];
+var BADGES = [
+  {id:"first", medal:"첫", name:"첫 정답", desc:"처음으로 맞히기"},
+  {id:"streak5", medal:"5", name:"5연속 정답", desc:"쉬지 않고 5문제 맞히기"},
+  {id:"streak10", medal:"10", name:"10연속 정답", desc:"쉬지 않고 10문제 맞히기"},
+  {id:"daily", medal:"오늘", name:"오늘의 퀴즈 완료", desc:"오늘의 10문제 끝내기"},
+  {id:"perfect", medal:"만점", name:"만점 달성", desc:"10문제 모두 맞히기"},
+  {id:"nohint", medal:"맨몸", name:"힌트 없이 완주", desc:"힌트 없이 7문제 이상 맞히기"},
+  {id:"endless15", medal:"15", name:"오래 버티기", desc:"끝없이 모드 15문제 넘기기"},
+  {id:"alldecade", medal:"연대", name:"추억 여행가", desc:"네 연도를 모두 풀어보기"},
+  {id:"score1000", medal:"천", name:"천 점 돌파", desc:"모은 점수 1,000점 넘기기"},
+  {id:"retry", medal:"복습", name:"복습왕", desc:"틀린 문제 다시 풀어 맞히기"}
+];
+var TODAY_PHRASES = [
+  "그때는 동전 몇 개로 간식을 사 먹었지요.",
+  "월급봉투를 받던 날, 통닭 한 마리의 행복을 기억하세요?",
+  "버스 안내양의 “오라이~” 소리가 들리는 것 같아요.",
+  "짜장면 한 그릇에 온 가족이 웃던 시절이 있었어요.",
+  "공중전화 앞에서 동전을 쥐고 기다리던 기억, 있으시지요?",
+  "금 한 돈이 지금 값의 10분의 1도 안 되던 시절이 있었어요.",
+  "비디오 가게에서 신작을 빌리려고 줄 서던 주말이 생각나요."
+];
+</script>
+
+<script>
+"use strict";
+/* ================= helpers ================= */
+function $(id){ return document.getElementById(id); }
+function fmt(n){ return n.toLocaleString("ko-KR"); }
+function money(n){ return fmt(n) + "원"; }
+function manNote(n){
+  if(n < 10000) return "";
+  var man = n / 10000;
+  var s = (Math.round(man * 10) / 10).toLocaleString("ko-KR");
+  return s + "만 원";
+}
+function decadeOf(y){ return Math.floor(y / 10) * 10; }
+function shuffle(arr, rng){
+  rng = rng || Math.random;
+  var a = arr.slice();
+  for(var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(rng() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function hashSeed(str){
+  var h = 2166136261;
+  for(var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function mulberry32(seed){
+  var a = seed >>> 0;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/* 보기 가격을 그럴듯한 단위로 다듬기 */
+function niceRound(v){
+  if(v < 100) return Math.max(10, Math.round(v / 10) * 10);
+  if(v < 1000) return Math.round(v / 50) * 50;
+  var exp = Math.floor(Math.log10(v));
+  var step = Math.pow(10, exp - 1);
+  return Math.round(v / step) * step;
+}
+/* 정답 1개 + 오답 3개 (가까울수록 어려움: closeness 0~1) */
+function makeChoices(price, rng, closeness){
+  rng = rng || Math.random;
+  closeness = closeness || 0;
+  var pools = closeness > 0.66 ? [0.6, 0.75, 1.35, 1.6, 0.5, 1.9]
+            : closeness > 0.33 ? [0.5, 0.65, 1.5, 2, 0.4, 2.5]
+            : [0.35, 0.5, 0.65, 1.7, 2.3, 3];
+  var mults = shuffle(pools, rng);
+  var out = [price];
+  for(var i = 0; i < mults.length && out.length < 4; i++){
+    var c = niceRound(price * mults[i]);
+    if(c <= 0 || c === price) continue;
+    var ratio = c > price ? c / price : price / c;
+    if(ratio < 1.22) continue;
+    var dup = false;
+    for(var k = 0; k < out.length; k++){
+      var r2 = c > out[k] ? c / out[k] : out[k] / c;
+      if(c === out[k] || r2 < 1.15) dup = true;
+    }
+    if(!dup) out.push(c);
+  }
+  var guard = 0;
+  while(out.length < 4 && guard++ < 60){
+    var f = [0.3, 0.45, 1.8, 2.6, 3.4, 0.22][guard % 6] * (1 + guard * 0.03);
+    var c2 = niceRound(price * f);
+    if(c2 > 0 && out.indexOf(c2) === -1) out.push(c2);
+  }
+  return out.sort(function(a, b){ return a - b; });
+}
+function itemObj(row){
+  return { name:row[0], year:row[1], price:row[2], unit:row[3], cat:row[4],
+           now:row[5], memory:row[6], hint:row[7] };
+}
+var ITEMS = DATA.map(itemObj);
+
+/* ================= session state (in-memory only) ================= */
+var session = {
+  score:0, correct:0, answered:0, bestStreak:0,
+  badges:{}, decadesPlayed:{}, dailyDone:false, dailyDate:""
+};
+var settings = { fontStep:0, sound:true };
+var FONT_STEPS = [ {px:17,label:"보통"}, {px:19.5,label:"크게"}, {px:22,label:"아주 크게"} ];
+
+/* ================= sound ================= */
+var audioCtx = null;
+function tone(freq, t0, dur, type, vol){
+  if(!settings.sound) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, audioCtx.currentTime + t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.16, audioCtx.currentTime + t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + t0 + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(audioCtx.currentTime + t0); o.stop(audioCtx.currentTime + t0 + dur + 0.05);
+  }catch(e){}
+}
+function sndCorrect(){ tone(784,0,0.35,"sine",0.16); tone(1047,0.13,0.45,"sine",0.16); }
+function sndWrong(){ tone(330,0,0.35,"triangle",0.11); tone(262,0.16,0.4,"triangle",0.11); }
+function sndFanfare(){ [523,659,784,1047].forEach(function(f,i){ tone(f,i*0.15,0.5,"sine",0.15); }); }
+function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+
+/* ================= screens ================= */
+var SCREENS = ["screenHome","screenQuiz","screenResult","screenTimeline"];
+function show(id){
+  SCREENS.forEach(function(s){ $(s).hidden = (s !== id); });
+  $("btnHome").hidden = (id === "screenHome");
+  window.scrollTo(0, 0);
+}
+function goHome(){ renderHome(); show("screenHome"); }
+
+/* ================= home ================= */
+function rankInfo(){
+  var cur = RANK_LADDER[0], next = null;
+  for(var i = 0; i < RANK_LADDER.length; i++){
+    if(session.score >= RANK_LADDER[i][0]) cur = RANK_LADDER[i];
+    else { next = RANK_LADDER[i]; break; }
+  }
+  return { cur:cur, next:next };
+}
+function todayKey(){
+  var d = new Date();
+  return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
+}
+function renderHome(){
+  var d = new Date();
+  var days = ["일","월","화","수","목","금","토"];
+  $("todayLine").textContent =
+    "오늘은 " + (d.getMonth()+1) + "월 " + d.getDate() + "일 " + days[d.getDay()] + "요일 · " +
+    TODAY_PHRASES[hashSeed(todayKey()) % TODAY_PHRASES.length];
+  var hero = ITEMS[hashSeed(todayKey() + "hero") % ITEMS.length];
+  document.querySelector(".hero h1").innerHTML =
+    '<span class="yr">' + hero.year + '년</span> ' + hero.name + (hero.unit ? " " + hero.unit : "") + ',<br>얼마였을까요?';
+  $("heroTag").textContent = "? ? ? 원";
+  $("dailyDone").hidden = !(session.dailyDone && session.dailyDate === todayKey());
+  $("dailyDesc").textContent = (session.dailyDone && session.dailyDate === todayKey())
+    ? "오늘 문제는 다 푸셨어요. 한 번 더 풀어도 좋아요."
+    : "매일 새 문제가 나와요. 연도 순서대로 추억 여행을 떠나요.";
+
+  $("stScore").textContent = fmt(session.score) + "점";
+  $("stCorrect").textContent = session.correct + "문제";
+  $("stStreak").textContent = session.bestStreak + "연속";
+  var r = rankInfo();
+  $("rankNow").textContent = "칭호 · " + r.cur[1];
+  if(r.next){
+    $("rankNext").textContent = "다음 칭호 “" + r.next[1] + "”까지 " + fmt(r.next[0] - session.score) + "점";
+    var span = r.next[0] - r.cur[0];
+    $("rankFill").style.width = Math.min(100, Math.round((session.score - r.cur[0]) / span * 100)) + "%";
+  }else{
+    $("rankNext").textContent = "가장 높은 칭호예요!";
+    $("rankFill").style.width = "100%";
+  }
+  var grid = $("badgeGrid");
+  grid.innerHTML = "";
+  BADGES.forEach(function(b){
+    var div = document.createElement("div");
+    div.className = "badge" + (session.badges[b.id] ? " on" : "");
+    div.innerHTML = '<div class="medal">' + b.medal + '</div><b>' + b.name + '</b><span>' + b.desc + '</span>';
+    grid.appendChild(div);
+  });
+}
+function award(id, bag){
+  if(!session.badges[id]){
+    session.badges[id] = true;
+    if(bag) bag.push(id);
+  }
+}
+
+/* ================= game ================= */
+var game = null;
+function buildQuestions(items, rng, closeness){
+  return items.map(function(it){
+    return { item:it, choices:makeChoices(it.price, rng, closeness || 0),
+             eliminated:{}, hintShown:false, answered:false, picked:null, correct:false };
+  });
+}
+function startGame(cfg){
+  game = {
+    mode:cfg.mode, title:cfg.title, questions:cfg.questions,
+    idx:0, score:0, correct:0, streak:0, bestStreak:0,
+    hints: cfg.hints != null ? cfg.hints : 3,
+    hintsUsed:0, hearts: cfg.hearts || 0,
+    missed:[], newBadges:[], startAt:Date.now(),
+    endless: !!cfg.endless, pool: cfg.pool || null,
+    decade: cfg.decade || null, cat: cfg.cat || null, isRetry: !!cfg.isRetry
+  };
+  if(cfg.decade) session.decadesPlayed[cfg.decade] = true;
+  show("screenQuiz");
+  renderQuestion();
+}
+function dailyQuestions(){
+  var rng = mulberry32(hashSeed("daily-" + todayKey()));
+  var picked = shuffle(ITEMS, rng).slice(0, 10);
+  picked.sort(function(a,b){ return a.year - b.year; });
+  return buildQuestions(picked, rng, 0.2);
+}
+function startDaily(){
+  startGame({ mode:"daily", title:"오늘의 퀴즈", questions:dailyQuestions(), hints:3 });
+}
+function startDecade(dec){
+  var pool = ITEMS.filter(function(it){ return decadeOf(it.year) === dec; });
+  startGame({ mode:"decade", title:dec + "년대 도전", decade:dec,
+              questions:buildQuestions(shuffle(pool).slice(0,10), Math.random, dec >= 1990 ? 0.35 : 0.1),
+              hints:3 });
+}
+function startCategory(cat){
+  var pool = ITEMS.filter(function(it){ return it.cat === cat; });
+  startGame({ mode:"cat", cat:cat, title:CATS[cat] + " 퀴즈",
+              questions:buildQuestions(shuffle(pool).slice(0,10), Math.random, 0.2), hints:3 });
+}
+function startEndless(){
+  var pool = shuffle(ITEMS);
+  startGame({ mode:"endless", title:"끝없이 추억 퀴즈", endless:true, pool:pool, hearts:3, hints:3,
+              questions:buildQuestions(pool.slice(0,10), Math.random, 0) });
+}
+function endlessNextBatch(){
+  var used = {};
+  game.questions.forEach(function(q){ used[q.item.name + q.item.year] = true; });
+  var rest = game.pool.filter(function(it){ return !used[it.name + it.year]; });
+  if(rest.length < 10){ game.pool = shuffle(ITEMS); rest = game.pool; }
+  var level = Math.floor(game.questions.length / 10);
+  var closeness = Math.min(0.85, level * 0.22);
+  var batch = buildQuestions(rest.slice(0,10), Math.random, closeness);
+  game.questions = game.questions.concat(batch);
+  game.hints += 2;
+}
+
+function renderQuestion(){
+  var q = game.questions[game.idx];
+  var it = q.item;
+  $("quizTitle").textContent = game.title;
+  $("quizScore").textContent = fmt(game.score);
+  $("quizStreak").hidden = game.streak < 2;
+  $("quizStreakN").textContent = game.streak;
+  var heartsEl = $("quizHearts");
+  if(game.endless){
+    heartsEl.hidden = false;
+    var h = "";
+    for(var i = 0; i < Math.max(3, game.hearts); i++) h += (i < game.hearts ? "♥" : "♡");
+    heartsEl.textContent = h;
+  } else heartsEl.hidden = true;
+
+  if(game.endless){
+    $("qTrackWrap").hidden = true;
+    $("qCount").textContent = (game.idx + 1) + "번째 문제 · 맞힌 문제 " + game.correct + "개";
+  }else{
+    $("qTrackWrap").hidden = false;
+    $("qTrackFill").style.width = Math.round(game.idx / game.questions.length * 100) + "%";
+    $("qCount").textContent = (game.idx + 1) + " / " + game.questions.length + "문제";
+  }
+
+  $("qYear").textContent = it.year;
+  $("qCat").textContent = decadeOf(it.year) + "년대 · " + CATS[it.cat];
+  $("qItem").textContent = it.name + (it.unit ? " " + it.unit : "");
+  var hintBox = $("hintBox");
+  hintBox.hidden = !q.hintShown;
+  if(q.hintShown) hintBox.innerHTML = "<b>추억 힌트</b> · " + it.hint;
+
+  $("feedback").hidden = true;
+  $("hintRow").hidden = false;
+  updateHintButtons();
+
+  var box = $("choices");
+  box.innerHTML = "";
+  q.choices.forEach(function(price, i){
+    var btn = document.createElement("button");
+    btn.className = "choice" + (q.eliminated[i] ? " eliminated" : "");
+    btn.disabled = !!q.eliminated[i];
+    var sub = manNote(price);
+    btn.innerHTML = '<span class="num">' + (i+1) + '</span>' +
+      '<span class="amt' + (fmt(price).length > 7 ? ' long' : '') + '">' + fmt(price) + '<small>원</small></span>' +
+      (sub ? '<span class="sub-amt">' + sub + '</span>' : '');
+    btn.setAttribute("aria-label", (i+1) + "번 보기 " + money(price));
+    btn.addEventListener("click", function(){ pickAnswer(i); });
+    box.appendChild(btn);
+  });
+}
+function updateHintButtons(){
+  var q = game.questions[game.idx];
+  var leftEls = document.querySelectorAll(".hintLeft");
+  leftEls.forEach(function(el){ el.textContent = game.hints; });
+  var erased = Object.keys(q.eliminated).length >= 2;
+  $("hintErase").disabled = game.hints <= 0 || erased || q.answered;
+  $("hintMemory").disabled = game.hints <= 0 || q.hintShown || q.answered;
+}
+$("hintErase").addEventListener("click", function(){
+  var q = game.questions[game.idx];
+  if(game.hints <= 0 || q.answered) return;
+  var wrongIdx = [];
+  q.choices.forEach(function(p, i){ if(p !== q.item.price && !q.eliminated[i]) wrongIdx.push(i); });
+  shuffle(wrongIdx).slice(0, 2).forEach(function(i){ q.eliminated[i] = true; });
+  game.hints--; game.hintsUsed++;
+  tone(659, 0, 0.25, "sine", 0.12);
+  renderQuestionKeep();
+});
+$("hintMemory").addEventListener("click", function(){
+  var q = game.questions[game.idx];
+  if(game.hints <= 0 || q.answered || q.hintShown) return;
+  q.hintShown = true;
+  game.hints--; game.hintsUsed++;
+  tone(659, 0, 0.25, "sine", 0.12);
+  renderQuestionKeep();
+});
+function renderQuestionKeep(){
+  var q = game.questions[game.idx];
+  var hintBox = $("hintBox");
+  hintBox.hidden = !q.hintShown;
+  if(q.hintShown) hintBox.innerHTML = "<b>추억 힌트</b> · " + q.item.hint;
+  var btns = $("choices").children;
+  for(var i = 0; i < btns.length; i++){
+    if(q.eliminated[i]){ btns[i].classList.add("eliminated"); btns[i].disabled = true; }
+  }
+  updateHintButtons();
+}
+
+function pickAnswer(i){
+  var q = game.questions[game.idx];
+  if(q.answered || q.eliminated[i]) return;
+  q.answered = true;
+  q.picked = q.choices[i];
+  q.correct = (q.picked === q.item.price);
+  var it = q.item;
+  var points = 0, pointNote = "";
+
+  session.answered++;
+  if(q.correct){
+    game.correct++; session.correct++;
+    game.streak++;
+    if(game.streak > game.bestStreak) game.bestStreak = game.streak;
+    if(game.streak > session.bestStreak) session.bestStreak = game.streak;
+    points = 100 + Math.min(50, (game.streak - 1) * 10);
+    if(game.streak >= 2) pointNote = "기본 100점 + 연속 보너스 " + (points - 100) + "점";
+    else pointNote = "기본 100점";
+    if(game.endless && game.streak % 5 === 0 && game.hearts < 5){
+      game.hearts++;
+      pointNote += " · 하트 하나 추가!";
+    }
+    award("first", game.newBadges);
+    if(game.streak >= 5) award("streak5", game.newBadges);
+    if(game.streak >= 10) award("streak10", game.newBadges);
+    if(game.isRetry) award("retry", game.newBadges);
+    sndCorrect(); buzz(40);
+  }else{
+    game.streak = 0;
+    game.missed.push(q);
+    var ratio = q.picked > it.price ? q.picked / it.price : it.price / q.picked;
+    if(ratio < 1.8){ points = 20; pointNote = "아까운 답이라 위로 점수 20점"; }
+    else pointNote = "괜찮아요, 다음 문제에서 만회해요";
+    if(game.endless) game.hearts = Math.max(0, game.hearts - 1);
+    sndWrong(); buzz([30, 60, 30]);
+  }
+  game.score += points;
+  session.score += points;
+  session.decadesPlayed[decadeOf(it.year)] = true;
+  if(session.score >= 1000) award("score1000", game.newBadges);
+  if(Object.keys(session.decadesPlayed).filter(function(k){ return session.decadesPlayed[k]; }).length >= 4)
+    award("alldecade", game.newBadges);
+  if(game.endless && game.idx + 1 >= 15) award("endless15", game.newBadges);
+
+  /* choice coloring */
+  var btns = $("choices").children;
+  for(var k = 0; k < btns.length; k++){
+    btns[k].disabled = true;
+    if(q.choices[k] === it.price) btns[k].classList.add("correct");
+    else if(k === i && !q.correct) btns[k].classList.add("wrong");
+  }
+  $("hintRow").hidden = true;
+  $("quizScore").textContent = fmt(game.score);
+  $("quizStreak").hidden = game.streak < 2;
+  $("quizStreakN").textContent = game.streak;
+  if(game.endless){
+    var h = "";
+    for(var j = 0; j < Math.max(3, game.hearts); j++) h += (j < game.hearts ? "♥" : "♡");
+    $("quizHearts").textContent = h;
+  }
+
+  /* feedback */
+  var stamp = $("fbStamp");
+  stamp.textContent = q.correct ? "정답!" : "아쉬워요";
+  stamp.className = "stamp" + (q.correct ? "" : " no");
+  $("fbTitle").textContent = q.correct
+    ? pickPraise(game.streak)
+    : it.year + "년 " + it.name + (it.unit ? " " + it.unit : "") + ", 이 가격이었어요.";
+  var sub = manNote(it.price);
+  $("fbPrice").innerHTML = fmt(it.price) + '<small>원</small>' +
+    (sub ? ' <small>(' + sub + ')</small>' : '');
+  $("fbPoints").textContent = "+" + points + "점 · " + pointNote;
+  $("fbMemory").textContent = it.memory;
+  $("fbCompare").innerHTML = compareHTML(it);
+
+  var isLast = !game.endless && game.idx === game.questions.length - 1;
+  var gameOver = game.endless && game.hearts <= 0;
+  $("btnNext").textContent = gameOver ? "결과 보기 ›" : (isLast ? "결과 보기 ›" : "다음 문제 ›");
+
+  var fb = $("feedback");
+  fb.hidden = false;
+  setTimeout(function(){ fb.scrollIntoView({ behavior:"smooth", block:"nearest" }); }, 60);
+}
+var PRAISES = ["정답이에요! 기억력이 대단하세요.", "맞혔어요! 그 시절을 또렷이 기억하시네요.",
+               "정답! 시장 단골의 감각이에요.", "맞혔어요! 추억이 살아나는 것 같아요."];
+function pickPraise(streak){
+  if(streak >= 5) return streak + "연속 정답! 물가 박사님이세요.";
+  if(streak >= 3) return streak + "연속 정답! 흐름이 좋아요.";
+  return PRAISES[Math.floor(Math.random() * PRAISES.length)];
+}
+function barWidth(v, max){
+  var lo = 1, hi = Math.log10(Math.max(max, 100));
+  var w = (Math.log10(Math.max(v, 10)) - lo) / (hi - lo) * 100;
+  return Math.max(16, Math.min(100, Math.round(w)));
+}
+function compareHTML(it){
+  if(!it.now){
+    return '<h4>지금은요?</h4><p class="ratio">지금은 보기 어려워진 추억 속 물건이에요.</p>';
+  }
+  var max = Math.max(it.price, it.now);
+  var ratio = it.now / it.price;
+  var ratioText;
+  if(ratio >= 1.15) ratioText = '지금은 그때보다 약 <em>' + (ratio >= 10 ? Math.round(ratio) : Math.round(ratio*10)/10) + '배</em> 비싸요.';
+  else if(ratio <= 0.87) ratioText = '신기하게도 <em>지금이 더 싸요!</em>';
+  else ratioText = '지금과 <em>비슷한 가격</em>이에요. 신기하지요?';
+  return '<h4>그때와 지금, 얼마나 달라졌을까요?</h4>' +
+    '<div class="bar-row"><span class="lab">' + it.year + '년</span>' +
+      '<div class="bar then"><i style="width:' + barWidth(it.price, max) + '%"></i><b>' + money(it.price) + '</b></div></div>' +
+    '<div class="bar-row"><span class="lab">요즘</span>' +
+      '<div class="bar now"><i style="width:' + barWidth(it.now, max) + '%"></i><b>약 ' + money(it.now) + '</b></div></div>' +
+    '<p class="ratio">' + ratioText + '</p>';
+}
+$("btnNext").addEventListener("click", function(){
+  if(game.endless && game.hearts <= 0){ finishGame(); return; }
+  game.idx++;
+  if(game.endless && game.idx >= game.questions.length) endlessNextBatch();
+  if(!game.endless && game.idx >= game.questions.length){ finishGame(); return; }
+  renderQuestion();
+});
+
+/* ================= result ================= */
+function gradeFor(acc, total){
+  if(total >= 10 && acc >= 0.9) return { g:"물가 박사", stars:3, m:"그 시절 가격을 손바닥 보듯 아시네요!" };
+  if(acc >= 0.7) return { g:"추억 부자", stars:3, m:"추억이 가득한 장바구니예요." };
+  if(acc >= 0.5) return { g:"시장 단골", stars:2, m:"시장에서 흥정하시던 감각이 살아 있어요." };
+  if(acc >= 0.3) return { g:"추억 여행 중", stars:2, m:"하나씩 떠올리는 재미가 있지요." };
+  return { g:"새내기 장바구니", stars:1, m:"괜찮아요, 옛날이야기 듣는 재미로 또 풀어 보세요." };
+}
+function finishGame(){
+  var total = game.endless ? game.idx + 1 : game.questions.length;
+  var acc = total ? game.correct / total : 0;
+  if(game.mode === "daily"){
+    session.dailyDone = true; session.dailyDate = todayKey();
+    award("daily", game.newBadges);
+  }
+  if(!game.endless && game.questions.length === 10 && game.correct === 10) award("perfect", game.newBadges);
+  if(!game.endless && game.hintsUsed === 0 && game.correct >= 7) award("nohint", game.newBadges);
+
+  var gr = gradeFor(acc, total);
+  var stars = "";
+  for(var i = 0; i < 3; i++) stars += (i < gr.stars ? "★" : '<span class="off">★</span>');
+  $("resStars").innerHTML = stars;
+  $("resGrade").textContent = gr.g;
+  $("resMsg").textContent = game.title + " · " + gr.m;
+  $("resScore").textContent = fmt(game.score);
+  $("resCorrect").textContent = game.correct + "/" + total;
+  $("resStreak").textContent = game.bestStreak + "연속";
+  var sec = Math.max(1, Math.round((Date.now() - game.startAt) / 1000));
+  $("resTime").textContent = sec >= 60 ? Math.floor(sec/60) + "분 " + (sec%60) + "초" : sec + "초";
+
+  var nb = $("resBadges");
+  if(game.newBadges.length){
+    var names = game.newBadges.map(function(id){
+      var b = BADGES.filter(function(x){ return x.id === id; })[0];
+      return b ? "“" + b.name + "”" : "";
+    }).join(" ");
+    nb.hidden = false;
+    nb.textContent = "새 배지를 모았어요! " + names;
+  } else nb.hidden = true;
+
+  var list = $("reviewList");
+  list.innerHTML = "";
+  if(game.missed.length === 0){
+    $("reviewTitle").textContent = "틀린 문제가 없어요";
+    list.innerHTML = '<div class="perfect">전부 맞히셨어요. 정말 대단하세요!</div>';
+  }else{
+    $("reviewTitle").textContent = "틀린 문제 다시 보기 (" + game.missed.length + "문제)";
+    game.missed.forEach(function(q){
+      var it = q.item;
+      var div = document.createElement("div");
+      div.className = "review-item";
+      div.innerHTML = it.year + "년 " + it.name + (it.unit ? " " + it.unit : "") +
+        ' → <b>' + money(it.price) + '</b>' +
+        ' <span class="mine">(고르신 답 ' + money(q.picked) + ')</span><br>' +
+        '<span style="color:var(--sub)">' + it.memory + '</span>';
+      list.appendChild(div);
+    });
+  }
+  $("btnRetryMissed").hidden = game.missed.length === 0;
+  show("screenResult");
+  if(gr.stars === 3){ sndFanfare(); confetti(); }
+}
+$("btnRetryMissed").addEventListener("click", function(){
+  var items = game.missed.map(function(q){ return q.item; });
+  startGame({ mode:"retry", title:"틀린 문제 복습", isRetry:true,
+              questions:buildQuestions(shuffle(items), Math.random, 0.1), hints:3 });
+});
+$("btnAgain").addEventListener("click", function(){
+  if(game.mode === "daily") startDaily();
+  else if(game.mode === "decade") startDecade(game.decade);
+  else if(game.mode === "endless") startEndless();
+  else if(game.mode === "cat") startCategory(game.cat);
+  else goHome();
+});
+$("btnResultHome").addEventListener("click", goHome);
+
+function confetti(){
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var wrap = document.createElement("div");
+  wrap.className = "confetti";
+  var colors = ["#c93a2b","#e9a13b","#14665a","#7a5aa6","#f2b45c"];
+  for(var i = 0; i < 46; i++){
+    var p = document.createElement("i");
+    var size = 8 + Math.random() * 9;
+    p.style.left = Math.random() * 100 + "%";
+    p.style.width = size + "px";
+    p.style.height = (size * 0.55) + "px";
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (2.2 + Math.random() * 1.8) + "s";
+    p.style.animationDelay = (Math.random() * 0.5) + "s";
+    wrap.appendChild(p);
+  }
+  document.body.appendChild(wrap);
+  setTimeout(function(){ wrap.remove(); }, 4800);
+}
+
+/* ================= timeline ================= */
+var tlState = { decade:0, cat:"all", query:"", openKey:null };
+function renderTimelineTools(){
+  var dWrap = $("tlDecades");
+  dWrap.innerHTML = "";
+  [{v:0,label:"모든 연도"}].concat(DECADES.map(function(d){ return {v:d,label:d+"년대"}; }))
+  .forEach(function(o){
+    var b = document.createElement("button");
+    b.className = "tl-chip" + (tlState.decade === o.v ? " on" : "");
+    b.textContent = o.label;
+    b.addEventListener("click", function(){ tlState.decade = o.v; renderTimelineTools(); renderTimeline(); });
+    dWrap.appendChild(b);
+  });
+  var cWrap = $("tlCats");
+  cWrap.innerHTML = "";
+  [{v:"all",label:"모든 분야"}].concat(Object.keys(CATS).map(function(c){ return {v:c,label:CATS[c]}; }))
+  .forEach(function(o){
+    var b = document.createElement("button");
+    b.className = "tl-chip cat" + (tlState.cat === o.v ? " on" : "");
+    b.textContent = o.label;
+    b.addEventListener("click", function(){ tlState.cat = o.v; renderTimelineTools(); renderTimeline(); });
+    cWrap.appendChild(b);
+  });
+}
+function renderTimeline(){
+  var list = $("tlList");
+  var rows = ITEMS.filter(function(it){
+    if(tlState.decade && decadeOf(it.year) !== tlState.decade) return false;
+    if(tlState.cat !== "all" && it.cat !== tlState.cat) return false;
+    if(tlState.query && it.name.indexOf(tlState.query) === -1) return false;
+    return true;
+  }).sort(function(a,b){ return a.year - b.year || a.price - b.price; });
+  list.innerHTML = "";
+  if(rows.length === 0){
+    list.innerHTML = '<div class="tl-empty">찾는 물건이 없어요.<br>다른 이름으로 찾아 보세요.</div>';
+    return;
+  }
+  rows.forEach(function(it){
+    var key = it.name + it.year;
+    var btn = document.createElement("button");
+    btn.className = "tl-item";
+    btn.setAttribute("aria-expanded", tlState.openKey === key ? "true" : "false");
+    btn.innerHTML =
+      '<span class="yr-badge">' + it.year + '<small>' + decadeOf(it.year) + '년대</small></span>' +
+      '<span><span class="tl-name">' + it.name + (it.unit ? " " + it.unit : "") + '</span><br>' +
+      '<span class="tl-cat">' + CATS[it.cat] + '</span></span>' +
+      '<span class="tl-price"><b>' + money(it.price) + '</b>' +
+      '<span>' + (it.now ? "요즘 약 " + money(it.now) : "지금은 추억 속으로") + '</span></span>';
+    btn.addEventListener("click", function(){
+      tlState.openKey = (tlState.openKey === key ? null : key);
+      renderTimeline();
+    });
+    list.appendChild(btn);
+    if(tlState.openKey === key){
+      var det = document.createElement("div");
+      det.className = "tl-detail";
+      var ratioLine = "";
+      if(it.now){
+        var r = it.now / it.price;
+        ratioLine = r >= 1.15 ? "지금은 그때보다 약 " + (r >= 10 ? Math.round(r) : Math.round(r*10)/10) + "배 비싸요."
+                  : r <= 0.87 ? "신기하게도 지금이 더 싸요!"
+                  : "지금과 비슷한 가격이에요.";
+      }
+      det.textContent = it.memory + (ratioLine ? " " + ratioLine : "");
+      list.appendChild(det);
+    }
+  });
+}
+$("tlSearch").addEventListener("input", function(e){
+  tlState.query = e.target.value.trim();
+  renderTimeline();
+});
+
+/* ================= wiring ================= */
+$("btnHome").addEventListener("click", goHome);
+$("modeDaily").addEventListener("click", startDaily);
+$("modeEndless").addEventListener("click", startEndless);
+$("modeDecadeInfo").addEventListener("click", function(){
+  var first = $("decadeChips").querySelector("button");
+  if(first) first.focus();
+  $("decadeChips").scrollIntoView({ behavior:"smooth", block:"center" });
+});
+$("modeTimeline").addEventListener("click", function(){
+  renderTimelineTools(); renderTimeline(); show("screenTimeline");
+});
+DECADES.forEach(function(dec){
+  var b = document.createElement("button");
+  b.className = "chip";
+  b.textContent = dec + "년대";
+  b.addEventListener("click", function(){ startDecade(dec); });
+  $("decadeChips").appendChild(b);
+});
+Object.keys(CATS).forEach(function(cat){
+  var b = document.createElement("button");
+  b.className = "chip cat";
+  b.textContent = CATS[cat];
+  b.addEventListener("click", function(){ startCategory(cat); });
+  $("catChips").appendChild(b);
+});
+$("btnFont").addEventListener("click", function(){
+  settings.fontStep = (settings.fontStep + 1) % FONT_STEPS.length;
+  var s = FONT_STEPS[settings.fontStep];
+  document.documentElement.style.fontSize = s.px + "px";
+  $("fontLabel").textContent = s.label;
+});
+$("btnSound").addEventListener("click", function(){
+  settings.sound = !settings.sound;
+  $("soundLabel").textContent = settings.sound ? "켬" : "끔";
+  $("btnSound").setAttribute("aria-pressed", settings.sound ? "true" : "false");
+  if(settings.sound) tone(784, 0, 0.25, "sine", 0.12);
+});
+
+/* init */
+renderHome();
+show("screenHome");
+</script>
+</body>
+</html>
